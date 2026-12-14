@@ -24,14 +24,11 @@ blobs addressed by SHA-256 plus byte length. Each started provider attempt
 retains its own evidence. Run directories and files use private permissions.
 Commands that change the run take a writer lock without waiting.
 
-The first `chorus-review.log-entry.v2` entry declares
-`chorus-review.layout.run-local.v1`. Each admitted kind has a bounded reduction
-effect. A complete encoded entry is at most **65,536 bytes** including its line
-terminator. Large briefs/content belong in rooted blobs, not inline event
-payloads. Publication stores referenced content before appending the
-LF-terminated log entry. A torn/unreadable tail has a first unreadable sequence:
-continuation and live `listen` refuse it instead of guessing missing facts. A
-report may display the readable prefix with the damage identified.
+The first `chorus-review.log-entry.v2` entry declares the storage layout
+`chorus-review.layout.run-local.v3`. Each entry is at most **65,536 bytes**
+including the final LF. Chorus stores referenced content before appending the
+entry. Continuation and live `listen` refuse an unreadable log tail. A report
+may show the readable prefix and identify the damage.
 
 ## Exact capture and answer boundaries
 
@@ -45,14 +42,16 @@ must pass the selected generation projection, canonical schema, and semantic
 policy. Chorus labels supplied recovery responses as operator-authored with
 `generation: not_observed`. They must still pass canonical and semantic validation.
 
-`awaiting_input` presents one immutable interaction with exact facts, brief,
-allowed actions, and response schema. `cue RUN --answer FILE` accepts the current
-`interaction_ref` only. Invalid bodies, stale/foreign IDs, unadvertised actions,
-and incompatible targets leave the original pending interaction intact. Rejected
-Cue bytes are **not** appended or retained. A valid Cue records the decision
-before launching authorized calls. A recorded native disclosure can also become
-stale as risk or eligibility changes. It does not authorize a launch when it
-no longer matches. Do not serialize an assistant's guess as an operator decision.
+At `awaiting_input`, use the [current brief and linked schema](agent-operating-instructions.md#present-the-current-decision-and-submit-the-answer).
+`cue` checks the current `interaction_ref`, bindings, and advertised actions, not
+just the envelope. It records an accepted answer before launching authorized
+calls. A change in risk or eligibility can invalidate a recorded disclosure.
+
+A rejected answer leaves the decision pending. Normally nothing is appended.
+If an exact recovery response bound to that request contains duplicate JSON
+members, Chorus can append a fixed `interaction_rejected` fact. It does not
+retain rejected bytes, change the pending revision, accept an answer, or launch
+work. Inspect the same decision before preparing a correction.
 
 A satisfied Review returns its result directly. Unresolved Review roles and
 failed Framing or Options calls still need operator-directed recovery. The brief
@@ -77,31 +76,40 @@ archive inspection. It records the selected findings, role attribution, and
 admitted omissions as processing evidence, not operator approval. Stopping at
 Framing input preserves that result and starts no Framing calls.
 
-An interruption while returning the result requires no approval Cue.
-Continuation reuses admitted role results and finishes missing publications
-rather than repeating settled calls or inventing an operator answer.
+After an interruption, continuation can finish publishing the result without
+repeating settled calls or asking for approval.
 
-A supported run with an already captured pending Review-approval choice keeps
-that exact contract. If its brief advertises `approve_review`, answer with the
-schema and refs captured in that brief. Continuation does not convert a pending
-interaction to the contract used by new runs. This compatibility does not add
-an approval choice to a newly created run.
+At `implementation_report`, use the exact Implementation Brief linked from the
+pending interaction. A factual report accounts for its obligations and risks
+and includes the operator's terminal disposition. Cite only available run-local
+evidence and record gaps explicitly. If the brief offers Stop, that answer
+uses the same brief reference but carries no report or terminal disposition.
 
 ## Interruption, continuation, and refusal
 
+First inspect the live run. Replace the paths with the original executable and
+the absolute `run` path from the start result. In live `listen` JSON, use
+`source` for that path, not the `run` ID.
+
 ```sh
-chorus-review sing --run /absolute/storage/<run-id>
-chorus-review listen --format human /absolute/storage/<run-id>
+CHORUS=/absolute/path/to/bundle/bin/chorus-review
+RUN=/absolute/path/to/run
+"$CHORUS" listen --format human "$RUN"
+"$CHORUS" listen --format json "$RUN"
 ```
 
-`sing --run` reconstructs the run from the admitted log, validates captured
-identity, and reads required run-local blobs. It performs authorized work until
-it reaches the next operator decision or final outcome. If a decision is already
-pending, it returns the same brief and `interaction_ref` without new calls or log
-entries. Continuation does not supply the answer.
+Continue only with operator authorization. `sing --run` checks the captured
+bundle and run evidence. It can append log entries, publish a report, and launch
+clients that use credentials, send captured sources to providers, and incur
+charges. If a decision is pending, Chorus returns the same brief and
+`interaction_ref` without answering it or launching calls.
 
-It does not reread changed initial sources or user catalogs, run a report as a
-producer, or repeat completed work. An authorized **never-started** call may
+```sh
+"$CHORUS" sing --run "$RUN"
+```
+
+Continuation does not reread original sources or user catalogs, take input
+from a report, or repeat completed work. An authorized **never-started** call may
 resume with its original assignment and batch. A started or uncertain attempt is **not**
 automatically redispatched. Preserve failure evidence and use advertised
 operator recovery. A missing required ref or inconsistent captured identity
@@ -113,11 +121,9 @@ complete bundle is for **new** runs, not for re-anchoring an active one.
 Continuation does not infer cleanup from cancellation or from the absence of
 an active controller.
 
-A command can fail or be interrupted after recording some work. That work
-remains in the log. A failure or refusal is not a request to repeat `sing --run`
-until it succeeds. Read the diagnostic and inspect the run before choosing how
-to continue. A recorded `running` status with no pending interaction does not
-establish that an executor is still active or authorize a new operator answer.
+A failed or interrupted command can leave work in the log. Read the diagnostic
+and inspect the run before trying again. A `running` status with no pending
+interaction neither confirms a live executor nor authorizes an answer.
 
 ## Native attempts and overlap
 
@@ -205,15 +211,22 @@ integrity faults, not a reason to reclassify or reconstruct Counsel.
 
 ## Flat v3 archives and fork refusal
 
+To write a snapshot, use the live paths above and a new absolute `.chorus` path.
+
 ```sh
-chorus-review archive /absolute/storage/<run-id> \
-  --output /absolute/path/review.chorus
-chorus-review listen --format json /absolute/path/review.chorus
+ARCHIVE=/absolute/path/review.chorus
+"$CHORUS" archive "$RUN" --output "$ARCHIVE"
 ```
 
-The output must not exist and must end in `.chorus`. The canonical uncompressed
-USTAR snapshot contains `manifest.json`, `run-log.jsonl`, optional `report.md`,
-then inventoried **run-local** blobs sorted by path. Manifest v3 records the
+Inspect the archive without changing it. Evidence paths locate archive members,
+not writable files or runs you can continue.
+
+```sh
+"$CHORUS" listen --format json "$ARCHIVE"
+```
+
+The uncompressed USTAR snapshot contains `manifest.json`, `run-log.jsonl`,
+optional `report.md`, then run-local blobs sorted by path. Manifest v3 records the
 source log digest and entry count. The archive reader checks USTAR framing,
 manifest declarations, member sizes/digests, and log layout/reduction/ref
 membership before exposing content. The USTAR path limit is **100 ASCII bytes**.

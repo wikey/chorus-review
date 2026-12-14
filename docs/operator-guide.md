@@ -12,10 +12,8 @@ and check that release's notes for tested platforms, client/model combinations,
 observed outcomes, and gaps. Keep the bundle's `bin/chorus-review` executable
 and support files together.
 
-If you are starting from source, follow the [developer staging procedure](developer-guide.md#stage-an-isolated-offline-exercise)
-to produce a verified, relocatable bundle. Staging does not install Chorus or
-activate a route. The offline fixture exercise there is optional developer
-verification, not a prerequisite for reviewing your own documents.
+For a source build, follow the [developer staging procedure](developer-guide.md#stage-an-isolated-offline-exercise).
+Staging does not install Chorus or activate a route.
 
 If you already have a verified bundle and user configuration, skip to
 [checking the route](#check-your-inference-route). For a first setup, copy the
@@ -54,8 +52,8 @@ needs a `plan`. Contrasto also requires goals, while Ode requires both goals
 and project guidance. Both are optional for Aria.
 
 List only the files you intend to share in your Review Bundle. The installed
-`share/chorus-review/examples/review-bundle.yaml` shows the shape, not a runnable
-fixture. Set `source_base_dir` to a clean absolute directory, replace the example
+`share/chorus-review/examples/review-bundle.yaml` shows the format. Set
+`source_base_dir` to a clean absolute directory, replace the example
 paths, and supply one `file` or `blob_ref` per source. The Review Bundle does not
 set run storage. Chorus does not automatically run the project-guidance example
 or the external authoring prompt. See [Presented Review Bundle](configuration-reference.md#presented-review-bundle).
@@ -109,14 +107,13 @@ goal_contract:
 
 ## Start a review
 
-Once you choose your inputs, profile, and focus, use the ordinary `sing`
-command. A supporting agent can prepare the Review Bundle and command for you
-to check before you authorize the run. This example reviews an implementation
-plan with Aria. Replace the bundle and Review Bundle paths. Do not add
-`--catalog fixture` for your own documents.
+This example reviews an implementation plan with Aria. Replace the absolute
+paths and check the selected sources and full target chain before authorizing
+`sing`. The executable locates its own bundle. Keep `CHORUS` set for later steps.
 
 ```sh
-/absolute/path/to/bundle/bin/chorus-review sing \
+CHORUS=/absolute/path/to/bundle/bin/chorus-review
+"$CHORUS" sing \
   --profile aria --focus implementation-readiness \
   --review-bundle /absolute/path/to/review-bundle.yaml
 ```
@@ -127,8 +124,7 @@ can start immediately. The client can use configured credentials, send selected
 content to the provider, and incur charges or consume subscription usage. If the
 profile permits automatic fallback, Initial Review may launch another captured
 target after a classified pre-inference failure. That classification does not
-prove no provider was contacted. Check the sources and the full target chain
-before authorizing the run.
+prove no provider was contacted.
 
 If you used a goal mapping, open **Plan support** in the run's report to see
 what Chorus extracted. It links the captured definition and the plan-support
@@ -141,7 +137,15 @@ not change a captured run. Start a new run to use the revision.
 
 ## Follow operator decisions
 
-Save the absolute run and pending-interaction locators from command results.
+Replace `RUN` with the absolute `run` path from the start result. These commands
+only inspect that run. In the JSON view, `source` is the path and `run` is an ID.
+
+```sh
+RUN=/absolute/path/to/run
+"$CHORUS" listen --format human "$RUN"
+"$CHORUS" listen --format json "$RUN"
+```
+
 Read the completed Review result with `listen` or in the report before choosing
 Framing input. Review completes when its required roles and minimum responses
 are satisfied and every role has a selected response or valid omission. A valid
@@ -149,36 +153,37 @@ response with no findings can resolve a role. Completion does not approve the
 findings, accept risk, or authorize Framing. A Review-only run reaches its final
 outcome. Unresolved roles need an advertised recovery action.
 
-When Chorus reports `status: awaiting_input`, read the current brief, linked
-evidence, advertised actions, and response schema. A supporting agent can
-summarize the evidence and prepare the answer file. The operator decides what
-the file says and authorizes its submission. Use the run path in
-place of `/absolute/storage/<run-id>`:
+At `awaiting_input`, follow the [brief and schema lookup](agent-operating-instructions.md#present-the-current-decision-and-submit-the-answer)
+to read the current decision and offered actions. A supporting agent can prepare
+one complete answer with the current `interaction_ref`. The operator decides
+what it says and separately authorizes submission.
+
+`cue` writes an accepted answer to the log before advancing. It can immediately
+launch clients that use credentials, send captured source to providers, and
+incur charges or consume subscription usage. Replace the private answer path.
 
 ```sh
-RUN='/absolute/storage/<run-id>'
-/absolute/path/to/bundle/bin/chorus-review listen --format human "$RUN"
-/absolute/path/to/bundle/bin/chorus-review listen --format json "$RUN"
-/absolute/path/to/bundle/bin/chorus-review cue "$RUN" --answer /absolute/path/to/answer.yaml
+"$CHORUS" cue "$RUN" --answer /absolute/path/to/answer.yaml
 ```
 
-`cue` takes the current `interaction_ref` and one complete answer. Invalid or
-stale answers leave the interaction pending without retaining the rejected
-bytes. Chorus records a valid answer before doing the work it authorizes. Like
-`sing`, `cue` continues to the next decision or final outcome unless a failure,
-refusal, or interruption stops it sooner. It can launch clients, use
-credentials, send captured source, and incur charges or consume subscription
-usage before it returns. See the [review workflow](review-workflow.md) for the
-sequence of choices.
+Check the result for the next decision, outcome, failure, or interruption.
+Invalid or stale answers leave the decision pending without retaining rejected
+bytes. See the [review workflow](review-workflow.md) for the sequence of choices.
 
 ## Recover after a failure or interruption
 
-Inspect the diagnostic and the run first. Use `sing --run "$RUN"` to continue
-after an interruption, not as a routine follow-up to `cue`. If a decision is
-already pending, continuation returns the same interaction and brief without
-running more calls or appending log entries. It can resume eligible never-started
-calls, but it does not automatically repeat a started or uncertain attempt. Use
-the recovery actions in the brief rather than editing run evidence. See
+Inspect the diagnostic and run first. A pending decision needs an advertised
+answer, not another `sing`. After an interruption, continue only with operator
+authorization and the run's original verified bundle. Continuation can write
+evidence and launch eligible calls that never started. Clients can use
+credentials, send captured source to providers, and incur charges.
+
+```sh
+"$CHORUS" sing --run "$RUN"
+```
+
+Continuation does not automatically repeat started or uncertain attempts.
+Use the recovery actions in the brief rather than editing run evidence. See
 [Recovery and evidence](recovery-and-evidence.md#interruption-continuation-and-refusal)
 and [Native attempts and overlap](recovery-and-evidence.md#native-attempts-and-overlap).
 
@@ -188,13 +193,17 @@ new runs. An archive does not restore or re-anchor a run.
 
 ## Inspect and protect evidence
 
-Use `listen` to inspect the live run log or a verified archive without launching
-clients, appending to the log, or refreshing a report. To keep a portable copy,
-archive to a path that does not already exist:
+`listen` inspects the live run or verifies and reads a selected archive without
+launching clients, appending to the log, or refreshing a report.
 
 ```sh
-/absolute/path/to/bundle/bin/chorus-review archive "$RUN" --output /absolute/path/review.chorus
-/absolute/path/to/bundle/bin/chorus-review listen --format json /absolute/path/review.chorus
+"$CHORUS" listen --format json /absolute/path/review.chorus
+```
+
+To write a portable copy of the live run, choose a path that does not exist.
+
+```sh
+"$CHORUS" archive "$RUN" --output /absolute/path/review.chorus
 ```
 
 An archive retains exact, unredacted source, model, operator, and evidence bytes.
@@ -205,7 +214,7 @@ missing or the archive is malformed rather than reconstructing it.
 ## Command forms
 
 ```text
-chorus-review sing --profile ID --focus ID --review-bundle CLEAN_ABSOLUTE [--catalog fixture]
+chorus-review sing --profile ID --focus ID --review-bundle CLEAN_ABSOLUTE
 chorus-review sing --run RUN
 chorus-review cue RUN --answer FILE
 chorus-review listen [--format human|json] RUN-OR-ARCHIVE
@@ -216,21 +225,18 @@ chorus-review --help
 chorus-review --version
 ```
 
-`--help` and `--version` need neither storage nor a bundle. Only `verify-bundle`
-accepts an explicit bundle root. Otherwise the physical executable identifies
-and verifies its bundle. Commands that change a run emit one compact JSON
-result line on stdout and send progress and diagnostics to stderr. `listen`
-returns a read-only view. `fork` currently refuses with
+`--help` and `--version` need neither storage nor a bundle. `verify-bundle`
+checks the executable's bundle or a clean absolute `--bundle-root` without
+changing it. That option does not redirect other commands. Commands that change
+a run emit one compact JSON result line on stdout and send progress and
+diagnostics to stderr. `fork` currently refuses with
 `fork_restoration_deferred` without creating a child, for live or archived input.
+
+`--catalog fixture` is for the [fixed-input developer exercise](developer-guide.md#optionally-run-the-fixture).
 
 ## External routes and product limits
 
-Chorus Review adds structured planning review to your existing planning workflow using your configured inference clients or routes.
-
-Chorus does not install clients or activate routes. Neither fixtures nor
-example registrations qualify a route. Source-build staging is not installation,
-and offline fixture results are not evidence of live provider behavior.
-Chorus does not implement the brief, share native research
-across runs, or restore archives in place. Bundle integrity checks protect
-against unintended local changes, not against a malicious operator, client,
-or local root.
+Chorus does not install clients or activate routes. Examples do not establish
+provider access. Chorus does not implement the brief, share native research
+across runs, or restore archives in place. Bundle checks protect against
+unintended local changes, not against a malicious operator, client, or local root.

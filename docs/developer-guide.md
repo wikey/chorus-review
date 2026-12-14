@@ -23,28 +23,23 @@ go run ./cmd/doccheck --root . --manifest config/documentation-surfaces.yaml
 git diff --check
 ```
 
-`go test -race ./...` is available where resources permit. The accepted full
-candidate gate uses `scripts/offline-gate.sh` in an isolated no-interface
-network namespace with isolated HOME/XDG paths and traced checks for
-credential-value opens, provider dispatch and route/catalog mutation. Running
-the focused tests or an untraced normal suite is **not** a substitute for an
-approved complete gate. Respect the named operation timeouts of the current
-task. Do not silently split a gate or call a timeout a pass.
+Ordinary offline tests use the checkout, not private repository history.
+Run `go test -race ./...` where supported. These checks do not replace the
+full candidate gate. `scripts/offline-gate.sh` isolates networking and HOME/XDG
+paths and traces checks for credential reads, provider dispatch, and changes to
+routes or catalogs. Respect the operation timeouts and do not silently split
+an approved gate. A timeout is not a pass.
 
-The installed fixture mode (`--catalog fixture`) runs in-process and does not
-require an external fixture executable. Some tests build external fakes to
-exercise process and MCP handling. These fakes are not installed routes. The six
-installed-binary fixture journeys span Aria/Contrasto/Ode × design/readiness and
-check v8 requests, selected lineage, actual terminal evidence and live/archive
-inspection. Partial-stage journeys check Review-only and Framing-only completions.
-None of these fixture passes qualifies an external client or provider.
+Some tests build external fakes to exercise process and MCP handling. These
+fakes are not installed routes. The managed fixture tests cover all three
+profiles at both planning gates. Other tests cover Review-only and Framing-only
+completion. Offline results do not qualify a release, client, or provider.
 
 ### Stage an isolated offline exercise
 
-Build from the exact source revision you want to stage. Use Linux amd64 or
-the native OS X build setup above. The
-stager writes an unarchived, relocatable bundle at a *nonexistent* output root.
-It does not install or activate it.
+Build from the exact revision you want to stage on Linux amd64 or with the
+native OS X setup above. The stager writes an unarchived, relocatable bundle
+at a *nonexistent* output root. It does not install or activate it.
 
 ```sh
 mkdir -p bin
@@ -65,15 +60,22 @@ bundle-dev/bin/chorus-review verify-bundle
 
 Use [the seed setup](operator-guide.md#set-up-the-bundle-and-user-configuration)
 in a disposable configuration directory with a separate absolute storage root.
-Leave the ordinary target catalog empty. The installed generic Review Bundle
-example is not fixture input.
+Leave the ordinary target catalog empty. `--catalog fixture` selects verified
+in-process targets instead of user targets. It does not choose the profile,
+focus, or prompts. The pair of IDs determines which definitions Chorus reads.
 
-Reproduce the exact three-source `spec`/`plan`/`constitution` bytes and Review
-Bundle from `writeManagedFixtureReviewBundle` in
-`internal/cli/managed_fixture_journey_test.go`. Keep the `S1/S2/S3` order, the
-Spec Kit goal contract from `spec`, and the Spec Kit project guidance from
-`constitution`. Other inputs refuse with a fixture-domain error. Use the
-resulting absolute Review Bundle path and the IDs for the fixture catalog:
+- Two `-fixture` IDs select the managed profile, focus, and prompts in the bundle.
+  They require `--catalog fixture`.
+- Two ordinary IDs keep the user profile, focus, and prompts, including edits.
+  Their target aliases must resolve in the bundled fixture catalog.
+- Mixing an ordinary ID with a `-fixture` ID is refused.
+
+Both supported pairs require the same fixed inputs. Reproduce the exact source
+bytes and Review Bundle from `writeManagedFixtureReviewBundle` in
+`internal/cli/managed_fixture_journey_test.go`. Keep `spec`, `plan`, and
+`constitution` in that order, with Spec Kit goals from `spec` and project
+guidance from `constitution`. Neither the installed generic example nor your own
+planning documents will do. Substitute the absolute path in this managed example.
 
 ```sh
 bundle-dev/bin/chorus-review sing \
@@ -81,9 +83,9 @@ bundle-dev/bin/chorus-review sing \
   --review-bundle /absolute/path/to/fixture-review-bundle.yaml --catalog fixture
 ```
 
-The in-process fixture needs no credentials, network calls, or external fixture
-executor. Build, staging, bundle verification, and the fixture exercise check
-local behavior. None qualifies a live route.
+`sing` writes local run evidence and can pause for operator input. The fixture
+uses no external client, credentials, or provider calls. To check edited user
+definitions, see `TestEditedUserSemanticsRunThroughVerifiedFixtureTargets`.
 
 ### Native build and exercise boundaries
 
@@ -166,9 +168,13 @@ before and after the completion publication and at the following input
 presentation. These are deliberate log cuts, not natural process-crash claims.
 Keep exact result refs, assignment/attempt identity, call counts, idempotent
 reopening, and the absence of synthetic answers covered.
-`TestReviewCompletionNativeCapturedApprovalCompatibility` exercises a genuine
-captured approval contract with the current executable. Keep this distinct from
-new-run completion and from unsupported retired generations.
+
+`TestReviewApprovalCapturedPendingReplay` checks admission and publication
+against a checked-in pending decision without launching work. The supplemental
+Linux amd64 test `TestReviewCompletionNativeCapturedApprovalCompatibility`
+requires a separately provisioned input. It skips unless explicitly requested
+and fails on missing or mismatched input when requested. Neither test promises
+that arbitrary runs can resume with a different executable.
 
 ## Adding or changing a current stage
 
@@ -194,11 +200,14 @@ checks. Keep the following owners consistent:
    event. New artifact refs require explicit writer, reducer, live reader,
    archive, report, and recovery coverage. Avoid retaining a request or
    reconstructing a selected frame as a replacement authority.
-5. Operator-owned choices require one captured brief, one current response
-   schema, and local Cue validation. Invalid Cues append nothing and leave
-   pending evidence unchanged. Complete valid answers can have separate logged
-   effects repaired on restart. Do not answer twice or automatically relaunch a
-   started/uncertain inference attempt.
+5. Validate a Cue against the current brief and its captured response schema.
+   Refusal leaves the decision pending at the same revision, retains no rejected
+   bytes, and dispatches no work. Test the narrow logging exception. If an exact
+   response supplied for the current recovery request contains duplicate JSON
+   members, Chorus can append `interaction_rejected` with a fixed reason.
+   Test correction against the same pending interaction.
+   On restart, finish missing effects of an accepted answer without answering
+   twice or automatically repeating started or uncertain attempts.
 
 `internal/run/parallel_calls.go` holds fixed contiguous batches and original
 positions. Review-control and downstream recovery use captured authorization
@@ -248,11 +257,12 @@ require complete operator meaning for surviving or copied Problems. Provenance
 binds the exact contribution/local-item pair, including a bundle, rather than
 inferring relevance from text or finding overlap.
 
-Keep the submitted `ProblemOptionsInputV1` unchanged through request projection
-and the Implementation Brief. Do not inherit omitted advice, create exploration
-slots from classifications or restrictions, or reassess accepted selections on
-reopening. Preserve allocation in general and assigned modes and the barrier
-between generation and evaluation. Cover these boundaries with
+Project only open Problems into generation and evaluation requests. Keep their
+inputs unchanged in the Implementation Brief alongside any solutions bound at
+Options input. Do not inherit omitted advice, create exploration slots from
+classifications or restrictions, or reassess accepted selections on reopening.
+Preserve allocation in general and assigned modes and the barrier between
+generation and evaluation. Cover these boundaries with
 `Test055CounselActualRequests`, `Test055CounselRecoveryRoleLocal`,
 `Test055PortfolioExplicitAuthoring`,
 `Test055OptionsActualSelectedInput`, `Test055AcceptedSelectionReopen`, and

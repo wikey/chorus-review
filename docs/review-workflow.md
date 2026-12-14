@@ -33,15 +33,15 @@ Framing enabled presents the separate input choice below.
 An unresolved configured role keeps Review incomplete. Read the current brief's
 advertised recovery or adjustment actions. Use only the retries, compatible
 targets, supplied responses, omissions, or stop action that it permits. Do not
-infer that a failed role can be omitted. New runs have no final Review-approval
-action.
+infer that a failed role can be omitted. Review needs no final approval Cue.
 
-Every Cue names the current immutable `interaction_ref` and supplies one typed
-response in the `chorus-review.cue-response.v2` wrapper. Obtain the exact response
-schema, refs, and permitted actions from the pending brief. Do not copy an ID
-from another run or invent an approval answer to finish Review. Invalid, stale,
-or unadvertised answers append nothing and do not retain rejected content. See
-[recovery](recovery-and-evidence.md) for captured-contract compatibility.
+Each Cue names the current `interaction_ref`. Follow the
+[brief and schema lookup](agent-operating-instructions.md#present-the-current-decision-and-submit-the-answer)
+for the exact references and available actions. A refused answer is not a
+decision. One narrow exception to the usual no-write behavior applies when an
+exact recovery response bound to the current request contains duplicate JSON
+members. Chorus can record `interaction_rejected` without keeping rejected
+bytes, changing the pending revision, or launching work.
 
 ## Framing input and the component-preserving chorus
 
@@ -112,18 +112,25 @@ selections each have their own response schema.
 
 ## Separate Options input and execution
 
-When enabled, Options begins with a separate `options_input` choice based on
-the **completed** Framing output. Follow the captured brief and response schema.
-For current runs, the operator authorizes a refinement or supplies complete
-Options input. The answer accounts for each final build Problem exactly once:
-either leave it open for Options or supply a complete chosen solution. The
-binding notice explains what the answer will authorize. An incomplete answer
-leaves the choice pending. Stop and no-build are distinct outcomes, and neither
-launches Options generation.
+When enabled, Options begins with `options_input` after Framing completes.
+Read the binding notice before authorizing a refinement or submitting complete
+input. Account for **every final build Problem exactly once** in one answer.
 
-Submit each build Problem with its explicit guidance and retained qualifications.
-Mark guidance as exploration or restriction, and state scoped exclusions when
-needed. Work edits require an explicit decision, not an inference from guidance.
+- **Settle straightforward work now.** If an answer to a Framing question or a
+  check of an investigation-led item settles the approach, supply the Problem
+  and your complete chosen solution in `chosen_answers`. This binds the solution
+  for the handoff. It will not come back for Choice.
+- **Leave genuine alternatives open.** Put the Problem in `inputs` with its
+  guidance and retained qualifications. Identify what to explore, what
+  restricts the solution, and any exclusions that apply to that Problem.
+
+You can mix both kinds of work. An incomplete answer leaves the choice pending.
+If the final portfolio has no build Problems, the run ends with `no_build` and
+no Implementation Brief. An advertised Stop ends the run without authorizing
+Options work. Neither outcome calls a model for Options.
+
+Only open Problems take guidance and exclusions. Change the work explicitly
+rather than implying a change through guidance.
 When drawing on Counsel, use the exact contribution and local-item references
 in the brief (including bundles), not matching wording or finding overlap.
 Wholly operator-authored meaning needs no Counsel provenance.
@@ -135,27 +142,27 @@ binding sources. The complete submitted work, guidance, qualifications, and
 exclusions govern Options and remain beside the chosen solution in the
 Implementation Brief. Generation explores only the choices left open.
 
-General Options can carry explicit operator-authored open exploration without
-assigning it to a member. Assigned Options requires enough distinct supplied
-exploration references for its fixed members. A general-exploration reference
-counts once. Restrictions, Counsel classifications, and bundles do not create
-assignment slots. Insufficient references are refused, not filled by inventing
-slots, reducing the roster, switching profiles, or bypassing allocation.
+General Options lets you specify exploration without assigning it to a member.
+For Assigned Options, supply enough distinct exploration references **for each
+open Problem** to give every member a direction. A general-exploration reference
+counts once. Restrictions, Counsel classifications, and bundles do not count.
+Chorus refuses insufficient directions rather than reducing the roster.
 
-Members generate candidate implementations only for open Problems. Counsel
-judgments and bundles do not change candidate counts or evaluation policy.
-There is no additional synthesis stage. Aria uses generation only, without an
-evaluator or evaluation score. Contrasto and Ode finish required generation
-before evaluating one another's candidates.
+Only open Problems go to the configured models for option generation and any
+cross-scoring. Aria generates candidates without evaluation.
+Contrasto and Ode complete generation before members evaluate one another's
+candidates for the same Problem. There is no additional synthesis stage.
 
 Scores and ordering help the operator compare candidates, but do not choose a
 solution. Missing required generation or evaluation results open recovery before
 choice. At `option_choice`, the operator selects a complete generated or
 operator-authored solution for each open Problem. Chorus combines those choices
-with any answers already bound at Options input. If every build Problem already
-has a chosen answer, Chorus skips generation, evaluation, and Choice. Both
-paths publish one implementation brief v4 in final portfolio order, with each
-solution's actual origin. An all-bound handoff is not a no-build outcome.
+with any answers already bound at Options input.
+
+If you supply solutions for all the work you select to build, Chorus skips
+generation, evaluation, and Choice. Both paths publish one Implementation Brief
+in final portfolio order, with each solution's origin. This planning handoff
+is distinct from `no_build`.
 
 ## Factual implementation report and terminal meaning
 
@@ -163,15 +170,15 @@ The brief records accepted decisions for preparing planning documents. It does
 not certify a review gate or authorize implementation, installation, activation,
 publication, or route changes. The operator decides separately whether to
 implement after readiness. Chorus does not perform the work or verify cited
-commits. The final `implementation_report` interaction presents the brief's
-obligations and risks. The operator either stops, or
-submits `chorus-review.implementation-report-response.v2` with a terminal
-disposition and a factual report accounting for **each** obligation and original
-risk, including missing evidence, work not performed, partial work and new
-risks. The accepted report answer publishes its linked outcome and terminal
-response in the same completion. There is no second terminal-confirmation Cue,
-model audit, or automatic implementation launch. A report's completion means
-facts were recorded, not that implementation succeeded. Stop is report-free.
+commits.
+
+At `implementation_report`, follow the advertised actions and use the exact
+linked brief. A factual report accounts for **each** obligation and original
+risk, including missing evidence, work not performed, partial work, and new
+risks. Include the terminal disposition, rationale, and accepted risk references.
+An accepted report ends the run without a second confirmation, model audit, or
+implementation launch. Completion means facts were recorded, not that the work
+succeeded. Choose Stop only if offered and supply no report with it.
 
 Review-only and Framing-only configurations can finish successfully on their
 last enabled stage, with an explicit completed-stage outcome and output ref.

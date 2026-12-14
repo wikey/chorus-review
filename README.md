@@ -4,7 +4,7 @@
 
 One fluent answer is not enough for a plan that matters. LLMs make it easy to spin up reviewers with different perspectives, but each added model brings more detail, duplication, and decision fatigue. Chorus Review uses structured disagreement to turn that volume into the decisions with the most leverage, the stances that genuinely compete, and a map of the option space. It helps you make informed planning decisions while keeping the process useful, proportionate, and human-centered.
 
-Chorus Review orchestrates multi-agent review through configurable roles (product, QA, operations, documentation, and more), review depths (a single-model second opinion, a deliberative chorus, or deep review), and focuses (such as design review or implementation readiness). The bundled pieces can be combined or changed to fit your workflow. Every stage records durable evidence so you can trace each decision and learn which review process fits your needs. Runs can be continued from their captured log or inspected through deterministic archives.
+Chorus Review orchestrates multi-agent review through configurable roles (product, QA, operations, documentation, and more), review depths (a single-model second opinion, a deliberative chorus, or deep review), and focuses (such as design review or implementation readiness). The bundled pieces can be combined or changed to fit your workflow. Every stage records durable evidence so you can trace each decision and learn which review process fits your needs. You can continue a live run with its original verified bundle or inspect its evidence in a deterministic archive.
 
 Chorus packages its orchestration engine as one native Go executable with user-editable prompts and configuration in a verified bundle. It is designed to be invoked from a coding agent in any development workflow that produces a detailed plan or specification before implementation. Chorus delegates model access to operator-installed inference clients. The available APIs, subscriptions, and models depend on the configured launch path.
 
@@ -56,8 +56,8 @@ A fresh run uses the selected Review Bundle and configured profile and focus. Ch
 
 1. **Review** collects independent structured concerns, normalizes and grounds them, and returns the result when its configured response requirements are met. Unresolved roles wait for operator-directed recovery. Completion records processing, not approval of the findings.
 2. **Framing** starts with an input selection, independent ballots, and any questions for the operator. Each Counsel role assesses the selected findings using its own original ballot and the shared actual questions and answers. Assessments and optional bundles inform the operator, who authors and authorizes the selected Problems. Chorus records that portfolio and its sources in the completed Framing output.
-3. Options starts with a separate selection of work from that completed output and explicit guidance on what to explore. If you know the solutions you want for some of the review outputs, generally because the Framing questions you answered cover the whole issue or because you have had your agent investigate some of the `investigation-lead` items from a Framing counsel recommendation and come to a conclusion that way, you can specify those solutions as part of the Options input. The remaining issues you want to explore should be outlined as problem definitions and submitted to Options along with any design tensions exposed earlier in the run. This is similar to [design it twice](https://github.com/mattpocock/skills/blob/main/skills/engineering/codebase-design/DESIGN-IT-TWICE.md) with the ability to specify the dimensions to explore per-problem. Option stage members generate candidate solutions for each open Problem submitted. Contrasto and Ode also evaluate one another’s candidates. The operator chooses one complete solution for each open Problem. A no-build selection at Options input ends the run before generation.
-4. **Report or Stop** follows the planning handoff. The operator's one factual implementation-report answer records what happened, what remains uncertain, and the terminal disposition. The operator can instead stop without a report. Neither the brief nor a report approves implementation or proves verification succeeded.
+3. **Options** starts with your decision about each final build Problem. Settle straightforward work here with a complete chosen solution. For example, a Framing answer or a check of an investigation-led item may already settle the approach. Leave the other Problems open and specify what alternatives to explore for each, much like [design it twice](https://github.com/mattpocock/skills/blob/main/skills/engineering/codebase-design/DESIGN-IT-TWICE.md). Only open Problems go to models for option generation and any cross-scoring. You choose a solution for each of those Problems. Chorus combines your choices with the solutions you supplied up front in one Implementation Brief. If there are no build Problems, the run ends without a brief.
+4. **Report or Stop** follows the planning handoff. The operator's factual report records what happened, what remains uncertain, and the terminal disposition. If offered, Stop ends the run without a report. Neither the brief nor a report approves implementation or proves verification succeeded.
 
 ```text
 Review Bundle + captured configuration → Review → completed Review result
@@ -71,7 +71,7 @@ Review Bundle + captured configuration → Review → completed Review result
       all answers bound (no model calls or Choice)
         → shared planning handoff
 Shared planning handoff → Implementation Brief (planning input)
-  → Report or Stop → terminal
+  → Report or advertised Stop → terminal
 ```
 
 Review-only and Framing-only configurations have distinct completed-stage terminal paths. Stops, no-build outcomes, and failed or interrupted runs retain their different facts. See the [workflow](docs/review-workflow.md).
@@ -108,10 +108,10 @@ Use [stage batching](docs/configuration-reference.md#stage-concurrency) to group
 
 ## Command surface
 
-To start a review, use a verified bundle and user configuration, then select a profile, a focus, and a Review Bundle. Add `--catalog fixture` to use the bundled offline fixture catalog.
+To start a review, use a verified bundle and define the profile's targets in your user configuration. Select a profile, a focus, and a Review Bundle.
 
 ```text
-chorus-review sing --profile ID --focus ID --review-bundle CLEAN_ABSOLUTE [--catalog fixture]
+chorus-review sing --profile ID --focus ID --review-bundle CLEAN_ABSOLUTE
 ```
 
 | Command | Purpose |
@@ -129,9 +129,9 @@ The internal `mcp-submit` subcommand serves the submission tool to launched infe
 
 For a release archive, follow the README in your verified archive and check that release's notes for tested platforms, client/model combinations, outcomes, and gaps.
 
-This source tree supports staging a relocatable, unarchived bundle on Linux amd64 and OS X v27+ (tested on OS X 27.2). Staging is a contributor procedure, not installation, and does not activate a live route. The OS X catalog tests use a local fixture and do not qualify a provider or account. The `--catalog fixture` mode works only with its fixed set of three test documents and makes no provider calls or credential reads. The user target-catalog seed is empty. Configure and separately authorize an external route before using it.
+Contributors can stage a relocatable, unarchived bundle on Linux amd64 and OS X v27+ (tested on OS X 27.2). Staging does not install Chorus or activate a route. The user target catalog starts empty.
 
-The module declares Go 1.26.0. These commands verify the source tree and build the executable and bundle stager. They are contributor procedures rather than release installation instructions.
+The module declares Go 1.26.0. These commands check dependencies, run ordinary source tests and documentation checks, and build the executable and bundle stager. The ordinary offline tests need no private repository history. Run the race detector where supported. These checks alone do not qualify a release or a provider.
 
 ```sh
 mkdir -p bin
@@ -144,7 +144,7 @@ go build -o bin/chorus-review-bundle ./cmd/chorus-review-bundle
 go run ./cmd/doccheck --root . --manifest config/documentation-surfaces.yaml
 ```
 
-Follow the [developer guide](docs/developer-guide.md#stage-an-isolated-offline-exercise) to stage a development bundle and optionally exercise it with the offline fixture.
+Follow the [developer guide](docs/developer-guide.md#stage-an-isolated-offline-exercise) to stage a development bundle and optionally exercise it with fixed offline fixture inputs.
 
 ## Documentation
 

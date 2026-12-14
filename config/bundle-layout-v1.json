@@ -28,8 +28,8 @@
     },
     {
       "source_path": "docs/agent-operating-instructions.md",
-      "source_byte_length": 4870,
-      "source_sha256": "47efe758c5d33ebc57bc3bcf08ae9fe4b1c8bd54bf3f37fcb740418e727bb5c0",
+      "source_byte_length": 5028,
+      "source_sha256": "c8635bed971b6a204451316450c8fde7d5e7d9d696569cc3300b5c7d9ff156b2",
       "bundle_path": "docs/agent-operating-instructions.md",
       "kind": "support",
       "mode": "0644"

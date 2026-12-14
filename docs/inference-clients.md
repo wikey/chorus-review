@@ -24,24 +24,26 @@ Linux and OS X v27+.
    the launch flags allow the client to use. Keep secrets out of catalog
    entries, launch arguments, and Review Bundles.
 
-Use the ordinary [`sing` command](operator-guide.md#start-a-review) with the
-configured profile, not `--catalog fixture`. The client receives environment
-variables from the process that starts Chorus. Chorus writes local run and
-attempt evidence without listing or recording those variables. Chorus does not
-manage account files. A client can use inherited variables, read its own
-credentials and settings, send selected sources, and incur charges or consume
-subscription usage. Catalog checks do not confirm access to a provider or model.
-A separate authorized live check can test that access with sources you are
-willing to send.
+Use [`sing`](operator-guide.md#start-a-review) with your configured profile.
+The client inherits the environment of the process that starts Chorus. Chorus
+writes local run and attempt evidence without listing or recording those
+variables. Chorus does not manage account files. A client can use inherited
+variables, read its own credentials and settings, send selected sources, and
+incur charges or consume subscription usage. Catalog checks do not confirm
+access to a provider or model. A separately authorized live check can test
+that access with sources you are willing to send.
 
 On OS X, Chorus refuses a malformed inherited environment before starting the
 client. It synchronizes the attempt entry before the owner starts the client.
-This does not assess all client settings or establish a sandbox. The catalog
-path is tested on OS X 27.2. The fixture does not test live account access or
-qualify a provider. See [Native attempts and overlap](recovery-and-evidence.md#native-attempts-and-overlap)
+This does not assess all client settings or establish a sandbox.
+See [Native attempts and overlap](recovery-and-evidence.md#native-attempts-and-overlap)
 for the evidence Chorus needs to continue.
 
 ## Launch profiles
+
+The Claude Code and Pi examples show partial launch templates, not defaults
+or installation instructions. Check the flags against your installed client.
+The templates do not establish compatibility or qualify a route.
 
 Set `client_executable_path` to an absolute path. Chorus does not use a shell
 or search `PATH` for that executable. `submission_wiring` holds argv and MCP
@@ -152,7 +154,5 @@ client adds. Chorus does not report hits, token savings, or cost effects.
 
 ## Controlled offline fixture
 
-`--catalog fixture` selects an in-process target and `-fixture` IDs. It works
-only with the exact three-source spec/plan/constitution seed, not your own
-planning documents. It does not launch a client, open credentials, contact a
-provider, or qualify a route. See the [developer exercise](developer-guide.md#stage-an-isolated-offline-exercise).
+The [developer exercise](developer-guide.md#optionally-run-the-fixture) uses
+fixed inputs and in-process targets. It does not test external clients or providers.

@@ -1,10 +1,10 @@
 # Configuration Reference
 
-Fresh `sing` selects three IDs/paths and optionally the **literal** fixture
-selector. `--catalog` is not an external-file flag.
+Start a review with a profile ID, focus ID, and clean absolute Review Bundle
+path. To continue, supply only the live run path.
 
 ```text
-chorus-review sing --profile ID --focus ID --review-bundle CLEAN_ABSOLUTE [--catalog fixture]
+chorus-review sing --profile ID --focus ID --review-bundle CLEAN_ABSOLUTE
 chorus-review sing --run RUN
 ```
 
@@ -32,12 +32,9 @@ storage_root: /absolute/path/to/chorus-review-runs
 Copy the verified seed to a user-owned configuration directory and create
 `config.yaml` there. Set `storage_root` to a **clean absolute** path. The four
 catalog file names above resolve relative to that configuration directory. The
-seed's ordinary v4 target catalog contains no clients or aliases. Configuring
-external clients/aliases is a separate operator-owned act. `--catalog fixture`
-selects the verified bundled in-process fixture catalog instead of that user
-target catalog and selects the verified managed fixture profile/focus/prompt
-assets. Fixture profile and focus IDs carry `-fixture`. This mode does not
-qualify or activate an external route.
+seed's v4 target catalog contains no clients or aliases. Configure your own
+[targets](#target-catalog) before reviewing your documents. For the separate
+fixed-input exercise, see the [developer guide](developer-guide.md#optionally-run-the-fixture).
 
 The installed `profile-catalog-v4`, `focus-catalog-v2`, and
 `prompt-catalog-v2` are generated from the checked-in canonical semantic source
@@ -270,10 +267,15 @@ See [Native attempts and overlap](recovery-and-evidence.md#native-attempts-and-o
 Linux and OS X v27+ use the same v4 user catalog. Each `clients` entry registers
 one launch profile with its executable path, wiring, templates, and limits.
 Each `aliases` entry references a client and names its provider, API, model,
-options, and supported generation projections. The review profile selects
-aliases. Each enabled task needs a target that supports its projection.
-Select the catalog in `config.yaml`, not with `--catalog /path`. See the
-[route setup and launch templates](inference-clients.md#choose-a-route).
+options, and supported generation projections. Select the file with
+`target_catalog` in `config.yaml`, not with `--catalog /path`. Every initial
+and fallback alias in the profile must resolve and support the projections
+required for its role's enabled tasks. See [route setup](inference-clients.md#choose-a-route).
+
+[production-target-catalog.yaml](../config/examples/production-target-catalog.yaml)
+is a partial example. Supply your installed client paths, provider and model
+settings, and only projections your routes actually support. Make sure to add
+required Framing and Options projections.
 
 Counsel targets must support `problem-counsel-v2-shared`, which projects
 `chorus-review.problem-counsel.v2`. Counsel uses prompt ID
@@ -326,14 +328,12 @@ recovery. Later catalog edits do not change those settings.
 
 ## Captured calls and strictness
 
-Before initial dispatch, the run records the exact selected config inputs,
-source package, physical bundle binding, prompts, schemas, supported
-projections, selected targets, and fixture binding when selected. Fresh requests
-use `chorus-review.executor-request.v8`. A model-call binding identifies
-context, generation projection, canonical decoder, and semantic policy. A
-model-facing prompt projection is not canonical admission. Provider content
+Before initial dispatch, Chorus records the selected configuration, source
+package, physical bundle binding, prompts, schemas, projections, and targets.
+Each `chorus-review.executor-request.v8` request identifies the call context,
+generation projection, canonical decoder, and semantic policy. Provider content
 must pass generation, canonical, and semantic checks. Operator-supplied recovery
-responses have no observed generation, but must still pass canonical and semantic
+responses have no observed generation but must still pass canonical and semantic
 checks.
 
 Selected custom prompt bytes are captured and used exactly as selected. Chorus
