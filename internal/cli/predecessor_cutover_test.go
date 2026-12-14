@@ -3,6 +3,7 @@ package cli
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -37,13 +38,16 @@ func TestEverySuccessorCommandRejectsPredecessorRunWithoutMutation(t *testing.T)
 				if code := Run(context.Background(), args, &out, &errout); code == 0 {
 					t.Fatalf("predecessor command accepted: %v stdout=%s", args, out.String())
 				}
+				if args[0] == "fork" {
+					var result ForkResult
+					if err := json.Unmarshal(out.Bytes(), &result); err != nil || result.FailureCode != "fork_restoration_deferred" {
+						t.Fatalf("fork did not refuse before reading the predecessor: %s, %v", out.String(), err)
+					}
+					continue
+				}
 				// Opaque old state/log caches do not supply a current container.
 				// Missing current bytes stay a physical fault, not build inference.
-				guidance := store.ErrRunLogIncomplete.Error()
-				if args[0] == "fork" {
-					guidance = "original build"
-				}
-				if combined := out.String() + errout.String(); !strings.Contains(combined, guidance) {
+				if combined := out.String() + errout.String(); !strings.Contains(combined, store.ErrRunLogIncomplete.Error()) {
 					t.Fatalf("predecessor command lost its physical/deferred first fault: %v output=%s", args, combined)
 				}
 			}

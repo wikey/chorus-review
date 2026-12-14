@@ -8,7 +8,6 @@ import (
 	"path/filepath"
 	"reflect"
 	"sort"
-	"strings"
 	"testing"
 )
 
@@ -49,8 +48,8 @@ func TestForkRefusesLiveArchiveAndMissingSourcesWithClosedV2Result(t *testing.T)
 			if err := json.Unmarshal(stdout.Bytes(), &raw); err != nil || !reflect.DeepEqual(sortedKeys(raw), []string{"command", "failure_code", "outcome", "schema_version", "source"}) {
 				t.Fatalf("result fields=%v err=%v", sortedKeys(raw), err)
 			}
-			if !strings.Contains(stderr.String(), "issue #46") || !strings.Contains(stderr.String(), "original build") {
-				t.Fatalf("missing fork-restoration and earlier-build advice: %q", stderr.String())
+			if got, want := stderr.String(), "This version does not support forking runs or restoring archives.\n"; got != want {
+				t.Fatalf("stderr=%q want=%q", got, want)
 			}
 			if _, err := os.Stat(destination); !os.IsNotExist(err) {
 				t.Fatalf("fork refusal created destination: %v", err)

@@ -74,7 +74,7 @@ func runFork(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		Source:        filepath.Clean(source),
 		FailureCode:   "fork_restoration_deferred",
 	}
-	fmt.Fprintln(stderr, "fork restoration is deferred to the later Fork Restoration specification (issue #46); use the original build for an earlier-layout run")
+	fmt.Fprintln(stderr, "This version does not support forking runs or restoring archives.")
 	if err := json.NewEncoder(stdout).Encode(result); err != nil {
 		fmt.Fprintf(stderr, "fork result: %v\n", err)
 	}
