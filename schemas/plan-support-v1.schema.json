@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chorus-review.dev/schemas/plan-support-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["plan_support_schema", "goal_contract", "project_guidance"],
+  "properties": {
+    "plan_support_schema": {"const": "chorus-review.plan-support.v1"},
+    "goal_contract": {"$ref": "#/$defs/result"},
+    "project_guidance": {"$ref": "#/$defs/result"}
+  },
+  "$defs": {
+    "contentRef": {
+      "type": "object", "additionalProperties": false,
+      "required": ["blob_ref", "byte_length"],
+      "properties": {
+        "blob_ref": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "byte_length": {"type": "integer", "minimum": 0}
+      }
+    },
+    "selection": {
+      "type": "object", "additionalProperties": false,
+      "required": ["type", "source_ref", "adapter_version"],
+      "properties": {
+        "type": {"type": "string", "minLength": 1},
+        "source_ref": {"type": "string", "minLength": 1},
+        "adapter_version": {"type": "integer", "minimum": 1}
+      }
+    },
+    "diagnostic": {
+      "type": "object", "additionalProperties": false,
+      "required": ["phase", "code", "message"],
+      "properties": {
+        "phase": {"enum": ["selection", "read", "decode", "source_parse", "adapter", "contract"]},
+        "code": {"enum": ["source_not_selected", "source_unavailable", "guidance_required", "decode_failed", "source_parse_failed", "adapter_rejected", "contract_parse_failed"]},
+        "message": {"type": "string", "minLength": 1},
+        "evidence_ref": {"$ref": "#/$defs/contentRef"}
+      }
+    },
+    "result": {
+      "type": "object", "additionalProperties": false,
+      "required": ["requirement", "state", "diagnostics"],
+      "properties": {
+        "requirement": {"enum": ["optional", "required"]},
+        "state": {"enum": ["unrequested", "absent", "empty", "malformed", "present"]},
+        "selection": {"$ref": "#/$defs/selection"},
+        "diagnostics": {"type": "array", "items": {"$ref": "#/$defs/diagnostic"}},
+        "contract_ref": {"$ref": "#/$defs/contentRef"},
+        "document_ref": {"$ref": "#/$defs/contentRef"}
+      }
+    }
+  }
+}

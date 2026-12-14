@@ -1,0 +1,58 @@
+prompt_catalog_version: 2
+prompts:
+    - prompt_id: decision-frame-display-fixture
+      file: prompts/managed-fixture/decision-frame-display-v1.1.2.md
+    - prompt_id: focus-design-review-fixture
+      file: prompts/managed-fixture/focus-design-review-v1.1.0.md
+    - prompt_id: focus-implementation-readiness-fixture
+      file: prompts/managed-fixture/focus-implementation-readiness-v1.2.0.md
+    - prompt_id: framing-ballot-fixture
+      file: prompts/managed-fixture/framing-ballot-v1.0.0.md
+    - prompt_id: framing-problem-counsel-v1-fixture
+      file: prompts/managed-fixture/framing-problem-counsel-v1.md
+    - prompt_id: framing-input-display-v3-fixture
+      file: prompts/managed-fixture/framing-input-display-v3.md
+    - prompt_id: framing-question-generation-v1-fixture
+      file: prompts/managed-fixture/framing-question-generation-v1.md
+    - prompt_id: framing-semantic-questions-display-v1-fixture
+      file: prompts/managed-fixture/framing-semantic-questions-display-v1.md
+    - prompt_id: implementation-disposition-display-fixture
+      file: prompts/managed-fixture/implementation-disposition-display-v1.0.2.md
+    - prompt_id: implementation-report-display-v3-fixture
+      file: prompts/managed-fixture/implementation-report-display-v3.md
+    - prompt_id: option-choice-display-fixture
+      file: prompts/managed-fixture/option-choice-display-v1.0.2.md
+    - prompt_id: option-choice-display-v3-fixture
+      file: prompts/managed-fixture/option-choice-display-v3.md
+    - prompt_id: option-generation-fixture
+      file: prompts/managed-fixture/option-generation-v1.0.0.md
+    - prompt_id: option-generation-aria-fixture
+      file: prompts/managed-fixture/option-generation-aria-v1.0.0.md
+    - prompt_id: option-generation-assigned-fixture
+      file: prompts/managed-fixture/option-generation-assigned-v1.0.0.md
+    - prompt_id: option-peer-evaluation-fixture
+      file: prompts/managed-fixture/option-peer-evaluation-v1.0.0.md
+    - prompt_id: options-evaluation-v3-fixture
+      file: prompts/managed-fixture/options-evaluation-v3.md
+    - prompt_id: options-generation-assigned-v3-fixture
+      file: prompts/managed-fixture/options-generation-assigned-v3.md
+    - prompt_id: options-generation-general-v3-fixture
+      file: prompts/managed-fixture/options-generation-general-v3.md
+    - prompt_id: persona-instruction-fixture
+      file: prompts/managed-fixture/persona-instruction-v1.1.0.md
+    - prompt_id: plan-review-aria-fixture
+      file: prompts/managed-fixture/plan-review-aria-v1.1.0.md
+    - prompt_id: plan-review-contrasto-fixture
+      file: prompts/managed-fixture/plan-review-contrasto-v1.1.0.md
+    - prompt_id: problem-options-input-display-v1-fixture
+      file: prompts/managed-fixture/problem-options-input-display-v1.md
+    - prompt_id: problem-portfolio-display-v1-fixture
+      file: prompts/managed-fixture/problem-portfolio-display-v1.md
+    - prompt_id: raw-finding-ballot-v3-fixture
+      file: prompts/managed-fixture/raw-finding-ballot-v3.md
+    - prompt_id: remediation-grouping-fixture
+      file: prompts/managed-fixture/remediation-grouping-v1.0.0.md
+    - prompt_id: review-control-display-fixture
+      file: prompts/managed-fixture/review-control-display-v2.0.0.md
+    - prompt_id: terminal-response-display-fixture
+      file: prompts/managed-fixture/terminal-response-display-v1.0.1.md

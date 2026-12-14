@@ -1,0 +1,15 @@
+# T002 committed offline Aria fixture catalog: binds the exact fixture-generalist
+# target to the offline fixture executor and reads the packaged Aria responses
+# (3 focused + 1 open, self-declared stress dimensions) from this directory.
+# The driver substitutes __FIXTURE_HELPER__ with the built helper binary and
+# __ARIA_FIXTURE_DIR__ with this directory's absolute path at drive time; both
+# absolute paths are volatile, never committed with values, and the Contrasto
+# oracle fixture (testdata/m2-profiles/oracle/**) stays byte-exact and separate.
+catalog_version: 1
+defaults:
+  execution_options: {timeout_ms: 2000, term_grace_ms: 10, max_stdout_bytes: 65536, max_stderr_bytes: 8192}
+  dispatch_options: {same_prefix_follower_offset_ms: 5}
+executors:
+  - {executor_ref: fixture-exec, execution_options: {argv: ["__FIXTURE_HELPER__", "aria-role-review", "__ARIA_FIXTURE_DIR__"]}}
+targets:
+  - {target_ref: fixture-generalist, executor_ref: fixture-exec, model: fixture-v2}

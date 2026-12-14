@@ -1,0 +1,3 @@
+cue_schema: chorus-review.cue-response.v1
+interaction_ref: interaction-000003
+response: {"diff_refs":[],"disposition_response_schema":"chorus-review.disposition-response.v1","elements":[{"citations":[],"disposition":"implemented","element_ref":"element-000001","introduced_risks":[],"remaining_risks":[]},{"citations":[],"disposition":"implemented","element_ref":"element-000002","introduced_risks":[],"remaining_risks":[]},{"citations":[],"disposition":"implemented","element_ref":"element-000003","introduced_risks":[],"remaining_risks":[]}],"implementation_brief_ref":"implementation-brief-000001","revised_artifact_refs":[]}

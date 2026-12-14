@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chorus-review.dev/schemas/v4-inference-attempt-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["attempt_schema", "attempt_ref", "task_ref", "stage_ref", "role", "target_ref", "request_ref", "response_contract_ref", "execution_source", "availability", "parse_status", "parse_fact_ref"],
+  "properties": {
+    "attempt_schema": {"const": "chorus-review.inference-attempt.v1"},
+    "attempt_ref": {"type": "string", "minLength": 1},
+    "task_ref": {"type": "string", "minLength": 1},
+    "stage_ref": {"enum": ["framing", "options"]},
+    "role": {"type": "string", "minLength": 1},
+    "target_ref": {"type": "string", "minLength": 1},
+    "request_ref": {"$ref": "#/$defs/ref"},
+    "response_contract_ref": {"$ref": "#/$defs/ref"},
+    "process_observation_ref": {"$ref": "#/$defs/ref"},
+    "wrapper_observation_ref": {"$ref": "#/$defs/ref"},
+    "execution_source": {"enum": ["fresh", "cache"]},
+    "cache_publication": {"enum": ["published", "existing"]},
+    "provider_content_ref": {"$ref": "#/$defs/ref"},
+    "structured_value_ref": {"$ref": "#/$defs/ref"},
+    "strict_applied": {"type": "boolean"},
+    "schema_sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "tool_choice_mode": {"type": "string", "minLength": 1},
+    "availability": {"enum": ["provider_content", "provider_unavailable", "other_failure"]},
+    "parse_status": {"enum": ["parsed", "malformed", "absent"]},
+    "parse_fact_ref": {"$ref": "#/$defs/ref"}
+  },
+  "$defs": {
+    "ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["blob_ref", "byte_length"],
+      "properties": {
+        "blob_ref": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "byte_length": {"type": "integer", "minimum": 0}
+      }
+    }
+  }
+}

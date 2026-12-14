@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "tasks": ["T001", "T002"],
+  "completed_at": "2026-08-13T17:46:10Z",
+  "active_engineer_hours": 0.42,
+  "red": {
+    "command": "go test ./internal/decision ./cmd/chorus-review-spike",
+    "result": "failed as expected: decision API and command had no production files"
+  },
+  "green": [
+    {"command": "go test ./...", "result": "pass"},
+    {"command": "go test -race ./...", "result": "pass"},
+    {"command": "go vet ./...", "result": "pass"},
+    {"command": "go run ./cmd/chorus-review-spike decision --input testdata/decision/early-rejection-template.json --json-out <tmp>/go-decision.json --markdown-out <tmp>/go-decision.md", "result": "both exact paths written; decision python_fallback; 29 checks rendered"}
+  ],
+  "measured_production_loc": {
+    "internal/decision/report.go": 234,
+    "cmd/chorus-review-spike/main.go": 33,
+    "composition_total": 267
+  },
+  "projection_observation": {
+    "decision_target": 65,
+    "command_target": 25,
+    "status": "requires IFR-001 adjudication before T003",
+    "note": "The implementation preserves explicit typed evidence and was not syntax-packed to manipulate the projection."
+  },
+  "acceptance": {
+    "fixed_check_count": 29,
+    "unknown_or_duplicate_check": "error",
+    "missing_check_or_evidence": "python_fallback",
+    "failed_or_not_run_check": "python_fallback",
+    "all_numeric_projection_economic_gates": "covered",
+    "preselected_decision": "rejected",
+    "json_markdown_one_report": "pass",
+    "early_fallback_exact_paths": "pass"
+  }
+}

@@ -1,0 +1,249 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "findings"
+  ],
+  "properties": {
+    "findings": {
+      "type": "array",
+      "description": "Review findings supported by the presented sources; use an empty array when no material finding exists.",
+      "items": {
+        "description": "Use the exact property names declared here. Do not substitute kind for finding_type, impact for severity, correction for suggested_action, context_reference for context_ref, or strained_property for property_under_strain.",
+        "anyOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "finding_type",
+              "severity",
+              "title",
+              "concern",
+              "rationale",
+              "evidence",
+              "suggested_action"
+            ],
+            "properties": {
+              "finding_type": {
+                "const": "defect",
+                "description": "Whether the finding reports a concrete defect or an operating-context misalignment."
+              },
+              "severity": {
+                "enum": [
+                  "critical",
+                  "high",
+                  "medium",
+                  "low"
+                ],
+                "description": "The defect impact level: critical, high, medium, or low."
+              },
+              "title": {
+                "type": "string",
+                "description": "A concise name for the finding."
+              },
+              "concern": {
+                "type": "string",
+                "description": "The specific material concern established by the finding."
+              },
+              "rationale": {
+                "type": "string",
+                "description": "Why the cited evidence makes this finding material."
+              },
+              "evidence": {
+                "type": "array",
+                "description": "One or more evidence references that substantiate the finding.",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "source_ref",
+                        "quote"
+                      ],
+                      "properties": {
+                        "source_ref": {
+                          "type": "string",
+                          "description": "The exact advertised source alias that owns the cited evidence."
+                        },
+                        "quote": {
+                          "type": "string",
+                          "description": "An exact nonempty quote from the advertised source when a quote establishes the evidence."
+                        }
+                      },
+                      "description": "Evidence for one finding, limited to the declared source reference, quote, and location facts."
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "source_ref",
+                        "location"
+                      ],
+                      "properties": {
+                        "source_ref": {
+                          "type": "string",
+                          "description": "The exact advertised source alias that owns the cited evidence."
+                        },
+                        "location": {
+                          "type": "string",
+                          "description": "A precise nonempty location in the advertised source when location establishes the evidence."
+                        }
+                      },
+                      "description": "Evidence for one finding, limited to the declared source reference, quote, and location facts."
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "source_ref",
+                        "quote",
+                        "location"
+                      ],
+                      "properties": {
+                        "source_ref": {
+                          "type": "string",
+                          "description": "The exact advertised source alias that owns the cited evidence."
+                        },
+                        "quote": {
+                          "type": "string",
+                          "description": "An exact nonempty quote from the advertised source when a quote establishes the evidence."
+                        },
+                        "location": {
+                          "type": "string",
+                          "description": "A precise nonempty location in the advertised source when location establishes the evidence."
+                        }
+                      },
+                      "description": "Evidence for one finding, limited to the declared source reference, quote, and location facts."
+                    }
+                  ]
+                }
+              },
+              "suggested_action": {
+                "type": "string",
+                "description": "The smallest bounded correction that addresses the finding."
+              }
+            },
+            "description": "One defect finding containing only the declared impact, evidence, rationale, and correction facts."
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "finding_type",
+              "title",
+              "concern",
+              "rationale",
+              "evidence",
+              "suggested_action",
+              "context_ref",
+              "property_under_strain"
+            ],
+            "properties": {
+              "finding_type": {
+                "const": "misalignment",
+                "description": "Whether the finding reports a concrete defect or an operating-context misalignment."
+              },
+              "title": {
+                "type": "string",
+                "description": "A concise name for the finding."
+              },
+              "concern": {
+                "type": "string",
+                "description": "The specific material concern established by the finding."
+              },
+              "rationale": {
+                "type": "string",
+                "description": "Why the cited evidence makes this finding material."
+              },
+              "evidence": {
+                "type": "array",
+                "description": "One or more evidence references that substantiate the finding.",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "source_ref",
+                        "quote"
+                      ],
+                      "properties": {
+                        "source_ref": {
+                          "type": "string",
+                          "description": "The exact advertised source alias that owns the cited evidence."
+                        },
+                        "quote": {
+                          "type": "string",
+                          "description": "An exact nonempty quote from the advertised source when a quote establishes the evidence."
+                        }
+                      },
+                      "description": "Evidence for one finding, limited to the declared source reference, quote, and location facts."
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "source_ref",
+                        "location"
+                      ],
+                      "properties": {
+                        "source_ref": {
+                          "type": "string",
+                          "description": "The exact advertised source alias that owns the cited evidence."
+                        },
+                        "location": {
+                          "type": "string",
+                          "description": "A precise nonempty location in the advertised source when location establishes the evidence."
+                        }
+                      },
+                      "description": "Evidence for one finding, limited to the declared source reference, quote, and location facts."
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "source_ref",
+                        "quote",
+                        "location"
+                      ],
+                      "properties": {
+                        "source_ref": {
+                          "type": "string",
+                          "description": "The exact advertised source alias that owns the cited evidence."
+                        },
+                        "quote": {
+                          "type": "string",
+                          "description": "An exact nonempty quote from the advertised source when a quote establishes the evidence."
+                        },
+                        "location": {
+                          "type": "string",
+                          "description": "A precise nonempty location in the advertised source when location establishes the evidence."
+                        }
+                      },
+                      "description": "Evidence for one finding, limited to the declared source reference, quote, and location facts."
+                    }
+                  ]
+                }
+              },
+              "suggested_action": {
+                "type": "string",
+                "description": "The smallest bounded correction that addresses the finding."
+              },
+              "context_ref": {
+                "type": "string",
+                "description": "The exact presented operating-context identifier whose property is under strain."
+              },
+              "property_under_strain": {
+                "type": "string",
+                "description": "The named operating-context property strained by the misalignment."
+              }
+            },
+            "description": "One operating-context misalignment containing only the declared strain, evidence, rationale, and correction facts."
+          }
+        ]
+      }
+    }
+  },
+  "description": "A complete Review response containing only material findings."
+}

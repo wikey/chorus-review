@@ -1,0 +1,8 @@
+cue_schema: chorus-review.cue-response.v1
+interaction_ref: interaction-000001
+response:
+  action: resolve_roles
+  role_actions:
+    qa_contracts_engineer:
+      action: remap_target
+      target_ref: fixture-ok

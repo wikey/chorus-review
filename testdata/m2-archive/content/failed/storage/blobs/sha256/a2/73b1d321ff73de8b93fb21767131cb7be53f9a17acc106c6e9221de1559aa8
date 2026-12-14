@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chorus-review.dev/schemas/review-resolution-facts-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["facts_schema", "roles"],
+  "properties": {
+    "facts_schema": {"const": "chorus-review.review-resolution-facts.v1"},
+    "roles": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/role"}}
+  },
+  "$defs": {
+    "contentRef": {
+      "type": "object", "additionalProperties": false,
+      "required": ["blob_ref", "byte_length"],
+      "properties": {
+        "blob_ref": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "byte_length": {"type": "integer", "minimum": 0}
+      }
+    },
+    "role": {
+      "type": "object", "additionalProperties": false,
+      "required": ["role", "reason", "attempt_refs", "trusted_target_refs", "fresh_successful_target_refs", "other_untried_target_refs", "may_continue_without_role", "available_actions"],
+      "properties": {
+        "role": {"type": "string", "minLength": 1},
+        "reason": {"enum": ["availability_exhausted", "malformed", "absent_or_empty_content", "parsed_empty"]},
+        "attempt_refs": {"type": "array", "items": {"$ref": "#/$defs/contentRef"}},
+        "trusted_target_refs": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "fresh_successful_target_refs": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "other_untried_target_refs": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "may_continue_without_role": {"type": "boolean"},
+        "available_actions": {"type": "array", "items": {"enum": ["retry_same_target", "remap_target", "accept_empty", "continue_without_role", "stop"]}}
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+Usage: chorus-review sing --profile ID --focus ID --review-bundle CLEAN_ABSOLUTE [--catalog fixture]
+       chorus-review sing --run RUN
+
+Initial sing discovers chorus-review/config.yaml beneath the user configuration directory and uses its storage_root. The Review Bundle supplies presented review sources and does not select storage. --catalog fixture uses verified fixture targets while retaining the selected profile and focus identities.
+
+The physical executable discovers the verified bundle. Only verify-bundle accepts an explicit bundle root.
+
+Ordinary target catalogs can launch operator-configured runtimes. Those runtimes may read credentials, contact providers, and incur charges. Provider runtimes, model catalogs, and credentials remain operator custody.

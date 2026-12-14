@@ -1,0 +1,4 @@
+policy_schema: chorus-review.options-policy.v1
+favorable: {yes: 1, unclear: 0, no: -1}
+adverse: {no: 1, unclear: 0, yes: -1}
+hide_unsupported_yes: true

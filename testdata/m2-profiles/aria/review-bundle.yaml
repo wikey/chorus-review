@@ -1,0 +1,8 @@
+# T002 committed guidance-free Aria Review Bundle: no project_guidance binding
+# is declared, so plan support records that input as unrequested. The driver
+# substitutes __ARIA_SOURCE_DIR__ with the input directory's absolute path.
+review_bundle_version: 1
+source_base_dir: __ARIA_SOURCE_DIR__
+sources:
+  - {source_ref: feature-spec, artifact_role: spec, file: spec.md}
+  - {source_ref: plan, artifact_role: plan, file: plan.md}

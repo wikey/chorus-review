@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chorus-review.local/schemas/forward-interaction-brief-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "chorus-review.forward-interaction-brief.v1"},
+    "interaction_ref": {"type": "string", "pattern": "^interaction-[0-9]{6,}$"},
+    "stage_ref": {"const": "framing"},
+    "step_ref": {"const": "framing_input"},
+    "family": {"const": "framing_input"},
+    "actions": {"type": "array", "minItems": 2, "maxItems": 3, "uniqueItems": true, "items": {"enum": ["use_presented", "submit_alternate", "stop"]}},
+    "display_prompt": {"$ref": "#/$defs/contentRef"},
+    "response_schema": {"$ref": "#/$defs/contentRef"},
+    "facts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "review_record_ref": {"$ref": "#/$defs/contentRef"},
+        "review_context_ref": {"$ref": "#/$defs/contentRef"},
+        "presented_input_ref": {"$ref": "#/$defs/contentRef"},
+        "review_bundle_ref": {"$ref": "#/$defs/contentRef"},
+        "finding_refs": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "eligible": {"type": "boolean"}
+      },
+      "required": ["review_record_ref", "review_context_ref", "presented_input_ref", "review_bundle_ref", "finding_refs", "eligible"]
+    },
+    "evidence": {"type": "array", "minItems": 3, "items": {"$ref": "#/$defs/artifactRef"}}
+  },
+  "required": ["schema", "interaction_ref", "stage_ref", "step_ref", "family", "actions", "display_prompt", "response_schema", "facts", "evidence"],
+  "$defs": {
+    "contentRef": {
+      "type": "object", "additionalProperties": false,
+      "properties": {"blob_ref": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}, "byte_length": {"type": "integer", "minimum": 0}},
+      "required": ["blob_ref", "byte_length"]
+    },
+    "artifactRef": {
+      "type": "object", "additionalProperties": false,
+      "properties": {"artifact_type": {"type": "string", "minLength": 1}, "content": {"$ref": "#/$defs/contentRef"}},
+      "required": ["artifact_type", "content"]
+    }
+  }
+}

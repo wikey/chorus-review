@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chorus-review.dev/schemas/process-observation-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "envelope", "started_at", "finished_at", "pid", "pgid", "started", "stdin_complete", "stdout", "stderr", "stdout_complete", "stderr_complete", "stdout_overflow", "stderr_overflow", "deadline_reached", "caller_cancelled", "term", "kill", "reap_complete", "custody_lost"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "envelope": {"type": "string"},
+    "resolved_executable": {"type": "string", "minLength": 1},
+    "started_at": {"type": "string", "format": "date-time"},
+    "finished_at": {"type": "string", "format": "date-time"},
+    "pid": {"type": "integer", "minimum": 0},
+    "pgid": {"type": "integer", "minimum": 0},
+    "started": {"type": "boolean"},
+    "stdin_complete": {"type": "boolean"},
+    "stdout": {"type": "string"},
+    "stderr": {"type": "string"},
+    "stdout_complete": {"type": "boolean"},
+    "stderr_complete": {"type": "boolean"},
+    "stdout_overflow": {"type": "boolean"},
+    "stderr_overflow": {"type": "boolean"},
+    "exit_code": {"type": "integer"},
+    "exit_signal": {"type": "integer"},
+    "deadline_reached": {"type": "boolean"},
+    "caller_cancelled": {"type": "boolean"},
+    "term": {"$ref": "#/$defs/signal"},
+    "kill": {"$ref": "#/$defs/signal"},
+    "reap_complete": {"type": "boolean"},
+    "custody_lost": {"type": "boolean"},
+    "start_error": {"type": "string", "minLength": 1},
+    "stdin_error": {"type": "string", "minLength": 1},
+    "stdout_error": {"type": "string", "minLength": 1},
+    "stderr_error": {"type": "string", "minLength": 1},
+    "wait_error": {"type": "string", "minLength": 1}
+  },
+  "$defs": {
+    "signal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["attempted"],
+      "properties": {
+        "attempted": {"type": "boolean"},
+        "error": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

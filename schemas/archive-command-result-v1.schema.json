@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chorus-review.local/contracts/archive-command-result-v1.schema.json",
+  "title": "Chorus Review Archive Command Result v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "command",
+    "outcome",
+    "source",
+    "source_run_id",
+    "source_state_revision",
+    "source_state_digest",
+    "archive",
+    "archive_content_digest",
+    "byte_length",
+    "payload_member_count",
+    "failure_code"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "chorus-review.command-result.v1"
+    },
+    "command": {
+      "const": "archive"
+    },
+    "outcome": {
+      "enum": ["succeeded", "failed"]
+    },
+    "source": {
+      "$ref": "#/$defs/absolutePath"
+    },
+    "source_run_id": {
+      "oneOf": [
+        {"$ref": "#/$defs/runId"},
+        {"type": "null"}
+      ]
+    },
+    "source_state_revision": {
+      "type": ["integer", "null"],
+      "minimum": 1
+    },
+    "source_state_digest": {
+      "oneOf": [
+        {"$ref": "#/$defs/digest"},
+        {"type": "null"}
+      ]
+    },
+    "archive": {
+      "oneOf": [
+        {"$ref": "#/$defs/absoluteArchivePath"},
+        {"type": "null"}
+      ]
+    },
+    "archive_content_digest": {
+      "oneOf": [
+        {"$ref": "#/$defs/digest"},
+        {"type": "null"}
+      ]
+    },
+    "byte_length": {
+      "type": ["integer", "null"],
+      "minimum": 0
+    },
+    "payload_member_count": {
+      "type": ["integer", "null"],
+      "minimum": 2,
+      "maximum": 100000
+    },
+    "failure_code": {
+      "oneOf": [
+        {
+          "enum": [
+            "invalid_live_run",
+            "writer_conflict",
+            "archive_destination_exists",
+            "archive_member_unavailable",
+            "archive_member_invalid",
+            "archive_limit_exceeded",
+            "archive_publication_failed"
+          ]
+        },
+        {"type": "null"}
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {"outcome": {"const": "succeeded"}},
+        "required": ["outcome"]
+      },
+      "then": {
+        "properties": {
+          "source_run_id": {"$ref": "#/$defs/runId"},
+          "source_state_revision": {"type": "integer", "minimum": 1},
+          "source_state_digest": {"$ref": "#/$defs/digest"},
+          "archive": {"$ref": "#/$defs/absoluteArchivePath"},
+          "archive_content_digest": {"$ref": "#/$defs/digest"},
+          "byte_length": {"type": "integer", "minimum": 0},
+          "payload_member_count": {"type": "integer", "minimum": 2, "maximum": 100000},
+          "failure_code": {"type": "null"}
+        }
+      },
+      "else": {
+        "properties": {
+          "archive": {"type": "null"},
+          "archive_content_digest": {"type": "null"},
+          "byte_length": {"type": "null"},
+          "payload_member_count": {"type": "null"},
+          "failure_code": {"type": "string"}
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "absolutePath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^/"
+    },
+    "absoluteArchivePath": {
+      "type": "string",
+      "minLength": 9,
+      "pattern": "^/.*\\.chorus$"
+    },
+    "runId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  }
+}

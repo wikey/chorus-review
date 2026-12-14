@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "parallel-call-plan-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["parallel_call_plan_schema", "plan_ref", "stage_ref", "call_family_ref", "mode", "interaction_ref", "configured_max_parallel_calls", "assignment_wave_ref", "batches"],
+  "properties": {
+    "parallel_call_plan_schema": {"const": "chorus-review.parallel-call-plan.v1"},
+    "plan_ref": {"type": "string", "minLength": 1},
+    "stage_ref": {"enum": ["review", "framing", "options"]},
+    "call_family_ref": {"type": "string", "minLength": 1},
+    "mode": {"enum": ["profile_policy", "review_control", "recovery", "automatic_fallback"]},
+    "interaction_ref": {"type": ["string", "null"], "minLength": 1},
+    "configured_max_parallel_calls": {"type": "integer", "minimum": 0},
+    "assignment_wave_ref": {"$ref": "#/$defs/contentRef"},
+    "batches": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/batch"}}
+  },
+  "allOf": [
+    {"if": {"properties": {"mode": {"enum": ["review_control", "recovery"]}}}, "then": {"properties": {"interaction_ref": {"type": "string", "minLength": 1}}}, "else": {"properties": {"interaction_ref": {"type": "null"}}}},
+    {"if": {"properties": {"configured_max_parallel_calls": {"const": 0}}}, "then": {"properties": {"batches": {"maxItems": 1}}}},
+    {"if": {"properties": {"mode": {"const": "automatic_fallback"}}}, "then": {"properties": {"stage_ref": {"const": "review"}, "batches": {"maxItems": 1, "items": {"properties": {"calls": {"maxItems": 1}}}}}}}
+  ],
+  "$defs": {
+    "contentRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["blob_ref", "byte_length"],
+      "properties": {
+        "blob_ref": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "byte_length": {"type": "integer", "minimum": 0}
+      }
+    },
+    "batch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["batch_ref", "batch_index", "calls"],
+      "properties": {
+        "batch_ref": {"type": "string", "minLength": 1},
+        "batch_index": {"type": "integer", "minimum": 1},
+        "calls": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/call"}}
+      }
+    },
+    "call": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["task_ref", "assignment_ref", "call_position", "batch_position", "leader_task_ref", "follower_offset_ms"],
+      "properties": {
+        "task_ref": {"type": "string", "minLength": 1},
+        "assignment_ref": {"$ref": "#/$defs/contentRef"},
+        "call_position": {"type": "integer", "minimum": 1},
+        "batch_position": {"type": "integer", "minimum": 1},
+        "leader_task_ref": {"type": "string", "minLength": 1},
+        "follower_offset_ms": {"type": "integer", "minimum": 0}
+      }
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chorus-review.local/schemas/framing-text-answers-v1.schema.json",
+  "title": "Semantic Text Answers",
+  "description": "The operator's verbatim text answers to the presented semantic questions, or a stop that ends the questionnaire. Answers retain supplied order, and answer text is never trimmed or classified.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["response_schema", "action", "questionnaire_ref"],
+  "properties": {
+    "response_schema": {"const": "chorus-review.framing-text-answers.v1"},
+    "action": {"enum": ["continue", "stop"], "description": "Whether the operator answered the presented questions or stopped the questionnaire."},
+    "questionnaire_ref": {"$ref": "#/$defs/ref", "description": "The captured questionnaire these answers answer."},
+    "answers": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/answer"},
+      "description": "One complete verbatim answer for each presented question, in supplied order. A stop supplies an empty or absent list."
+    }
+  },
+  "oneOf": [
+    {"properties": {"action": {"const": "continue"}}, "required": ["answers"]},
+    {"properties": {"action": {"const": "stop"}, "answers": {"maxItems": 0}}}
+  ],
+  "$defs": {
+    "ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["blob_ref", "byte_length"],
+      "properties": {
+        "blob_ref": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "byte_length": {"type": "integer", "minimum": 1}
+      }
+    },
+    "answer": {
+      "description": "One presented question and its substantive text answer.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["question_ref", "text"],
+      "properties": {
+        "question_ref": {"type": "string", "minLength": 1, "description": "The presented question this answer answers."},
+        "text": {"type": "string", "minLength": 1, "description": "The complete answer text, preserved verbatim, including leading and trailing whitespace, multiple lines and any qualifications, corrections or offered-outcome wording."}
+      }
+    }
+  }
+}

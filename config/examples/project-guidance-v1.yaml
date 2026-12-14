@@ -1,0 +1,25 @@
+# This example is raw source evidence. Comments are not part of derived JSON.
+project_guidance_version: 1
+scope: Deterministic project-guidance example
+sources_consulted:
+  - example:architecture.md
+  - example:test-policy.md
+architecture:
+  - statement: Preserve one explicit executable state.
+    rationale: State transitions remain inspectable.
+    source_refs:
+      - example:architecture.md
+implementation_patterns:
+  - statement: Use bounded adapters over explicitly selected captured bytes.
+    source_refs:
+      - example:architecture.md
+test_runtime_constraints:
+  - statement: Use deterministic fake clients for offline acceptance.
+    source_refs:
+      - example:test-policy.md
+limitations_and_unknowns:
+  - This example demonstrates format admission and does not qualify a route.
+unclassified_sections:
+  - heading: Example note
+    exact_text: |-
+      Preserve this decoded passage in source order.

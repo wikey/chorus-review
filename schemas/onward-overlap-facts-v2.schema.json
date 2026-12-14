@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Onward overlap facts v2",
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "name": {"type": "string", "minLength": 1},
+    "ref": {
+      "type": "object", "additionalProperties": false,
+      "required": ["blob_ref", "byte_length"],
+      "properties": {"blob_ref": {"$ref": "#/$defs/digest"}, "byte_length": {"type": "integer", "minimum": 0}}
+    },
+    "assessment": {
+      "type": "object", "additionalProperties": false, "required": ["support"],
+      "properties": {
+        "support": {"enum": ["assessed_scoped", "unobserved", "unassessed"]},
+        "recipe_id": {"$ref": "#/$defs/name"},
+        "facet": {"$ref": "#/$defs/name"}
+      }
+    },
+    "member": {
+      "type": "object", "additionalProperties": false,
+      "required": ["assignment", "request", "target", "assessment"],
+      "properties": {
+        "assignment": {"$ref": "#/$defs/ref"}, "request": {"$ref": "#/$defs/ref"},
+        "target": {"$ref": "#/$defs/name"},
+        "assessment": {
+          "allOf": [{"$ref": "#/$defs/assessment"}, {"required": ["facet"], "not": {"required": ["recipe_id"]}, "properties": {"support": {"const": "unassessed"}, "facet": {"const": "configuration"}}}]
+        }
+      }
+    },
+    "risk": {
+      "type": "object", "additionalProperties": false,
+      "required": ["stage", "step", "wave", "assignment", "attempt", "entry_sequence", "target", "outcome", "assessment", "observation", "supervision"],
+      "properties": {
+        "stage": {"$ref": "#/$defs/name"}, "step": {"$ref": "#/$defs/name"},
+        "wave": {"$ref": "#/$defs/ref"}, "assignment": {"$ref": "#/$defs/ref"},
+        "attempt": {"$ref": "#/$defs/name"}, "entry_sequence": {"type": "integer", "minimum": 1},
+        "target": {"$ref": "#/$defs/name"}, "outcome": {"type": "string"},
+        "assessment": {"$ref": "#/$defs/assessment"},
+        "observation": {"enum": ["possibly_active", "standing_scope_limit", "owned_group_sample_supervision_unestablished"]},
+        "supervision": {"enum": ["unestablished", "joined"]}
+      }
+    }
+  },
+  "type": "object", "additionalProperties": false,
+  "required": ["facts_schema", "interaction_ref", "revision", "scope_digest", "scope", "native_risks", "may_overlap_earlier_local_or_provider_work", "may_incur_additional_provider_cost"],
+  "properties": {
+    "facts_schema": {"const": "chorus-review.onward-overlap-facts.v2"},
+    "interaction_ref": {"type": "string", "pattern": "^interaction-[0-9]{6}$"},
+    "revision": {"type": "integer", "minimum": 1},
+    "scope_digest": {"$ref": "#/$defs/digest"},
+    "scope": {
+      "type": "object", "additionalProperties": false,
+      "required": ["stage", "step", "wave", "plan", "max_parallel_calls", "native_risk_digest", "members"],
+      "properties": {
+        "stage": {"$ref": "#/$defs/name"}, "step": {"$ref": "#/$defs/name"},
+        "wave": {"$ref": "#/$defs/ref"}, "plan": {"$ref": "#/$defs/ref"},
+        "max_parallel_calls": {"type": "integer", "minimum": 0},
+        "native_risk_digest": {"$ref": "#/$defs/digest"},
+        "members": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/member"}}
+      }
+    },
+    "native_risks": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/risk"}},
+    "may_overlap_earlier_local_or_provider_work": {"const": true},
+    "may_incur_additional_provider_cost": {"const": true}
+  }
+}

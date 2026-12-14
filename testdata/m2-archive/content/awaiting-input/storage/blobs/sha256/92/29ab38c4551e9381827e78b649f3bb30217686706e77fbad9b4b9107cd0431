@@ -1,0 +1,1 @@
+{"call_plan_schema":"chorus-review.stage-call-plan.v1","ordered_calls":[{"follower_offset_ms":0,"leader_task_ref":"framing-grouping","task_ref":"framing-grouping"}]}

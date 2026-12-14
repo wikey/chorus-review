@@ -1,0 +1,18 @@
+{
+  "findings": [
+    {
+      "finding_type": "defect",
+      "severity": "medium",
+      "title": "Managed fixture finding",
+      "concern": "The fixture input exposes one bounded defect.",
+      "rationale": "A deterministic finding exercises ordinary Review admission.",
+      "evidence": [
+        {
+          "source_ref": "plan",
+          "quote": "fixture_case"
+        }
+      ],
+      "suggested_action": "Apply the bounded fixture correction."
+    }
+  ]
+}

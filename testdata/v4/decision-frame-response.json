@@ -1,0 +1,1 @@
+{"response_schema":"chorus-review.decision-frame-response.v1","objective":"Implement the fixture.","frame_groups":[{"group_ref":"frame-group-000001","disposition":"build","finding_refs":["finding-000001"],"statement":"Implement the fixture finding.","rationale":"The operator selected the change."}],"constraints":[],"boundary_decisions":[]}

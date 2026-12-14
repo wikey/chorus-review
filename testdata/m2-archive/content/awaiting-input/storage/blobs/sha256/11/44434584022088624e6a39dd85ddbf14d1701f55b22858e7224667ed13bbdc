@@ -1,0 +1,1 @@
+Review could not freeze a coherent roster. Present every unresolved role, its preserved attempts, trusted targets, and only the advertised actions. Do not choose for the operator. A retry or remap is a fresh attempt; malformed or empty output is not repair material.

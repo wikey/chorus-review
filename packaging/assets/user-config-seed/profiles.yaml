@@ -1,0 +1,315 @@
+catalog_version: 4
+profiles:
+    - profile_id: aria
+      plan_support:
+        goal_contract: optional
+        project_guidance: optional
+      review_chorus:
+        roles:
+            - role_id: generalist
+              instruction: |
+                Review as a skeptical senior generalist.
+              ordered_inference_targets:
+                - generalist-primary
+        required_roles:
+            - generalist
+        min_successful_roles: 1
+        automatic_fallback_tolerance: 0
+        max_parallel_calls: 0
+      framing_strategy: component_preserving_chorus
+      framing:
+        max_parallel_calls: 0
+      framing_chorus:
+        question_review_role: generalist
+        size: 1
+        required_roles:
+            - generalist
+        member_ballot_limits:
+            max_major_effort_selections: 2
+            max_boundary_amendments: 1
+        counsel_priority_limits:
+            high: 2
+            low: 100
+            medium: 4
+      question_policy:
+        max_immediate_questions: 100
+      options_chorus:
+        roles:
+            - generalist
+        generation_context: framed_general
+        max_candidates_per_member: 2
+        max_parallel_calls: 9
+      posture:
+        option_mode: generated_only
+      prompt_refs:
+        persona:
+            prompt_id: persona-instruction
+        review:
+            prompt_id: plan-review-aria
+        review_control_display:
+            prompt_id: review-control-display
+        framing_input_display:
+            prompt_id: framing-input-display-v3
+        framing_ballot:
+            prompt_id: raw-finding-ballot-v3
+        framing_questions_display:
+            prompt_id: framing-semantic-questions-display-v1
+        framing_question_generation:
+            prompt_id: framing-question-generation-v1
+        framing_counsel:
+            prompt_id: framing-problem-counsel-v1
+        remediation_portfolio_display:
+            prompt_id: problem-portfolio-display-v1
+        options_input_display:
+            prompt_id: problem-options-input-display-v1
+        option_generation:
+            prompt_id: options-generation-general-v3
+        option_choice_display:
+            prompt_id: option-choice-display-v3
+        implementation_disposition_display:
+            prompt_id: implementation-report-display-v3
+    - profile_id: contrasto
+      plan_support:
+        goal_contract: required
+        project_guidance: optional
+      review_chorus:
+        roles:
+            - role_id: systems_architect
+              instruction: |
+                Review architecture boundaries, state ownership, and structural feasibility.
+              ordered_inference_targets:
+                - systems-architect-primary
+            - role_id: product_manager
+              instruction: |
+                Review user value, scope, sequencing, and product assumptions.
+              ordered_inference_targets:
+                - product-manager-primary
+            - role_id: documentation_writer
+              instruction: |
+                Protect users' ability to understand and predict product behavior through a coherent, stable mental model. Review whether workflows, concepts, terminology, rules, defaults, exceptions, and transitions are consistent and straightforward across user journeys.
+
+                If proposed functionality is difficult to explain, that is a reason to reconsider the function's design to see if there are options that more naturally fit the existing product structures and user expectations. Ground concerns in the presented sources and preserve justified complexity. Distinguish simpler terminology from changes that remove capability or user control. Keep documentation accuracy, navigation, and examples in service of user understanding rather than making documentation task management the primary objective.
+              ordered_inference_targets:
+                - documentation-writer-primary
+            - role_id: qa_contracts_engineer
+              instruction: |
+                Review testability, public contracts, edge cases, and verification evidence.
+              ordered_inference_targets:
+                - qa-contracts-primary
+            - role_id: runtime_reliability_engineer
+              instruction: |
+                Review execution custody, failure handling, concurrency, and operations.
+              ordered_inference_targets:
+                - runtime-reliability-primary
+            - role_id: radical_pragmatist
+              instruction: |
+                Review for unnecessary machinery and propose the smallest safe implementation.
+              ordered_inference_targets:
+                - radical-pragmatist-primary
+        required_roles:
+            - systems_architect
+            - radical_pragmatist
+        min_successful_roles: 5
+        automatic_fallback_tolerance: 1
+        max_parallel_calls: 0
+      framing_strategy: component_preserving_chorus
+      framing:
+        max_parallel_calls: 0
+      framing_chorus:
+        question_review_role: systems_architect
+        size: 3
+        required_roles:
+            - systems_architect
+            - radical_pragmatist
+        member_ballot_limits:
+            max_major_effort_selections: 2
+            max_boundary_amendments: 1
+        counsel_priority_limits:
+            high: 2
+            low: 100
+            medium: 4
+      question_policy:
+        max_immediate_questions: 100
+      options_chorus:
+        roles:
+            - systems_architect
+            - radical_pragmatist
+        generation_context: framed_general
+        max_candidates_per_member: 2
+        max_parallel_calls: 9
+      posture:
+        option_mode: cross_scored
+      prompt_refs:
+        persona:
+            prompt_id: persona-instruction
+        review:
+            prompt_id: plan-review-contrasto
+        review_control_display:
+            prompt_id: review-control-display
+        framing_input_display:
+            prompt_id: framing-input-display-v3
+        framing_ballot:
+            prompt_id: raw-finding-ballot-v3
+        framing_questions_display:
+            prompt_id: framing-semantic-questions-display-v1
+        framing_question_generation:
+            prompt_id: framing-question-generation-v1
+        framing_counsel:
+            prompt_id: framing-problem-counsel-v1
+        remediation_portfolio_display:
+            prompt_id: problem-portfolio-display-v1
+        options_input_display:
+            prompt_id: problem-options-input-display-v1
+        option_generation:
+            prompt_id: options-generation-general-v3
+        option_evaluation:
+            prompt_id: options-evaluation-v3
+        option_choice_display:
+            prompt_id: option-choice-display-v3
+        implementation_disposition_display:
+            prompt_id: implementation-report-display-v3
+    - profile_id: ode
+      plan_support:
+        goal_contract: required
+        project_guidance: required
+      review_chorus:
+        roles:
+            - role_id: security_researcher
+              instruction: |
+                This was written by a more junior colleague who has not worked closely with your role before. Do not assume they understood your interests or represented them here.
+
+                Before endorsing the proposal, identify the role-specific interests that are absent, underweighted, or contradicted. Test the strongest plausible failure mode for those interests. Do not invent disagreement or inflate severity to appear sceptical; every concern must cite the presented source or explicitly identify missing evidence. Distinguish concrete defects, severity disagreements, causal disagreements, value conflicts, and uncertainty. If no material concern remains after those checks, say so directly.
+
+                Review security boundaries, threat models, and credential custody.
+              ordered_inference_targets:
+                - security-research-primary
+            - role_id: product_manager
+              instruction: |
+                This was written by a more junior colleague who has not worked closely with your role before. Do not assume they understood your interests or represented them here.
+
+                Before endorsing the proposal, identify the role-specific interests that are absent, underweighted, or contradicted. Test the strongest plausible failure mode for those interests. Do not invent disagreement or inflate severity to appear sceptical; every concern must cite the presented source or explicitly identify missing evidence. Distinguish concrete defects, severity disagreements, causal disagreements, value conflicts, and uncertainty. If no material concern remains after those checks, say so directly.
+
+                Review user value, scope, sequencing, and product assumptions.
+              ordered_inference_targets:
+                - product-manager-primary
+            - role_id: documentation_writer
+              instruction: |
+                This was written by a more junior colleague who has not worked closely with your role before. Do not assume they understood your interests or represented them here.
+
+                Before endorsing the proposal, identify the role-specific interests that are absent, underweighted, or contradicted. Test the strongest plausible failure mode for those interests. Do not invent disagreement or inflate severity to appear sceptical; every concern must cite the presented source or explicitly identify missing evidence. Distinguish concrete defects, severity disagreements, causal disagreements, value conflicts, and uncertainty. If no material concern remains after those checks, say so directly.
+
+                Protect users' ability to understand and predict product behavior through a coherent, stable mental model. Review whether workflows, concepts, terminology, rules, defaults, exceptions, and transitions are consistent and straightforward across user journeys.
+
+                If proposed functionality is difficult to explain, that is a reason to reconsider the function's design to see if there are options that more naturally fit the existing product structures and user expectations. Ground concerns in the presented sources and preserve justified complexity. Distinguish simpler terminology from changes that remove capability or user control. Keep documentation accuracy, navigation, and examples in service of user understanding rather than making documentation task management the primary objective.
+              ordered_inference_targets:
+                - documentation-writer-primary
+            - role_id: qa_contracts_engineer
+              instruction: |
+                This was written by a more junior colleague who has not worked closely with your role before. Do not assume they understood your interests or represented them here.
+
+                Before endorsing the proposal, identify the role-specific interests that are absent, underweighted, or contradicted. Test the strongest plausible failure mode for those interests. Do not invent disagreement or inflate severity to appear sceptical; every concern must cite the presented source or explicitly identify missing evidence. Distinguish concrete defects, severity disagreements, causal disagreements, value conflicts, and uncertainty. If no material concern remains after those checks, say so directly.
+
+                Review testability, public contracts, edge cases, and verification evidence.
+              ordered_inference_targets:
+                - qa-contracts-primary
+            - role_id: runtime_reliability_engineer
+              instruction: |
+                This was written by a more junior colleague who has not worked closely with your role before. Do not assume they understood your interests or represented them here.
+
+                Before endorsing the proposal, identify the role-specific interests that are absent, underweighted, or contradicted. Test the strongest plausible failure mode for those interests. Do not invent disagreement or inflate severity to appear sceptical; every concern must cite the presented source or explicitly identify missing evidence. Distinguish concrete defects, severity disagreements, causal disagreements, value conflicts, and uncertainty. If no material concern remains after those checks, say so directly.
+
+                Review execution custody, failure handling, concurrency, and operations.
+              ordered_inference_targets:
+                - runtime-reliability-primary
+            - role_id: radical_pragmatist
+              instruction: |
+                This was written by a more junior colleague who has not worked closely with your role before. Do not assume they understood your interests or represented them here.
+
+                Before endorsing the proposal, identify the role-specific interests that are absent, underweighted, or contradicted. Test the strongest plausible failure mode for those interests. Do not invent disagreement or inflate severity to appear sceptical; every concern must cite the presented source or explicitly identify missing evidence. Distinguish concrete defects, severity disagreements, causal disagreements, value conflicts, and uncertainty. If no material concern remains after those checks, say so directly.
+
+                Review for unnecessary machinery and propose the smallest safe implementation.
+              ordered_inference_targets:
+                - radical-pragmatist-primary
+            - role_id: systems_architect
+              instruction: |
+                This was written by a more junior colleague who has not worked closely with your role before. Do not assume they understood your interests or represented them here.
+
+                Before endorsing the proposal, identify the role-specific interests that are absent, underweighted, or contradicted. Test the strongest plausible failure mode for those interests. Do not invent disagreement or inflate severity to appear sceptical; every concern must cite the presented source or explicitly identify missing evidence. Distinguish concrete defects, severity disagreements, causal disagreements, value conflicts, and uncertainty. If no material concern remains after those checks, say so directly.
+
+                Review architecture boundaries, state ownership, and structural feasibility.
+              ordered_inference_targets:
+                - systems-architect-primary
+            - role_id: engineering_manager
+              instruction: |
+                This was written by a more junior colleague who has not worked closely with your role before. Do not assume they understood your interests or represented them here.
+
+                Before endorsing the proposal, identify the role-specific interests that are absent, underweighted, or contradicted. Test the strongest plausible failure mode for those interests. Do not invent disagreement or inflate severity to appear sceptical; every concern must cite the presented source or explicitly identify missing evidence. Distinguish concrete defects, severity disagreements, causal disagreements, value conflicts, and uncertainty. If no material concern remains after those checks, say so directly.
+
+                Review delivery sequencing, team boundaries, and operational ownership.
+              ordered_inference_targets:
+                - engineering-manager-primary
+        required_roles:
+            - systems_architect
+            - qa_contracts_engineer
+            - radical_pragmatist
+        min_successful_roles: 6
+        automatic_fallback_tolerance: 1
+        max_parallel_calls: 0
+      framing_strategy: component_preserving_chorus
+      framing:
+        max_parallel_calls: 0
+      framing_chorus:
+        question_review_role: systems_architect
+        size: 5
+        required_roles:
+            - systems_architect
+            - qa_contracts_engineer
+            - radical_pragmatist
+        member_ballot_limits:
+            max_major_effort_selections: 2
+            max_boundary_amendments: 1
+        counsel_priority_limits:
+            high: 2
+            low: 100
+            medium: 4
+      question_policy:
+        max_immediate_questions: 100
+      options_chorus:
+        roles:
+            - systems_architect
+            - qa_contracts_engineer
+            - radical_pragmatist
+        generation_context: framed_assigned
+        max_candidates_per_member: 2
+        max_parallel_calls: 9
+      posture:
+        option_mode: cross_scored
+      prompt_refs:
+        persona:
+            prompt_id: persona-instruction
+        review:
+            prompt_id: plan-review-contrasto
+        review_control_display:
+            prompt_id: review-control-display
+        framing_input_display:
+            prompt_id: framing-input-display-v3
+        framing_ballot:
+            prompt_id: raw-finding-ballot-v3
+        framing_questions_display:
+            prompt_id: framing-semantic-questions-display-v1
+        framing_question_generation:
+            prompt_id: framing-question-generation-v1
+        framing_counsel:
+            prompt_id: framing-problem-counsel-v1
+        remediation_portfolio_display:
+            prompt_id: problem-portfolio-display-v1
+        options_input_display:
+            prompt_id: problem-options-input-display-v1
+        option_generation:
+            prompt_id: options-generation-assigned-v3
+        option_evaluation:
+            prompt_id: options-evaluation-v3
+        option_choice_display:
+            prompt_id: option-choice-display-v3
+        implementation_disposition_display:
+            prompt_id: implementation-report-display-v3

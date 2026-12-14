@@ -1,0 +1,98 @@
+prompt_catalog_version: 1
+derived_from: prompt-catalog.yaml (verbatim harvest); entries whose prompt files were
+  excluded by constitution are removed
+prompts:
+- prompt_id: persona-instruction
+  prompt_version: 1.0.0
+  stage_key: persona
+  path: persona-instruction-v1.0.0.md
+  required_variables:
+  - persona
+- prompt_id: plan-review
+  prompt_version: 1.0.0
+  stage_key: review
+  path: plan-review-v1.0.0.md
+  required_variables:
+  - selected_source_artifacts
+  - review_strategy
+  output_schema_id: canonical-review-findings-v2.2
+- prompt_id: plan-review-aria
+  prompt_version: 1.0.0
+  stage_key: review
+  path: plan-review-aria-v1.0.0.md
+  required_variables:
+  - selected_source_artifacts
+  - review_strategy
+  output_schema_id: canonical-review-findings-v2.2
+- prompt_id: plan-review-contrasto
+  prompt_version: 1.0.0
+  stage_key: review
+  path: plan-review-contrasto-v1.0.0.md
+  required_variables:
+  - selected_source_artifacts
+  - review_strategy
+  output_schema_id: canonical-review-findings-v2.2
+- prompt_id: design-bundle-review-contrasto
+  prompt_version: 1.0.0
+  stage_key: review
+  path: design-bundle-review-contrasto-v1.0.0.md
+  required_variables:
+  - selected_source_artifacts
+  - review_strategy
+  output_schema_id: canonical-review-findings-v2.2
+- prompt_id: focus-design-review
+  prompt_version: 1.0.0
+  stage_key: review
+  path: focus-design-review-v1.0.0.md
+  required_variables:
+  - selected_source_artifacts
+  - review_strategy
+  output_schema_id: canonical-review-findings-v2.2
+- prompt_id: focus-implementation-readiness
+  prompt_version: 1.0.0
+  stage_key: review
+  path: focus-implementation-readiness-v1.0.0.md
+  required_variables:
+  - selected_source_artifacts
+  - review_strategy
+  output_schema_id: canonical-review-findings-v2.1
+- prompt_id: focus-implementation-readiness
+  prompt_version: 1.1.0
+  stage_key: review
+  path: focus-implementation-readiness-v1.1.0.md
+  required_variables:
+  - selected_source_artifacts
+  - review_strategy
+  output_schema_id: canonical-review-findings-v2.2
+- prompt_id: implementation-readiness-review-aria
+  prompt_version: 1.0.0
+  stage_key: review
+  path: implementation-readiness-review-aria-v1.0.0.md
+  required_variables:
+  - selected_source_artifacts
+  - review_strategy
+  output_schema_id: canonical-review-findings-v2.1
+- prompt_id: implementation-readiness-review-aria
+  prompt_version: 1.1.0
+  stage_key: review
+  path: implementation-readiness-review-aria-v1.1.0.md
+  required_variables:
+  - selected_source_artifacts
+  - review_strategy
+  output_schema_id: canonical-review-findings-v2.2
+- prompt_id: plan-review-ode
+  prompt_version: 1.0.0
+  stage_key: review
+  path: plan-review-ode-v1.0.0.md
+  required_variables:
+  - selected_source_artifacts
+  - review_strategy
+  output_schema_id: canonical-review-findings-v2.2
+- prompt_id: plan-review-claim-ready
+  prompt_version: 0.1.0
+  stage_key: review
+  path: plan-review-claim-ready-v0.1.0.md
+  required_variables:
+  - plan
+  - review_strategy
+  output_schema_id: claim-ready-review-findings-v0.2

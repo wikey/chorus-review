@@ -1,0 +1,98 @@
+{
+  "manifest_schema": "chorus-review.schema-obligation-invalid-fixtures.v1",
+  "issue": 44,
+  "selection": "exact seven frozen records; generation schema digests are predecessor provenance",
+  "records": [
+    {
+      "fixture_id": "missing-source-refs-implicit-generalist",
+      "defect_family": "missing_source_refs",
+      "context_ref": "option_candidates.implicit.v1",
+      "file": "missing-source-refs-implicit-generalist.json",
+      "submission_sha256": "sha256:98c37f15ec8f354bfbe2f9fc3fc15d04bbf5e6cd73f1b02eb220f6f6406586b4",
+      "submission_bytes": 32420,
+      "predecessor_generation_schema_sha256": "sha256:1e37b28f5ef0fe224ced4998d3c0aafae3fc6210860c27f2bd0716f128181446",
+      "expected_schema_failures": [
+        "$[\"candidates\"][0][\"source_refs\"]",
+        "$[\"candidates\"][1][\"source_refs\"]",
+        "$[\"candidates\"][2][\"source_refs\"]",
+        "$[\"candidates\"][3][\"source_refs\"]"
+      ]
+    },
+    {
+      "fixture_id": "missing-source-refs-framed-general-007",
+      "defect_family": "missing_source_refs",
+      "context_ref": "option_candidates.framed_general.v1",
+      "file": "missing-source-refs-framed-general-007.json",
+      "submission_sha256": "sha256:812ae25157d259fc69a2c0d0d2a5ae4f0a9df97dc29130b5bfc95f8668de67a9",
+      "submission_bytes": 17321,
+      "predecessor_generation_schema_sha256": "sha256:790eefd90da59190bd820572e7d8ddbbe8c3c7e21755921fad590b907255272b",
+      "expected_schema_failures": [
+        "$[\"candidates\"][0][\"source_refs\"]",
+        "$[\"candidates\"][1][\"source_refs\"]"
+      ]
+    },
+    {
+      "fixture_id": "missing-source-refs-framed-general-002",
+      "defect_family": "missing_source_refs",
+      "context_ref": "option_candidates.framed_general.v1",
+      "file": "missing-source-refs-framed-general-002.json",
+      "submission_sha256": "sha256:7c0a21a6202a3830926351737b69d9d6bc7d02c3aa81dc65b68bd08a7f85c8e6",
+      "submission_bytes": 14549,
+      "predecessor_generation_schema_sha256": "sha256:790eefd90da59190bd820572e7d8ddbbe8c3c7e21755921fad590b907255272b",
+      "expected_schema_failures": [
+        "$[\"candidates\"][0][\"source_refs\"]",
+        "$[\"candidates\"][1][\"source_refs\"]"
+      ]
+    },
+    {
+      "fixture_id": "missing-source-refs-framed-general-004",
+      "defect_family": "missing_source_refs",
+      "context_ref": "option_candidates.framed_general.v1",
+      "file": "missing-source-refs-framed-general-004.json",
+      "submission_sha256": "sha256:ec79d20803f7d431b4437a033eb9f85cf4e03e0e47031e9b0140b1765c59ffb7",
+      "submission_bytes": 9841,
+      "predecessor_generation_schema_sha256": "sha256:790eefd90da59190bd820572e7d8ddbbe8c3c7e21755921fad590b907255272b",
+      "expected_schema_failures": [
+        "$[\"candidates\"][0][\"source_refs\"]",
+        "$[\"candidates\"][1][\"source_refs\"]"
+      ]
+    },
+    {
+      "fixture_id": "missing-source-refs-framed-general-008",
+      "defect_family": "missing_source_refs",
+      "context_ref": "option_candidates.framed_general.v1",
+      "file": "missing-source-refs-framed-general-008.json",
+      "submission_sha256": "sha256:0262b5aebdc5a56fd9bbd1e651892c0e75987af8bbf2b0cc92d2be2f7bda772f",
+      "submission_bytes": 12821,
+      "predecessor_generation_schema_sha256": "sha256:790eefd90da59190bd820572e7d8ddbbe8c3c7e21755921fad590b907255272b",
+      "expected_schema_failures": [
+        "$[\"candidates\"][0][\"source_refs\"]",
+        "$[\"candidates\"][1][\"source_refs\"]"
+      ]
+    },
+    {
+      "fixture_id": "missing-material-distinction-classification",
+      "defect_family": "missing_material_distinction_classification",
+      "context_ref": "option_evaluations.v1",
+      "file": "missing-material-distinction-classification.json",
+      "submission_sha256": "sha256:25227d36c1d7111a87fbdd0d83acc9af9e5062d5738cee830dad567543bdbbd6",
+      "submission_bytes": 5530,
+      "predecessor_generation_schema_sha256": "sha256:26cb8d93216e0c875084e9285810e6ec281d8ecfebcf752f698012f51380acb2",
+      "expected_schema_failures": [
+        "$[\"evaluations\"][1][\"classifications\"][\"materially_distinct_from_peer_options\"]"
+      ]
+    },
+    {
+      "fixture_id": "forbidden-candidate-ref-note",
+      "defect_family": "forbidden_candidate_ref_note",
+      "context_ref": "option_evaluations.v1",
+      "file": "forbidden-candidate-ref-note.json",
+      "submission_sha256": "sha256:9dd09d95329ed493f82f5c97f003975015497eef004bee798e3f2c908844b24e",
+      "submission_bytes": 6882,
+      "predecessor_generation_schema_sha256": "sha256:26cb8d93216e0c875084e9285810e6ec281d8ecfebcf752f698012f51380acb2",
+      "expected_schema_failures": [
+        "$[\"evaluations\"][0][\"candidate_ref_note\"]"
+      ]
+    }
+  ]
+}

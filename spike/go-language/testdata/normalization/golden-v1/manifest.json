@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "canonical_json": "UTF-8, lexicographically sorted object keys, compact separators, final observation has no trailing newline",
+  "files": [
+    {
+      "path": "strict.json",
+      "sha256": "sha256:577f6ddaf1d8adfce06d2adbb6ac45d25eab92ca260fe6625d94208984cccc11",
+      "case_ids": [
+        "strict-empty",
+        "strict-malformed",
+        "strict-fenced",
+        "strict-trailing",
+        "strict-array",
+        "strict-salvage-shaped"
+      ]
+    },
+    {
+      "path": "typed.json",
+      "sha256": "sha256:06f55923f486f1a2a0bedb04aa802b21b0502b761b85dcb70bb1cae10123cd9c",
+      "case_ids": [
+        "typed-valid-lanes-aliases",
+        "typed-severity-whitespace",
+        "typed-severity-unknown",
+        "typed-mixed-lane",
+        "typed-null-alignment",
+        "typed-unknown-field",
+        "typed-evidence-index-unresolved"
+      ]
+    },
+    {
+      "path": "grounding.json",
+      "sha256": "sha256:1da56a4648b3d8bcd2c1de7f9c9615a1e2ddbb5d62207099e38bf34d500b14f6",
+      "case_ids": [
+        "grounding-precedence",
+        "grounding-fuzzy-tie",
+        "grounding-fuzzy-budget"
+      ]
+    },
+    {
+      "path": "identity.json",
+      "sha256": "sha256:0d98624ac9ce388761a323f0b89f0e69369db163c9d1139adc45841d3f5bf204",
+      "case_ids": [
+        "identity-dedupe-string-object",
+        "identity-source-order",
+        "identity-authored-change",
+        "identity-evidence-order"
+      ]
+    }
+  ]
+}

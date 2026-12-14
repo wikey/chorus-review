@@ -1,0 +1,106 @@
+# Production-shaped inference-client target catalog example
+# (chorus-review.target-catalog.v4; schema: schemas/target-catalog-v4.schema.json).
+#
+# Alias entries directly own one complete inference-model realization; list
+# order in profile roles expresses preference. Clients are the reusable
+# launch definitions: the registered executable path is the only identity pin;
+# per-attempt observed identity is evidence, never a gate. Limits are
+# process-custody bounds only — Chorus enforces no cost, token, or spend
+# budget.
+#
+# systems-architect-primary carries the current default GPT route (gpt-6.2-sol);
+# systems-architect-6.1-sol retains the prior GPT model for explicit selection.
+catalog_version: 4
+clients:
+  - client_ref: operator-claude
+    wiring_kind: mcp_stdio
+    client_executable_path: /home/operator/.local/share/claude/versions/current
+    client_declared_controls:
+      print_mode: true
+      output_format: json
+      permission_mode: dontAsk
+      strict_mcp_config: true
+      setting_sources: ""
+      disable_slash_commands: true
+      session_persistence: false
+      built_in_tools: disabled
+      allowed_tools: [mcp__chorus__submit_chorus_result]
+    submission_wiring:
+      argv: ["{client_executable}", "-p", "--output-format", "json", "--permission-mode", "dontAsk", "--setting-sources", "", "--disable-slash-commands", "--no-session-persistence", "--strict-mcp-config", "--mcp-config", "{mcp_config}", "--tools", "", "--allowedTools", "mcp__chorus__submit_chorus_result", "--model", "claude-opus-5"]
+      mcp_config:
+        mcpServers:
+          chorus:
+            command: "{server_binary}"
+            args: ["mcp-submit", "{evidence_dir}", "{nonce}", "{schema_sha256}", "{lifetime_ms}"]
+    limits: {timeout_ms: 900000, term_grace_ms: 2000, max_stdout_bytes: 16777216, max_stderr_bytes: 1048576}
+    client_options:
+      max_turns: "8"
+  - client_ref: operator-pi
+    wiring_kind: pi_extension
+    client_executable_path: /home/operator/.local/bin/pi
+    client_declared_controls:
+      no_session: true
+      no_extensions_except_forwarder: true
+      no_builtin_tools: true
+    submission_wiring:
+      argv: ["{client_executable}", "--no-extensions", "--extension", "{forwarder_shim}", "--no-builtin-tools", "--tools", "submit_chorus_result", "--no-session", "-p", "--model", "gpt-5.6-sol", "--provider", "openai-codex", "@{prompt_file}"]
+      mcp_config:
+        mcpServers:
+          chorus:
+            command: "{server_binary}"
+            args: ["mcp-submit", "{evidence_dir}", "{nonce}", "{schema_sha256}", "{lifetime_ms}"]
+    limits: {timeout_ms: 900000, term_grace_ms: 2000, max_stdout_bytes: 16777216, max_stderr_bytes: 1048576}
+    client_options: {}
+  - client_ref: operator-pi-sol
+    wiring_kind: pi_extension
+    client_executable_path: /home/operator/.local/bin/pi
+    client_declared_controls:
+      no_session: true
+      no_extensions_except_forwarder: true
+      no_builtin_tools: true
+    submission_wiring:
+      argv: ["{client_executable}", "--no-extensions", "--extension", "{forwarder_shim}", "--no-builtin-tools", "--tools", "submit_chorus_result", "--no-session", "-p", "--model", "gpt-6.1-sol", "--provider", "openai-codex", "@{prompt_file}"]
+      mcp_config:
+        mcpServers:
+          chorus:
+            command: "{server_binary}"
+            args: ["mcp-submit", "{evidence_dir}", "{nonce}", "{schema_sha256}", "{lifetime_ms}"]
+    limits: {timeout_ms: 900000, term_grace_ms: 2000, max_stdout_bytes: 16777216, max_stderr_bytes: 1048576}
+    client_options: {}
+  - client_ref: operator-pi-sol-6.2
+    wiring_kind: pi_extension
+    client_executable_path: /home/operator/.local/bin/pi
+    client_declared_controls:
+      no_session: true
+      no_extensions_except_forwarder: true
+      no_builtin_tools: true
+    submission_wiring:
+      argv: ["{client_executable}", "--no-extensions", "--extension", "{forwarder_shim}", "--no-builtin-tools", "--tools", "submit_chorus_result", "--no-session", "-p", "--model", "gpt-6.2-sol", "--provider", "openai-codex", "@{prompt_file}"]
+      mcp_config:
+        mcpServers:
+          chorus:
+            command: "{server_binary}"
+            args: ["mcp-submit", "{evidence_dir}", "{nonce}", "{schema_sha256}", "{lifetime_ms}"]
+    limits: {timeout_ms: 900000, term_grace_ms: 2000, max_stdout_bytes: 16777216, max_stderr_bytes: 1048576}
+    client_options: {}
+aliases:
+  - alias: generalist-primary
+    realization: {client_ref: operator-claude, provider: anthropic-subscription, model: claude-opus-5, api: claude-code-print, model_options: {reasoning_effort: max}, supported_projection_refs: [review-response-v1-shared-v2, grouping-response-v1-shared, framing-ballot-response-v1-shared, option-candidates-response-v1-shared, option-candidates-implicit-shared.v1, option-candidates-framed-general-shared.v1, option-candidates-framed-assigned-shared.v1, option-evaluations-response-v1-shared], dispatch_options: {same_prefix_follower_offset_ms: 5}}
+  - alias: systems-architect-primary
+    realization: {client_ref: operator-pi-sol-6.2, provider: openai-codex, model: gpt-6.2-sol, api: openai-codex-responses, model_options: {reasoning_effort: high, max_output_tokens: 32768}, supported_projection_refs: [review-response-v1-shared-v2, grouping-response-v1-shared, framing-ballot-response-v1-shared, option-candidates-response-v1-shared, option-candidates-implicit-shared.v1, option-candidates-framed-general-shared.v1, option-candidates-framed-assigned-shared.v1, option-evaluations-response-v1-shared], dispatch_options: {same_prefix_follower_offset_ms: 5}}
+  - alias: systems-architect-6.1-sol
+    realization: {client_ref: operator-pi-sol, provider: openai-codex, model: gpt-6.1-sol, api: openai-codex-responses, model_options: {reasoning_effort: high, max_output_tokens: 32768}, supported_projection_refs: [review-response-v1-shared-v2, grouping-response-v1-shared, framing-ballot-response-v1-shared, option-candidates-response-v1-shared, option-candidates-implicit-shared.v1, option-candidates-framed-general-shared.v1, option-candidates-framed-assigned-shared.v1, option-evaluations-response-v1-shared], dispatch_options: {same_prefix_follower_offset_ms: 5}}
+  - alias: product-manager-primary
+    realization: {client_ref: operator-claude, provider: anthropic-subscription, model: claude-opus-5, api: claude-code-print, model_options: {reasoning_effort: max}, supported_projection_refs: [review-response-v1-shared-v2, grouping-response-v1-shared, framing-ballot-response-v1-shared, option-candidates-response-v1-shared, option-candidates-implicit-shared.v1, option-candidates-framed-general-shared.v1, option-candidates-framed-assigned-shared.v1, option-evaluations-response-v1-shared], dispatch_options: {same_prefix_follower_offset_ms: 5}}
+  - alias: documentation-writer-primary
+    realization: {client_ref: operator-claude, provider: anthropic-subscription, model: claude-opus-5, api: claude-code-print, model_options: {reasoning_effort: max}, supported_projection_refs: [review-response-v1-shared-v2, grouping-response-v1-shared, framing-ballot-response-v1-shared, option-candidates-response-v1-shared, option-candidates-implicit-shared.v1, option-candidates-framed-general-shared.v1, option-candidates-framed-assigned-shared.v1, option-evaluations-response-v1-shared], dispatch_options: {same_prefix_follower_offset_ms: 5}}
+  - alias: qa-contracts-primary
+    realization: {client_ref: operator-pi, provider: openai-codex, model: gpt-5.6-sol, api: openai-codex-responses, model_options: {reasoning_effort: high, max_output_tokens: 32768}, supported_projection_refs: [review-response-v1-shared-v2, grouping-response-v1-shared, framing-ballot-response-v1-shared, option-candidates-response-v1-shared, option-candidates-implicit-shared.v1, option-candidates-framed-general-shared.v1, option-candidates-framed-assigned-shared.v1, option-evaluations-response-v1-shared], dispatch_options: {same_prefix_follower_offset_ms: 5}}
+  - alias: runtime-reliability-primary
+    realization: {client_ref: operator-claude, provider: anthropic-subscription, model: claude-opus-5, api: claude-code-print, model_options: {reasoning_effort: max}, supported_projection_refs: [review-response-v1-shared-v2, grouping-response-v1-shared, framing-ballot-response-v1-shared, option-candidates-response-v1-shared, option-candidates-implicit-shared.v1, option-candidates-framed-general-shared.v1, option-candidates-framed-assigned-shared.v1, option-evaluations-response-v1-shared], dispatch_options: {same_prefix_follower_offset_ms: 5}}
+  - alias: radical-pragmatist-primary
+    realization: {client_ref: operator-claude, provider: anthropic-subscription, model: claude-opus-5, api: claude-code-print, model_options: {reasoning_effort: max}, supported_projection_refs: [review-response-v1-shared-v2, grouping-response-v1-shared, framing-ballot-response-v1-shared, option-candidates-response-v1-shared, option-candidates-implicit-shared.v1, option-candidates-framed-general-shared.v1, option-candidates-framed-assigned-shared.v1, option-evaluations-response-v1-shared], dispatch_options: {same_prefix_follower_offset_ms: 5}}
+  - alias: security-research-primary
+    realization: {client_ref: operator-pi, provider: openai-codex, model: gpt-5.6-sol, api: openai-codex-responses, model_options: {reasoning_effort: high, max_output_tokens: 32768}, supported_projection_refs: [review-response-v1-shared-v2, grouping-response-v1-shared, framing-ballot-response-v1-shared, option-candidates-response-v1-shared, option-candidates-implicit-shared.v1, option-candidates-framed-general-shared.v1, option-candidates-framed-assigned-shared.v1, option-evaluations-response-v1-shared], dispatch_options: {same_prefix_follower_offset_ms: 5}}
+  - alias: engineering-manager-primary
+    realization: {client_ref: operator-claude, provider: anthropic-subscription, model: claude-opus-5, api: claude-code-print, model_options: {reasoning_effort: max}, supported_projection_refs: [review-response-v1-shared-v2, grouping-response-v1-shared, framing-ballot-response-v1-shared, option-candidates-response-v1-shared, option-candidates-implicit-shared.v1, option-candidates-framed-general-shared.v1, option-candidates-framed-assigned-shared.v1, option-evaluations-response-v1-shared], dispatch_options: {same_prefix_follower_offset_ms: 5}}

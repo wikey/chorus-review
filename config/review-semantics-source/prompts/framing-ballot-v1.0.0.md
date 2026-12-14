@@ -1,0 +1,1 @@
+Assign build, defer, or reject to every advertised unit with concise rationale. Mark no more than the configured major-effort limit and propose no more than the configured boundary-amendment limit. This ballot is scarce perspective evidence, not the operator's final frame.

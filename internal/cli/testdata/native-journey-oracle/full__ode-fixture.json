@@ -1,0 +1,270 @@
+[
+ {
+  "result": {
+   "command": "sing",
+   "failure_code": null,
+   "outcome": "succeeded",
+   "schema_version": "chorus-review.command-result.v2",
+   "status": "awaiting_input"
+  },
+  "family": "framing_input",
+  "actions": [
+   "use_presented",
+   "submit_alternate",
+   "stop"
+  ],
+  "outputs": [
+   "+review/chorus-review.normalized-findings.v1",
+   "+review/chorus-review.review-candidate.v1",
+   "+review_completion/chorus-review.review-completion.v1"
+  ],
+  "semantic": [
+   "+review/chorus-review.normalized-findings.v1=36158950c1c8c7f2209041fba17fbaf238b2367a71a3e9388bd1184a9e35ae83"
+  ],
+  "sections": [
+   "## 1. Identity and status=complete",
+   "## 2. Inputs and configuration=complete",
+   "## 3. Execution summary=partial",
+   "## 4. Findings=complete",
+   "## 5. Selected Framing input=partial",
+   "## 6. Framing work and selected output=partial",
+   "## 7. Plan support=complete",
+   "## 8. Options and selected implementation=not_run",
+   "## 9. Implementation disposition=not_run",
+   "## 10. Terminal response=not_run",
+   "## 11. Unresolved and unavailable facts=complete",
+   "## 12. Evidence index=partial"
+  ]
+ },
+ {
+  "result": {
+   "command": "cue",
+   "failure_code": null,
+   "outcome": "succeeded",
+   "schema_version": "chorus-review.command-result.v2",
+   "status": "awaiting_input"
+  },
+  "family": "framing_questions",
+  "actions": [
+   "continue",
+   "stop"
+  ],
+  "outputs": [
+   "+framing_ballots/chorus-review.raw-ballot-wave.v2",
+   "+framing_ballots/chorus-review.raw-finding-ballot-response.v2",
+   "+framing_ballots/chorus-review.raw-finding-ballot-response.v2",
+   "+framing_ballots/chorus-review.raw-finding-ballot-response.v2",
+   "+framing_ballots/chorus-review.raw-finding-ballot-response.v2",
+   "+framing_ballots/chorus-review.raw-finding-ballot-response.v2",
+   "+framing_ballots/chorus-review.raw-finding-ballot.v2",
+   "+framing_ballots/chorus-review.raw-finding-ballot.v2",
+   "+framing_ballots/chorus-review.raw-finding-ballot.v2",
+   "+framing_ballots/chorus-review.raw-finding-ballot.v2",
+   "+framing_ballots/chorus-review.raw-finding-ballot.v2",
+   "+framing_input/chorus-review.framing-input.v2",
+   "+framing_input/chorus-review.interaction-outcome.v2",
+   "+framing_questions/chorus-review.semantic-framing-questions.v1",
+   "+framing_questions/chorus-review.semantic-question-presentation.v1"
+  ],
+  "semantic": [],
+  "sections": [
+   "## 1. Identity and status=complete",
+   "## 2. Inputs and configuration=complete",
+   "## 3. Execution summary=partial",
+   "## 4. Findings=complete",
+   "## 5. Selected Framing input=complete",
+   "## 6. Framing work and selected output=partial",
+   "## 7. Plan support=complete",
+   "## 8. Options and selected implementation=not_run",
+   "## 9. Implementation disposition=not_run",
+   "## 10. Terminal response=not_run",
+   "## 11. Unresolved and unavailable facts=complete",
+   "## 12. Evidence index=partial"
+  ]
+ },
+ {
+  "result": {
+   "command": "cue",
+   "failure_code": null,
+   "outcome": "succeeded",
+   "schema_version": "chorus-review.command-result.v2",
+   "status": "awaiting_input"
+  },
+  "family": "framing_portfolio",
+  "actions": [
+   "authorize_base_refinement",
+   "authorize_complete_portfolio",
+   "stop"
+  ],
+  "outputs": [
+   "+framing_counsel/chorus-review.counsel-wave.v1",
+   "+framing_counsel/chorus-review.problem-counsel.v2",
+   "+framing_counsel/chorus-review.problem-counsel.v2",
+   "+framing_counsel/chorus-review.problem-counsel.v2",
+   "+framing_counsel/chorus-review.problem-counsel.v2",
+   "+framing_counsel/chorus-review.problem-counsel.v2",
+   "+framing_questions/chorus-review.semantic-answer-packet.v1",
+   "+framing_questions/chorus-review.semantic-question-outcome.v1"
+  ],
+  "semantic": [],
+  "sections": [
+   "## 1. Identity and status=complete",
+   "## 2. Inputs and configuration=complete",
+   "## 3. Execution summary=partial",
+   "## 4. Findings=complete",
+   "## 5. Selected Framing input=complete",
+   "## 6. Framing work and selected output=partial",
+   "## 7. Plan support=complete",
+   "## 8. Options and selected implementation=not_run",
+   "## 9. Implementation disposition=not_run",
+   "## 10. Terminal response=not_run",
+   "## 11. Unresolved and unavailable facts=complete",
+   "## 12. Evidence index=partial"
+  ]
+ },
+ {
+  "result": {
+   "command": "cue",
+   "failure_code": null,
+   "outcome": "succeeded",
+   "schema_version": "chorus-review.command-result.v2",
+   "status": "awaiting_input"
+  },
+  "family": "options_input",
+  "actions": [
+   "authorize_selected_refinement",
+   "authorize_complete_options_input",
+   "stop"
+  ],
+  "outputs": [
+   "+framing_portfolio/chorus-review.framing-output.v2",
+   "+framing_portfolio/chorus-review.problem-portfolio.v1"
+  ],
+  "semantic": [
+   "+framing_portfolio/chorus-review.problem-portfolio.v1=a99755bada6f19695b6179b291532b8106a466215efe99b510c01f8e397ebf54"
+  ],
+  "sections": [
+   "## 1. Identity and status=complete",
+   "## 2. Inputs and configuration=complete",
+   "## 3. Execution summary=partial",
+   "## 4. Findings=complete",
+   "## 5. Selected Framing input=complete",
+   "## 6. Framing work and selected output=complete",
+   "## 7. Plan support=complete",
+   "## 8. Options and selected implementation=partial",
+   "## 9. Implementation disposition=not_run",
+   "## 10. Terminal response=not_run",
+   "## 11. Unresolved and unavailable facts=complete",
+   "## 12. Evidence index=partial"
+  ]
+ },
+ {
+  "result": {
+   "command": "cue",
+   "failure_code": null,
+   "outcome": "succeeded",
+   "schema_version": "chorus-review.command-result.v2",
+   "status": "awaiting_input"
+  },
+  "family": "option_choice",
+  "actions": [
+   "select",
+   "stop"
+  ],
+  "outputs": [
+   "+options_evaluate/chorus-review.options-evaluation-result.v2",
+   "+options_evaluate/chorus-review.options-evaluation-result.v2",
+   "+options_evaluate/chorus-review.options-evaluation-result.v2",
+   "+options_evaluate/chorus-review.options-evaluation-wave.v2",
+   "+options_generate/chorus-review.options-generation-result.v2",
+   "+options_generate/chorus-review.options-generation-result.v2",
+   "+options_generate/chorus-review.options-generation-result.v2",
+   "+options_generate/chorus-review.options-generation-wave.v2",
+   "+options_input/chorus-review.options-frame.v2",
+   "+options_input/chorus-review.problem-options-input-outcome.v1",
+   "+options_input/chorus-review.problem-options-input.v1",
+   "+options_input/chorus-review.problem-portfolio.v1"
+  ],
+  "semantic": [
+   "+options_input/chorus-review.problem-options-input.v1=c65ac0e3178ff3000c13e18b8a4fcbb982a16e7c394a130c3ff7e1c0fa1d2e98",
+   "+options_input/chorus-review.problem-portfolio.v1=a99755bada6f19695b6179b291532b8106a466215efe99b510c01f8e397ebf54"
+  ],
+  "sections": [
+   "## 1. Identity and status=complete",
+   "## 2. Inputs and configuration=complete",
+   "## 3. Execution summary=partial",
+   "## 4. Findings=complete",
+   "## 5. Selected Framing input=complete",
+   "## 6. Framing work and selected output=complete",
+   "## 7. Plan support=complete",
+   "## 8. Options and selected implementation=partial",
+   "## 9. Implementation disposition=not_run",
+   "## 10. Terminal response=not_run",
+   "## 11. Unresolved and unavailable facts=complete",
+   "## 12. Evidence index=partial"
+  ]
+ },
+ {
+  "result": {
+   "command": "cue",
+   "failure_code": null,
+   "outcome": "succeeded",
+   "schema_version": "chorus-review.command-result.v2",
+   "status": "awaiting_input"
+  },
+  "family": "implementation_report",
+  "actions": [
+   "report",
+   "stop"
+  ],
+  "outputs": [
+   "+option_choice/chorus-review.implementation-brief.v4",
+   "+option_choice/chorus-review.option-choice-outcome.v4"
+  ],
+  "semantic": [],
+  "sections": [
+   "## 1. Identity and status=complete",
+   "## 2. Inputs and configuration=complete",
+   "## 3. Execution summary=partial",
+   "## 4. Findings=complete",
+   "## 5. Selected Framing input=complete",
+   "## 6. Framing work and selected output=complete",
+   "## 7. Plan support=complete",
+   "## 8. Options and selected implementation=complete",
+   "## 9. Implementation disposition=partial",
+   "## 10. Terminal response=not_run",
+   "## 11. Unresolved and unavailable facts=complete",
+   "## 12. Evidence index=partial"
+  ]
+ },
+ {
+  "result": {
+   "command": "cue",
+   "failure_code": null,
+   "outcome": "succeeded",
+   "schema_version": "chorus-review.command-result.v2",
+   "status": "terminal"
+  },
+  "family": "",
+  "actions": [],
+  "outputs": [
+   "+implementation_report/chorus-review.implementation-report-outcome.v2",
+   "+implementation_report/chorus-review.implementation-report.v2"
+  ],
+  "semantic": [],
+  "sections": [
+   "## 1. Identity and status=complete",
+   "## 2. Inputs and configuration=complete",
+   "## 3. Execution summary=complete",
+   "## 4. Findings=complete",
+   "## 5. Selected Framing input=complete",
+   "## 6. Framing work and selected output=complete",
+   "## 7. Plan support=complete",
+   "## 8. Options and selected implementation=complete",
+   "## 9. Implementation disposition=complete",
+   "## 10. Terminal response=complete",
+   "## 11. Unresolved and unavailable facts=complete",
+   "## 12. Evidence index=complete"
+  ]
+ }
+]

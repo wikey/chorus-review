@@ -1,0 +1,20 @@
+[
+  {
+    "case_ref": "bounded_optional_work_and_investigation",
+    "answers": [
+      {"question_ref":"q-filename-date","text":"Leave the exact date basis unresolved until the metadata path is checked. There is no account-timezone facility in this service; do not add one for a filename. If a creation timestamp is available, UTC is acceptable, but this answer is not evidence that the datum exists."},
+      {"question_ref":"q-filename","text":" \tInclude the bounded filename improvement while the header helper is being edited, provided its input-data check supports the change. Otherwise defer only the optional label work, not the ownership correction. Preserve opaque export identifiers.\n"},
+      {"question_ref":"q-terminology","text":"Authorize only an owner and lead-time inventory if it fits the existing coordination budget; otherwise leave it deferred. Do not start a twelve-catalog refresh or make that work a web-release condition. Owner availability remains unknown until contacts provide evidence."},
+      {"question_ref":"q-retention","text":"Select the bounded failure-design and throughput investigation first. The ownership-handler correction can proceed separately. Retention still requires expiry after 24 hours and removal within the following hour, with visible retryable failures; the investigation does not satisfy that requirement or establish a release date."}
+    ]
+  },
+  {
+    "case_ref": "defer_optional_work_and_implement_with_checkpoint",
+    "answers": [
+      {"question_ref":"q-filename","text":"Defer the optional filename work for this correction. Preserve its reported confusion as unresolved, and proceed with independently required account isolation and retention."},
+      {"question_ref":"q-terminology","text":"Keep the refresh and the owner assessment deferred. No failed user task has been reported, and I am selecting no terminology coordination work now; this is not a claim that translators are unavailable."},
+      {"question_ref":"q-retention","text":"Authorize workflow implementation with an early throughput and cross-store failure checkpoint. If evidence contradicts the approach, revise it. My selection proves neither feasibility nor atomicity: release still requires the 24-hour expiry, following-hour removal and retry/audit behavior."},
+      {"question_ref":"q-filename-date","text":"This is inapplicable while filename work is deferred. Do not guess a timestamp or introduce account timezone infrastructure. Leave the date basis unresolved for a later naming decision."}
+    ]
+  }
+]

@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "chorus-review.profile-catalog.v3",
+  "title": "Complete 047 profile catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["catalog_version", "profiles"],
+  "properties": {
+    "catalog_version": {"const": 3},
+    "profiles": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/profile"}}
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1},
+    "prompt_ref": {
+      "type": "object", "additionalProperties": false, "required": ["prompt_id"],
+      "properties": {"prompt_id": {"$ref": "#/$defs/id"}}
+    },
+    "plan_support": {
+      "type": "object", "additionalProperties": false,
+      "required": ["goal_contract", "project_guidance"],
+      "properties": {
+        "goal_contract": {"enum": ["required", "optional"]},
+        "project_guidance": {"enum": ["required", "optional"]}
+      }
+    },
+    "role": {
+      "type": "object", "additionalProperties": false,
+      "$comment": "Catalog YAML uses ordered_inference_targets; the retained typed Role JSON projection uses ordered_target_aliases.",
+      "required": ["role_id", "instruction", "ordered_target_aliases"],
+      "properties": {
+        "role_id": {"$ref": "#/$defs/id"},
+        "instruction": {"$ref": "#/$defs/id"},
+        "review_instruction": {"$ref": "#/$defs/id"},
+        "ordered_target_aliases": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/id"}}
+      }
+    },
+    "review_chorus": {
+      "type": "object", "additionalProperties": false,
+      "required": ["roles", "required_roles", "min_successful_roles", "automatic_fallback_tolerance", "max_parallel_calls"],
+      "properties": {
+        "roles": {"type": "array", "minItems": 1, "maxItems": 64, "items": {"$ref": "#/$defs/role"}},
+        "required_roles": {"type": "array", "items": {"$ref": "#/$defs/id"}},
+        "min_successful_roles": {"type": "integer", "minimum": 1},
+        "automatic_fallback_tolerance": {"type": "integer", "minimum": 0, "maximum": 8},
+        "max_parallel_calls": {"type": "integer", "minimum": 0}
+      }
+    },
+    "framing_chorus": {
+      "type": "object", "additionalProperties": false,
+      "required": ["compiler_review_role", "size", "required_roles", "member_ballot_limits"],
+      "properties": {
+        "compiler_review_role": {"$ref": "#/$defs/id"},
+        "size": {"type": "integer", "minimum": 2},
+        "required_roles": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/id"}},
+        "member_ballot_limits": {
+          "type": "object", "additionalProperties": false,
+          "required": ["max_major_effort_selections", "max_boundary_amendments"],
+          "properties": {
+            "max_major_effort_selections": {"type": "integer", "minimum": 0},
+            "max_boundary_amendments": {"const": 1}
+          }
+        }
+      }
+    },
+    "options_chorus": {
+      "type": "object", "additionalProperties": false,
+      "required": ["generation_context", "max_candidates_per_member", "max_parallel_calls"],
+      "properties": {
+        "roles": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/id"}},
+        "size": {"type": "integer", "minimum": 1},
+        "generation_context": {"enum": ["framed_general", "framed_assigned"]},
+        "max_candidates_per_member": {"const": 2},
+        "max_parallel_calls": {"type": "integer", "minimum": 0}
+      },
+      "oneOf": [{"required": ["roles"]}, {"required": ["size"]}]
+    },
+    "prompt_refs": {
+      "type": "object", "additionalProperties": false,
+      "required": ["persona", "review", "review_control_display"],
+      "properties": {
+        "persona": {"$ref": "#/$defs/prompt_ref"},
+        "review": {"$ref": "#/$defs/prompt_ref"},
+        "review_control_display": {"$ref": "#/$defs/prompt_ref"},
+        "framing_input_display": {"$ref": "#/$defs/prompt_ref"},
+        "framing_single_proposal": {"$ref": "#/$defs/prompt_ref"},
+        "framing_ballot": {"$ref": "#/$defs/prompt_ref"},
+        "framing_questions_display": {"$ref": "#/$defs/prompt_ref"},
+        "framing_counsel": {"$ref": "#/$defs/prompt_ref"},
+        "remediation_portfolio_display": {"$ref": "#/$defs/prompt_ref"},
+        "framing_unit_factor": {"$ref": "#/$defs/prompt_ref"},
+        "options_input_display": {"$ref": "#/$defs/prompt_ref"},
+        "option_generation": {"$ref": "#/$defs/prompt_ref"},
+        "option_evaluation": {"$ref": "#/$defs/prompt_ref"},
+        "option_choice_display": {"$ref": "#/$defs/prompt_ref"},
+        "implementation_disposition_display": {"$ref": "#/$defs/prompt_ref"},
+        "grouping": {"$ref": "#/$defs/prompt_ref"},
+        "decision_frame_display": {"$ref": "#/$defs/prompt_ref"}
+      }
+    },
+    "profile": {
+      "type": "object", "additionalProperties": false,
+      "required": ["profile_id", "plan_support", "review_chorus", "prompt_refs"],
+      "properties": {
+        "profile_id": {"$ref": "#/$defs/id"},
+        "plan_support": {"$ref": "#/$defs/plan_support"},
+        "review_chorus": {"$ref": "#/$defs/review_chorus"},
+        "framing_strategy": {"enum": ["single_proposer", "component_preserving_chorus"]},
+        "framing": {
+          "type": "object", "additionalProperties": false, "required": ["max_parallel_calls"],
+          "properties": {"max_parallel_calls": {"type": "integer", "minimum": 0}}
+        },
+        "framing_chorus": {"$ref": "#/$defs/framing_chorus"},
+        "question_policy": {
+          "type": "object", "additionalProperties": false, "required": ["max_immediate_questions"],
+          "properties": {"max_immediate_questions": {"type": "integer", "minimum": 0}}
+        },
+        "options_chorus": {"$ref": "#/$defs/options_chorus"},
+        "posture": {
+          "type": "object", "additionalProperties": false, "required": ["option_mode"],
+          "properties": {"option_mode": {"enum": ["generated_only", "cross_scored"]}}
+        },
+        "prompt_refs": {"$ref": "#/$defs/prompt_refs"}
+      },
+      "allOf": [
+        {"if": {"required": ["framing"]}, "then": {"required": ["framing_strategy"]}, "else": {"not": {"anyOf": [{"required": ["framing_strategy"]}, {"required": ["framing_chorus"]}, {"required": ["question_policy"]}, {"required": ["options_chorus"]}, {"required": ["posture"]}]}}},
+        {"if": {"properties": {"framing_strategy": {"const": "component_preserving_chorus"}}, "required": ["framing_strategy"]}, "then": {"required": ["framing_chorus", "question_policy"]}, "else": {"not": {"anyOf": [{"required": ["framing_chorus"]}, {"required": ["question_policy"]}]}}},
+        {"if": {"required": ["options_chorus"]}, "then": {"required": ["framing", "posture"], "properties": {"prompt_refs": {"required": ["options_input_display", "option_generation", "option_choice_display", "implementation_disposition_display"]}}}, "else": {"not": {"required": ["posture"]}, "properties": {"prompt_refs": {"not": {"anyOf": [{"required": ["options_input_display"]}, {"required": ["option_generation"]}, {"required": ["option_evaluation"]}, {"required": ["option_choice_display"]}, {"required": ["implementation_disposition_display"]}]}}}}},
+        {"if": {"required": ["framing"]}, "then": {"properties": {"prompt_refs": {"required": ["framing_input_display"]}}}, "else": {"properties": {"prompt_refs": {"not": {"anyOf": [{"required": ["framing_input_display"]}, {"required": ["framing_single_proposal"]}, {"required": ["framing_ballot"]}, {"required": ["framing_questions_display"]}, {"required": ["framing_counsel"]}, {"required": ["remediation_portfolio_display"]}, {"required": ["framing_unit_factor"]}]}}}}},
+        {"if": {"properties": {"framing_strategy": {"const": "single_proposer"}}, "required": ["framing_strategy"]}, "then": {"properties": {"prompt_refs": {"required": ["framing_single_proposal"]}}}, "else": {"properties": {"prompt_refs": {"not": {"required": ["framing_single_proposal"]}}}}},
+        {"if": {"properties": {"framing_strategy": {"const": "component_preserving_chorus"}}, "required": ["framing_strategy"]}, "then": {"properties": {"prompt_refs": {"required": ["framing_ballot", "framing_counsel", "remediation_portfolio_display", "framing_unit_factor"]}}}, "else": {"properties": {"prompt_refs": {"not": {"anyOf": [{"required": ["framing_ballot"]}, {"required": ["framing_counsel"]}, {"required": ["remediation_portfolio_display"]}, {"required": ["framing_unit_factor"]}]}}}}},
+        {"if": {"properties": {"question_policy": {"properties": {"max_immediate_questions": {"minimum": 1}}}}, "required": ["question_policy"]}, "then": {"properties": {"prompt_refs": {"required": ["framing_questions_display"]}}}, "else": {"properties": {"prompt_refs": {"not": {"required": ["framing_questions_display"]}}}}},
+        {"if": {"properties": {"posture": {"properties": {"option_mode": {"const": "cross_scored"}}}}, "required": ["posture"]}, "then": {"properties": {"prompt_refs": {"required": ["option_evaluation"]}}}, "else": {"properties": {"prompt_refs": {"not": {"required": ["option_evaluation"]}}}}}
+      ]
+    }
+  }
+}

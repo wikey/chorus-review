@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chorus-review.dev/schemas/command-result-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "command", "outcome", "run", "status", "state", "log", "report", "pending_interaction", "failure_code"],
+  "properties": {
+    "schema_version": {"const": "chorus-review.command-result.v1"},
+    "command": {"enum": ["sing", "cue"]},
+    "outcome": {"enum": ["succeeded", "failed"]},
+    "run": {"type": ["string", "null"]},
+    "status": {"type": ["string", "null"]},
+    "state": {"type": ["string", "null"]},
+    "log": {"type": ["string", "null"]},
+    "report": {"type": ["string", "null"]},
+    "pending_interaction": {"type": ["string", "null"]},
+    "failure_code": {"type": ["string", "null"]}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"outcome": {"const": "succeeded"}}},
+      "then": {
+        "properties": {
+          "run": {"type": "string", "pattern": "^/"},
+          "status": {"enum": ["running", "awaiting_input", "terminal", "failed"]},
+          "state": {"type": "string", "pattern": "^/"},
+          "log": {"type": "string", "pattern": "^/"},
+          "report": {"type": "string", "pattern": "^/.*/report\\.md$"},
+          "pending_interaction": {"type": ["string", "null"]},
+          "failure_code": {"const": null}
+        }
+      },
+      "else": {
+        "if": {
+          "properties": {"failure_code": {"const": "report_publish_failed"}},
+          "required": ["failure_code"]
+        },
+        "then": {
+          "properties": {
+            "run": {"type": "string", "pattern": "^/"},
+            "status": {"enum": ["running", "awaiting_input", "terminal", "failed"]},
+            "state": {"type": "string", "pattern": "^/"},
+            "log": {"type": "string", "pattern": "^/"},
+            "report": {"const": null},
+            "pending_interaction": {"type": ["string", "null"]},
+            "failure_code": {"const": "report_publish_failed"}
+          }
+        },
+        "else": {
+          "properties": {
+            "run": {"const": null},
+            "status": {"const": null},
+            "state": {"const": null},
+            "log": {"const": null},
+            "report": {"const": null},
+            "pending_interaction": {"const": null},
+            "failure_code": {"type": "string", "minLength": 1}
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {"outcome": {"const": "succeeded"}, "status": {"const": "awaiting_input"}},
+        "required": ["outcome", "status"]
+      },
+      "then": {"properties": {"pending_interaction": {"type": "string", "pattern": "^/"}}},
+      "else": {
+        "if": {"properties": {"outcome": {"const": "succeeded"}}, "required": ["outcome"]},
+        "then": {"properties": {"pending_interaction": {"const": null}}}
+      }
+    },
+    {
+      "if": {
+        "properties": {"failure_code": {"const": "report_publish_failed"}, "status": {"const": "awaiting_input"}},
+        "required": ["failure_code", "status"]
+      },
+      "then": {"properties": {"pending_interaction": {"type": "string", "pattern": "^/"}}},
+      "else": {
+        "if": {"properties": {"failure_code": {"const": "report_publish_failed"}}, "required": ["failure_code"]},
+        "then": {"properties": {"pending_interaction": {"const": null}}}
+      }
+    }
+  ]
+}

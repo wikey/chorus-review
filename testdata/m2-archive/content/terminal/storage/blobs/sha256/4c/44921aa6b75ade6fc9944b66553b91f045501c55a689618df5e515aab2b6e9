@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chorus-review.dev/schemas/review-resolution-response-v1.schema.json",
+  "title": "Chorus Review review-resolution response v1",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action"],
+      "properties": {
+        "action": {"const": "stop"}
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "role_actions"],
+      "properties": {
+        "action": {"const": "resolve_roles"},
+        "role_actions": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {"$ref": "#/$defs/roleAction"}
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "roleAction": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["action"],
+          "properties": {
+            "action": {"enum": ["retry_same_target", "accept_empty", "continue_without_role"]}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["action", "target_ref"],
+          "properties": {
+            "action": {"const": "remap_target"},
+            "target_ref": {"type": "string", "minLength": 1}
+          }
+        }
+      ]
+    }
+  }
+}

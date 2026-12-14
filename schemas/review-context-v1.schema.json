@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chorus-review.local/schemas/review-context-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "context_schema": {
+      "const": "chorus-review.review-context.v1"
+    },
+    "review_record_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "blob_ref": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "byte_length": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "blob_ref",
+        "byte_length"
+      ]
+    },
+    "normalized_findings_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "blob_ref": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "byte_length": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "blob_ref",
+        "byte_length"
+      ]
+    },
+    "roles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "role_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "selected",
+              "omitted"
+            ]
+          },
+          "selected_result_ref": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "blob_ref": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              },
+              "byte_length": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "blob_ref",
+              "byte_length"
+            ]
+          },
+          "evidence_refs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "blob_ref": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                "byte_length": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "blob_ref",
+                "byte_length"
+              ]
+            }
+          },
+          "failure_refs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "blob_ref": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                "byte_length": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "blob_ref",
+                "byte_length"
+              ]
+            }
+          },
+          "diagnostics_refs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "blob_ref": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                "byte_length": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "blob_ref",
+                "byte_length"
+              ]
+            }
+          }
+        },
+        "required": [
+          "role_id",
+          "status",
+          "evidence_refs",
+          "failure_refs",
+          "diagnostics_refs"
+        ]
+      }
+    },
+    "source_refs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "blob_ref": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "byte_length": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "blob_ref",
+          "byte_length"
+        ]
+      }
+    },
+    "failed_slots": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "diagnostics_refs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "blob_ref": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "byte_length": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "blob_ref",
+          "byte_length"
+        ]
+      }
+    }
+  },
+  "required": [
+    "context_schema",
+    "review_record_ref",
+    "normalized_findings_ref",
+    "roles",
+    "source_refs",
+    "failed_slots",
+    "diagnostics",
+    "diagnostics_refs"
+  ]
+}

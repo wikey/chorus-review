@@ -1,0 +1,9 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://chorus-review.local/schemas/raw-finding-ballot-v2.schema.json",
+  "title":"One selected role's first-boundary-admitted raw ballot evidence",
+  "$defs":{"ref":{"type":"object","additionalProperties":false,"required":["blob_ref","byte_length"],"properties":{"blob_ref":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},"byte_length":{"type":"integer","minimum":1}}}},
+  "type":"object","additionalProperties":false,
+  "required":["ballot_schema","selected_input_ref","selection_ref","approved_roster_ref","role_id","assignment_ref","request_ref","attempt_ref","admission_ref","response_ref"],
+  "properties":{"ballot_schema":{"const":"chorus-review.raw-finding-ballot.v2"},"selected_input_ref":{"$ref":"#/$defs/ref"},"selection_ref":{"$ref":"#/$defs/ref"},"approved_roster_ref":{"$ref":"#/$defs/ref"},"role_id":{"type":"string","minLength":1},"assignment_ref":{"$ref":"#/$defs/ref"},"request_ref":{"$ref":"#/$defs/ref"},"attempt_ref":{"$ref":"#/$defs/ref"},"admission_ref":{"$ref":"#/$defs/ref"},"response_ref":{"$ref":"#/$defs/ref"}}
+}

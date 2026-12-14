@@ -1,0 +1,283 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chorus-review.dev/schemas/review-record-v1.schema.json",
+  "title": "Chorus Review Review record v1 with provider/operator selection sources",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "review_record_schema",
+    "profile_ref",
+    "focus_ref",
+    "role_resolutions",
+    "required_roles",
+    "min_successful_roles",
+    "selected_count",
+    "composition_satisfied",
+    "roster_frozen",
+    "frozen_roster",
+    "normalized_findings_ref"
+  ],
+  "properties": {
+    "review_record_schema": {"const": "chorus-review.review-record.v1"},
+    "profile_ref": {"type": "string", "minLength": 1},
+    "focus_ref": {"type": "string", "minLength": 1},
+    "role_resolutions": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/resolution"}
+    },
+    "required_roles": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1}
+    },
+    "min_successful_roles": {"type": "integer", "minimum": 1},
+    "selected_count": {"type": "integer", "minimum": 0},
+    "provider_selected_count": {"type": "integer", "minimum": 0},
+    "operator_selected_count": {"type": "integer", "minimum": 0},
+    "composition_satisfied": {"type": "boolean"},
+    "operator_authority_used": {"type": "boolean"},
+    "clean_provider_roster": {"type": "boolean"},
+    "roster_frozen": {"type": "boolean"},
+    "frozen_roster": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/pin"}
+    },
+    "normalized_findings_ref": {"$ref": "#/$defs/contentRef"}
+  },
+  "dependentRequired": {
+    "provider_selected_count": [
+      "operator_selected_count",
+      "operator_authority_used",
+      "clean_provider_roster"
+    ],
+    "operator_selected_count": [
+      "provider_selected_count",
+      "operator_authority_used",
+      "clean_provider_roster"
+    ],
+    "operator_authority_used": [
+      "provider_selected_count",
+      "operator_selected_count",
+      "clean_provider_roster"
+    ],
+    "clean_provider_roster": [
+      "provider_selected_count",
+      "operator_selected_count",
+      "operator_authority_used"
+    ]
+  },
+  "$defs": {
+    "contentRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["blob_ref", "byte_length"],
+      "properties": {
+        "blob_ref": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "byte_length": {"type": "integer", "minimum": 0}
+      }
+    },
+    "resolutionBase": {
+      "type": "object",
+      "required": [
+        "role",
+        "required_by_enabled_stages",
+        "attempt_refs",
+        "state",
+        "selected_result"
+      ],
+      "properties": {
+        "role": {"type": "string", "minLength": 1},
+        "required_by_enabled_stages": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1}
+        },
+        "attempt_refs": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/contentRef"}
+        },
+        "selection_source": {
+          "enum": ["provider_attempt", "operator_response"]
+        },
+        "selected_attempt_ref": {"$ref": "#/$defs/contentRef"},
+        "selected_target_ref": {"type": "string", "minLength": 1},
+        "selected_operator_response_ref": {"$ref": "#/$defs/contentRef"},
+        "downstream_target_ref": {"type": "string", "minLength": 1},
+        "selected_result": {"enum": ["nonempty", "empty", "none"]},
+        "state": {
+          "enum": ["selected", "awaiting_operator", "omitted", "stopped"]
+        }
+      }
+    },
+    "resolution": {
+      "oneOf": [
+        {
+          "allOf": [
+            {"$ref": "#/$defs/resolutionBase"},
+            {
+              "required": ["selected_attempt_ref", "selected_target_ref"],
+              "properties": {
+                "state": {"const": "selected"},
+                "selected_result": {"enum": ["nonempty", "empty"]}
+              },
+              "not": {
+                "anyOf": [
+                  {"required": ["selection_source"]},
+                  {"required": ["selected_operator_response_ref"]},
+                  {"required": ["downstream_target_ref"]}
+                ]
+              }
+            }
+          ],
+          "unevaluatedProperties": false
+        },
+        {
+          "allOf": [
+            {"$ref": "#/$defs/resolutionBase"},
+            {
+              "required": [
+                "selection_source",
+                "selected_attempt_ref",
+                "selected_target_ref"
+              ],
+              "properties": {
+                "state": {"const": "selected"},
+                "selected_result": {"enum": ["nonempty", "empty"]},
+                "selection_source": {"const": "provider_attempt"}
+              },
+              "not": {
+                "anyOf": [
+                  {"required": ["selected_operator_response_ref"]},
+                  {"required": ["downstream_target_ref"]}
+                ]
+              }
+            }
+          ],
+          "unevaluatedProperties": false
+        },
+        {
+          "allOf": [
+            {"$ref": "#/$defs/resolutionBase"},
+            {
+              "required": [
+                "selection_source",
+                "selected_operator_response_ref",
+                "downstream_target_ref"
+              ],
+              "properties": {
+                "state": {"const": "selected"},
+                "selected_result": {"enum": ["nonempty", "empty"]},
+                "selection_source": {"const": "operator_response"}
+              },
+              "not": {
+                "anyOf": [
+                  {"required": ["selected_attempt_ref"]},
+                  {"required": ["selected_target_ref"]}
+                ]
+              }
+            }
+          ],
+          "unevaluatedProperties": false
+        },
+        {
+          "allOf": [
+            {"$ref": "#/$defs/resolutionBase"},
+            {
+              "properties": {
+                "state": {
+                  "enum": ["awaiting_operator", "omitted", "stopped"]
+                },
+                "selected_result": {"const": "none"}
+              },
+              "not": {
+                "anyOf": [
+                  {"required": ["selection_source"]},
+                  {"required": ["selected_attempt_ref"]},
+                  {"required": ["selected_target_ref"]},
+                  {"required": ["selected_operator_response_ref"]},
+                  {"required": ["downstream_target_ref"]}
+                ]
+              }
+            }
+          ],
+          "unevaluatedProperties": false
+        }
+      ]
+    },
+    "pinBase": {
+      "type": "object",
+      "required": ["role"],
+      "properties": {
+        "role": {"type": "string", "minLength": 1},
+        "selection_source": {
+          "enum": ["provider_attempt", "operator_response"]
+        },
+        "target_ref": {"type": "string", "minLength": 1},
+        "attempt_ref": {"$ref": "#/$defs/contentRef"},
+        "downstream_target_ref": {"type": "string", "minLength": 1},
+        "operator_response_ref": {"$ref": "#/$defs/contentRef"}
+      }
+    },
+    "pin": {
+      "oneOf": [
+        {
+          "allOf": [
+            {"$ref": "#/$defs/pinBase"},
+            {
+              "required": ["target_ref", "attempt_ref"],
+              "not": {
+                "anyOf": [
+                  {"required": ["selection_source"]},
+                  {"required": ["downstream_target_ref"]},
+                  {"required": ["operator_response_ref"]}
+                ]
+              }
+            }
+          ],
+          "unevaluatedProperties": false
+        },
+        {
+          "allOf": [
+            {"$ref": "#/$defs/pinBase"},
+            {
+              "required": ["selection_source", "target_ref", "attempt_ref"],
+              "properties": {
+                "selection_source": {"const": "provider_attempt"}
+              },
+              "not": {
+                "anyOf": [
+                  {"required": ["downstream_target_ref"]},
+                  {"required": ["operator_response_ref"]}
+                ]
+              }
+            }
+          ],
+          "unevaluatedProperties": false
+        },
+        {
+          "allOf": [
+            {"$ref": "#/$defs/pinBase"},
+            {
+              "required": [
+                "selection_source",
+                "downstream_target_ref",
+                "operator_response_ref"
+              ],
+              "properties": {
+                "selection_source": {"const": "operator_response"}
+              },
+              "not": {
+                "anyOf": [
+                  {"required": ["target_ref"]},
+                  {"required": ["attempt_ref"]}
+                ]
+              }
+            }
+          ],
+          "unevaluatedProperties": false
+        }
+      ]
+    }
+  }
+}

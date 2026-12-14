@@ -1,0 +1,186 @@
+catalog_version: 1
+defaults:
+  plan_support:
+    goal_contract: optional
+    project_guidance: optional
+  review_chorus:
+    provider_fallback_tolerance: 0
+profiles:
+  - profile_id: aria
+    version: 1
+    review_chorus:
+      roles:
+        - role_id: generalist
+          instruction: |
+            Review as a skeptical senior generalist.
+          ordered_inference_targets: [fixture-generalist]
+      required_roles: [generalist]
+      min_successful_roles: 1
+    options_chorus:
+      roles: [generalist]
+      max_candidates_per_member: 4
+    posture:
+      option_mode: generated_only
+    prompt_refs:
+      persona: {prompt_id: persona-instruction, prompt_version: 1.0.0}
+      review: {prompt_id: plan-review-aria, prompt_version: 1.1.0}
+      option_generation: {prompt_id: option-generation-aria, prompt_version: 1.0.0}
+      option_choice_display: {prompt_id: option-choice-display, prompt_version: 1.0.0}
+      implementation_disposition_display: {prompt_id: implementation-disposition-display, prompt_version: 1.0.0}
+      terminal_response_display: {prompt_id: terminal-response-display, prompt_version: 1.0.0}
+
+  - profile_id: contrasto
+    version: 1
+    plan_support:
+      goal_contract: required
+      project_guidance: optional
+    review_chorus:
+      roles:
+        - role_id: systems_architect
+          instruction: |
+            Review architecture boundaries, state ownership, and structural feasibility.
+          ordered_inference_targets: [pi-codex-gpt-5.6-sol-high]
+        - role_id: product_manager
+          instruction: |
+            Review user value, scope, sequencing, and product assumptions.
+          ordered_inference_targets: [pi-opencode-go-deepseek-v4-flash-high]
+        - role_id: documentation_writer
+          instruction: |
+            Review contract clarity, navigation, and operator-facing documentation.
+          ordered_inference_targets: [pi-opencode-go-hy3-high]
+        - role_id: qa_contracts_engineer
+          instruction: |
+            Review testability, public contracts, edge cases, and verification evidence.
+          ordered_inference_targets: [pi-opencode-go-glm-5.3-high]
+        - role_id: runtime_reliability_engineer
+          instruction: |
+            Review execution custody, failure handling, concurrency, and operations.
+          ordered_inference_targets: [pi-opencode-go-deepseek-v4-flash-high]
+        - role_id: radical_pragmatist
+          instruction: |
+            Review for unnecessary machinery and propose the smallest safe implementation.
+          ordered_inference_targets: [pi-opencode-go-glm-5.3-high]
+      required_roles: [systems_architect, radical_pragmatist]
+      min_successful_roles: 5
+      provider_fallback_tolerance: 1
+    framing_chorus:
+      grouping_role: systems_architect
+      size: 3
+      required_roles: [systems_architect, radical_pragmatist]
+      member_ballot_limits:
+        max_major_effort_selections: 2
+        max_boundary_amendments: 1
+    options_chorus:
+      roles: [systems_architect, radical_pragmatist]
+      max_candidates_per_member: 2
+    posture:
+      option_mode: cross_scored
+    prompt_refs:
+      persona: {prompt_id: persona-instruction, prompt_version: 1.0.0}
+      review: {prompt_id: plan-review-contrasto, prompt_version: 1.1.0}
+      grouping: {prompt_id: remediation-grouping, prompt_version: 1.0.0}
+      framing_ballot: {prompt_id: framing-ballot, prompt_version: 1.0.0}
+      decision_frame_display: {prompt_id: decision-frame-display, prompt_version: 1.1.0}
+      option_generation: {prompt_id: option-generation, prompt_version: 1.0.0}
+      option_evaluation: {prompt_id: option-peer-evaluation, prompt_version: 1.0.0}
+      option_choice_display: {prompt_id: option-choice-display, prompt_version: 1.0.0}
+      implementation_disposition_display: {prompt_id: implementation-disposition-display, prompt_version: 1.0.0}
+      terminal_response_display: {prompt_id: terminal-response-display, prompt_version: 1.0.0}
+
+  - profile_id: ode
+    version: 1
+    plan_support:
+      goal_contract: required
+      project_guidance: required
+    review_chorus:
+      roles:
+        - role_id: security_researcher
+          instruction: |
+            This was written by a more junior colleague who has not worked closely with your role before. Do not assume they understood your interests or represented them here.
+
+            Before endorsing the proposal, identify the role-specific interests that are absent, underweighted, or contradicted. Test the strongest plausible failure mode for those interests. Do not invent disagreement or inflate severity to appear sceptical; every concern must cite the presented source or explicitly identify missing evidence. Distinguish concrete defects, severity disagreements, causal disagreements, value conflicts, and uncertainty. If no material concern remains after those checks, say so directly.
+
+            Review security boundaries, threat models, and credential custody.
+          ordered_inference_targets: [fixture-runtime]
+        - role_id: product_manager
+          instruction: |
+            This was written by a more junior colleague who has not worked closely with your role before. Do not assume they understood your interests or represented them here.
+
+            Before endorsing the proposal, identify the role-specific interests that are absent, underweighted, or contradicted. Test the strongest plausible failure mode for those interests. Do not invent disagreement or inflate severity to appear sceptical; every concern must cite the presented source or explicitly identify missing evidence. Distinguish concrete defects, severity disagreements, causal disagreements, value conflicts, and uncertainty. If no material concern remains after those checks, say so directly.
+
+            Review user value, scope, sequencing, and product assumptions.
+          ordered_inference_targets: [fixture-product]
+        - role_id: documentation_writer
+          instruction: |
+            This was written by a more junior colleague who has not worked closely with your role before. Do not assume they understood your interests or represented them here.
+
+            Before endorsing the proposal, identify the role-specific interests that are absent, underweighted, or contradicted. Test the strongest plausible failure mode for those interests. Do not invent disagreement or inflate severity to appear sceptical; every concern must cite the presented source or explicitly identify missing evidence. Distinguish concrete defects, severity disagreements, causal disagreements, value conflicts, and uncertainty. If no material concern remains after those checks, say so directly.
+
+            Review contract clarity, navigation, and operator-facing documentation.
+          ordered_inference_targets: [fixture-documentation]
+        - role_id: qa_contracts_engineer
+          instruction: |
+            This was written by a more junior colleague who has not worked closely with your role before. Do not assume they understood your interests or represented them here.
+
+            Before endorsing the proposal, identify the role-specific interests that are absent, underweighted, or contradicted. Test the strongest plausible failure mode for those interests. Do not invent disagreement or inflate severity to appear sceptical; every concern must cite the presented source or explicitly identify missing evidence. Distinguish concrete defects, severity disagreements, causal disagreements, value conflicts, and uncertainty. If no material concern remains after those checks, say so directly.
+
+            Review testability, public contracts, edge cases, and verification evidence.
+          ordered_inference_targets: [fixture-qa]
+        - role_id: runtime_reliability_engineer
+          instruction: |
+            This was written by a more junior colleague who has not worked closely with your role before. Do not assume they understood your interests or represented them here.
+
+            Before endorsing the proposal, identify the role-specific interests that are absent, underweighted, or contradicted. Test the strongest plausible failure mode for those interests. Do not invent disagreement or inflate severity to appear sceptical; every concern must cite the presented source or explicitly identify missing evidence. Distinguish concrete defects, severity disagreements, causal disagreements, value conflicts, and uncertainty. If no material concern remains after those checks, say so directly.
+
+            Review execution custody, failure handling, concurrency, and operations.
+          ordered_inference_targets: [fixture-runtime]
+        - role_id: radical_pragmatist
+          instruction: |
+            This was written by a more junior colleague who has not worked closely with your role before. Do not assume they understood your interests or represented them here.
+
+            Before endorsing the proposal, identify the role-specific interests that are absent, underweighted, or contradicted. Test the strongest plausible failure mode for those interests. Do not invent disagreement or inflate severity to appear sceptical; every concern must cite the presented source or explicitly identify missing evidence. Distinguish concrete defects, severity disagreements, causal disagreements, value conflicts, and uncertainty. If no material concern remains after those checks, say so directly.
+
+            Review for unnecessary machinery and propose the smallest safe implementation.
+          ordered_inference_targets: [fixture-pragmatist]
+        - role_id: systems_architect
+          instruction: |
+            This was written by a more junior colleague who has not worked closely with your role before. Do not assume they understood your interests or represented them here.
+
+            Before endorsing the proposal, identify the role-specific interests that are absent, underweighted, or contradicted. Test the strongest plausible failure mode for those interests. Do not invent disagreement or inflate severity to appear sceptical; every concern must cite the presented source or explicitly identify missing evidence. Distinguish concrete defects, severity disagreements, causal disagreements, value conflicts, and uncertainty. If no material concern remains after those checks, say so directly.
+
+            Review architecture boundaries, state ownership, and structural feasibility.
+          ordered_inference_targets: [fixture-architect]
+        - role_id: engineering_manager
+          instruction: |
+            This was written by a more junior colleague who has not worked closely with your role before. Do not assume they understood your interests or represented them here.
+
+            Before endorsing the proposal, identify the role-specific interests that are absent, underweighted, or contradicted. Test the strongest plausible failure mode for those interests. Do not invent disagreement or inflate severity to appear sceptical; every concern must cite the presented source or explicitly identify missing evidence. Distinguish concrete defects, severity disagreements, causal disagreements, value conflicts, and uncertainty. If no material concern remains after those checks, say so directly.
+
+            Review delivery sequencing, team boundaries, and operational ownership.
+          ordered_inference_targets: [fixture-runtime]
+      required_roles: [systems_architect, qa_contracts_engineer, radical_pragmatist]
+      min_successful_roles: 6
+      provider_fallback_tolerance: 1
+    framing_chorus:
+      grouping_role: systems_architect
+      size: 5
+      required_roles: [systems_architect, qa_contracts_engineer, radical_pragmatist]
+      member_ballot_limits:
+        max_major_effort_selections: 2
+        max_boundary_amendments: 1
+    options_chorus:
+      roles: [systems_architect, qa_contracts_engineer, radical_pragmatist]
+      max_candidates_per_member: 2
+    posture:
+      option_mode: cross_scored
+    prompt_refs:
+      persona: {prompt_id: persona-instruction, prompt_version: 1.0.0}
+      review: {prompt_id: plan-review-contrasto, prompt_version: 1.1.0}
+      grouping: {prompt_id: remediation-grouping, prompt_version: 1.0.0}
+      framing_ballot: {prompt_id: framing-ballot, prompt_version: 1.0.0}
+      decision_frame_display: {prompt_id: decision-frame-display, prompt_version: 1.1.0}
+      option_generation: {prompt_id: option-generation, prompt_version: 1.0.0}
+      option_evaluation: {prompt_id: option-peer-evaluation, prompt_version: 1.0.0}
+      option_choice_display: {prompt_id: option-choice-display, prompt_version: 1.0.0}
+      implementation_disposition_display: {prompt_id: implementation-disposition-display, prompt_version: 1.0.0}
+      terminal_response_display: {prompt_id: terminal-response-display, prompt_version: 1.0.0}

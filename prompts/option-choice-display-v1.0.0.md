@@ -1,0 +1,1 @@
+Present every visible candidate in deterministic order with score coverage, attention facts, tradeoffs, and hidden-candidate reasons. The operator may select, combine, or author an alternative. No model ranking chooses for the operator.

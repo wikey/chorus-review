@@ -1,0 +1,350 @@
+{
+ "$defs": {
+  "contentRef": {
+   "additionalProperties": false,
+   "properties": {
+    "blob_ref": {
+     "pattern": "^sha256:[0-9a-f]{64}$",
+     "type": "string"
+    },
+    "byte_length": {
+     "minimum": 0,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "blob_ref",
+    "byte_length"
+   ],
+   "type": "object"
+  },
+  "typedArtifactRef": {
+   "additionalProperties": false,
+   "properties": {
+    "artifact_type": {
+     "minLength": 1,
+     "type": "string"
+    },
+    "content": {
+     "$ref": "#/$defs/contentRef"
+    }
+   },
+   "required": [
+    "artifact_type",
+    "content"
+   ],
+   "type": "object"
+  }
+ },
+ "$id": "https://chorus-review.local/configuration-resolution-v5.schema.json",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "properties": {
+  "bundle_binding_ref": {
+   "$ref": "#/$defs/contentRef"
+  },
+  "captured_target_registry_ref": {
+   "$ref": "#/$defs/contentRef"
+  },
+  "configuration_resolution_schema": {
+   "const": "chorus-review.configuration-resolution.v5"
+  },
+  "deliberation_binding": {
+   "items": {
+    "$ref": "#/$defs/typedArtifactRef"
+   },
+   "type": "array"
+  },
+  "effective_focus": {
+   "additionalProperties": false,
+   "properties": {
+    "focus_catalog_ref": {
+     "$ref": "#/$defs/contentRef"
+    },
+    "focus_id": {
+     "minLength": 1,
+     "type": "string"
+    },
+    "focus_prompt_ref": {
+     "$ref": "#/$defs/contentRef"
+    },
+    "focus_version": {
+     "minimum": 1,
+     "type": "integer"
+    },
+    "resolved_focus_ref": {
+     "$ref": "#/$defs/contentRef"
+    }
+   },
+   "required": [
+    "focus_id",
+    "focus_version",
+    "focus_catalog_ref",
+    "resolved_focus_ref",
+    "focus_prompt_ref"
+   ],
+   "type": "object"
+  },
+  "effective_profile": {
+   "additionalProperties": false,
+   "properties": {
+    "automatic_fallback_tolerance": {
+     "maximum": 8,
+     "minimum": 0,
+     "type": "integer"
+    },
+    "persona_prompt_ref": {
+     "$ref": "#/$defs/contentRef"
+    },
+    "profile_catalog_ref": {
+     "$ref": "#/$defs/contentRef"
+    },
+    "profile_id": {
+     "minLength": 1,
+     "type": "string"
+    },
+    "profile_version": {
+     "minimum": 1,
+     "type": "integer"
+    },
+    "resolved_profile_ref": {
+     "$ref": "#/$defs/contentRef"
+    },
+    "review_prompt_ref": {
+     "$ref": "#/$defs/contentRef"
+    }
+   },
+   "required": [
+    "profile_id",
+    "profile_version",
+    "profile_catalog_ref",
+    "resolved_profile_ref",
+    "persona_prompt_ref",
+    "review_prompt_ref",
+    "automatic_fallback_tolerance"
+   ],
+   "type": "object"
+  },
+  "resolved_roles": {
+   "items": {
+    "additionalProperties": false,
+    "properties": {
+     "member_compatible_target_refs": {
+      "items": {
+       "minLength": 1,
+       "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+     },
+     "member_id": {
+      "minLength": 1,
+      "type": "string"
+     },
+     "ordered_target_aliases": {
+      "items": {
+       "minLength": 1,
+       "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+     },
+     "ordered_target_refs": {
+      "items": {
+       "minLength": 1,
+       "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+     },
+     "required_downstream_projection_refs": {
+      "items": {
+       "minLength": 1,
+       "type": "string"
+      },
+      "minItems": 0,
+      "type": "array"
+     },
+     "role_id": {
+      "minLength": 1,
+      "type": "string"
+     },
+     "role_instruction_ref": {
+      "$ref": "#/$defs/contentRef"
+     }
+    },
+    "required": [
+     "member_id",
+     "role_id",
+     "role_instruction_ref",
+     "ordered_target_aliases",
+     "ordered_target_refs",
+     "required_downstream_projection_refs",
+     "member_compatible_target_refs"
+    ],
+    "type": "object"
+   },
+   "minItems": 1,
+   "type": "array"
+  },
+  "resolved_targets": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "target_ref",
+     "client_ref",
+     "wiring_kind",
+     "client_profile_sha256",
+     "resolved_target_ref",
+     "resolved_client_ref",
+     "supported_projection_refs"
+    ],
+    "properties": {
+     "target_ref": {
+      "type": "string",
+      "minLength": 1
+     },
+     "client_ref": {
+      "type": "string",
+      "minLength": 1
+     },
+     "wiring_kind": {
+      "enum": [
+       "mcp_stdio",
+       "pi_extension",
+       "in_process_fixture"
+      ]
+     },
+     "client_profile_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     },
+     "resolved_target_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "blob_ref",
+       "byte_length"
+      ],
+      "properties": {
+       "blob_ref": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+       },
+       "byte_length": {
+        "type": "integer",
+        "minimum": 0
+       }
+      }
+     },
+     "resolved_client_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "blob_ref",
+       "byte_length"
+      ],
+      "properties": {
+       "blob_ref": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+       },
+       "byte_length": {
+        "type": "integer",
+        "minimum": 0
+       }
+      }
+     },
+     "supported_projection_refs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  },
+  "response_contract_registry": {
+   "items": {
+    "$ref": "#/$defs/typedArtifactRef"
+   },
+   "minItems": 1,
+   "type": "array"
+  },
+  "review_construction_binding": {
+   "additionalProperties": false,
+   "properties": {
+    "canonical_review_schema_ref": {
+     "$ref": "#/$defs/contentRef"
+    },
+    "construction_id": {
+     "const": "typed-review-request-components-v2"
+    },
+    "focus_prompt_ref": {
+     "$ref": "#/$defs/contentRef"
+    },
+    "generation_projection_ref": {
+     "$ref": "#/$defs/contentRef"
+    },
+    "goal_contract_ref": {
+     "$ref": "#/$defs/contentRef"
+    },
+    "persona_prompt_ref": {
+     "$ref": "#/$defs/contentRef"
+    },
+    "plan_support_ref": {
+     "$ref": "#/$defs/contentRef"
+    },
+    "project_guidance_ref": {
+     "$ref": "#/$defs/contentRef"
+    },
+    "response_authority_ref": {
+     "$ref": "#/$defs/contentRef"
+    },
+    "review_prompt_ref": {
+     "$ref": "#/$defs/contentRef"
+    },
+    "source_presentation_contract_ref": {
+     "$ref": "#/$defs/contentRef"
+    }
+   },
+   "required": [
+    "construction_id",
+    "persona_prompt_ref",
+    "focus_prompt_ref",
+    "review_prompt_ref",
+    "canonical_review_schema_ref",
+    "generation_projection_ref",
+    "response_authority_ref",
+    "source_presentation_contract_ref"
+   ],
+   "type": "object"
+  },
+  "selected_target_catalog_ref": {
+   "$ref": "#/$defs/contentRef"
+  },
+  "selected_target_catalog_sha256": {
+   "pattern": "^[0-9a-f]{64}$",
+   "type": "string"
+  }
+ },
+ "required": [
+  "configuration_resolution_schema",
+  "bundle_binding_ref",
+  "effective_profile",
+  "effective_focus",
+  "selected_target_catalog_ref",
+  "selected_target_catalog_sha256",
+  "captured_target_registry_ref",
+  "resolved_targets",
+  "resolved_roles",
+  "review_construction_binding",
+  "deliberation_binding",
+  "response_contract_registry"
+ ],
+ "type": "object",
+ "title": "chorus-review.configuration-resolution.v5"
+}

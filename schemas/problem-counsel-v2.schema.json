@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chorus-review.local/schemas/problem-counsel-v2.schema.json",
+  "title": "Independent Problem Counsel",
+  "description": "One role's perspective, its assessment of the remaining decision space as assessed work items with a resolution basis, and optional proposed bundles. Finding coverage, supporting evidence, resolution basis, disposition, priority and effort remain distinct.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["perspective", "items"],
+  "properties": {
+    "perspective": {"$ref": "#/$defs/perspective"},
+    "items": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/item"}, "description": "Assessed work items in authored order, collectively partitioning the selected finding inventory."},
+    "bundles": {"type": "array", "items": {"$ref": "#/$defs/bundle"}, "description": "Optional proposed joint-consideration groupings in authored order. Absence and empty both mean no proposal."}
+  },
+  "$defs": {
+    "text": {"type": "string", "minLength": 1, "description": "Complete nonblank text, preserved as supplied."},
+    "support_refs": {
+      "type": "array",
+      "description": "Supplied support aliases locating captured material for this statement, including sources, findings, question context, operator answers and additional facts. They express support, not finding coverage or proof. Empty is permitted.",
+      "items": {"$ref": "#/$defs/text"}
+    },
+    "perspective": {
+      "description": "The role's independently addressable high-level assessment and its supporting evidence. It is not portfolio strategy or consensus.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["item_ref", "text", "support_refs"],
+      "properties": {
+        "item_ref": {"$ref": "#/$defs/text", "description": "Identity in the contribution's shared local namespace."},
+        "text": {"$ref": "#/$defs/text", "description": "The role's high-level assessment."},
+        "support_refs": {"$ref": "#/$defs/support_refs"}
+      }
+    },
+    "disposition": {
+      "description": "The whole-item recommendation to build, defer or decline the assessed work, independent of resolution basis.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "rationale"],
+      "properties": {
+        "value": {"type": "string", "enum": ["build", "defer", "reject"], "description": "The recommended disposition of the whole assessed item. Reject is displayed as won't do."},
+        "rationale": {"$ref": "#/$defs/text", "description": "A defer rationale identifies conditions for revisiting the work; a won't-do rationale explains the consequence of leaving it unaddressed."}
+      }
+    },
+    "priority": {
+      "description": "Relative order of attention for the whole item, counted once against this role's captured per-value limits.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "rationale"],
+      "properties": {
+        "value": {"type": "string", "enum": ["high", "medium", "low"], "description": "One whole-item order-of-attention rating, independent of effort, disposition and resolution basis."},
+        "rationale": {"$ref": "#/$defs/text"}
+      }
+    },
+    "effort": {
+      "description": "Independent effort estimate with its basis and uncertainty. Unknown is valid when its basis and uncertainty are explained.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["estimate", "basis", "uncertainty"],
+      "properties": {
+        "estimate": {"type": "string", "enum": ["small", "medium", "large", "unknown"], "description": "Relative implementation effort for the assessed work, independent of priority, disposition and resolution basis."},
+        "basis": {"$ref": "#/$defs/text", "description": "The evidence and assumptions behind the effort estimate."},
+        "uncertainty": {"$ref": "#/$defs/text", "description": "What is uncertain or missing, including for an unknown estimate."}
+      }
+    },
+    "advice": {
+      "description": "One independently addressable qualification, not an implementation candidate or remediation plan. Its identity names the advice itself; parentage comes from nesting within the assessed item.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["item_ref", "text", "rationale", "qualifications", "support_refs"],
+      "properties": {
+        "item_ref": {"$ref": "#/$defs/text", "description": "Identity in the contribution's shared local namespace, naming the advice itself."},
+        "text": {"$ref": "#/$defs/text", "description": "Addressable qualification of the assessment within the role's perspective and supplied evidence."},
+        "rationale": {"$ref": "#/$defs/text"},
+        "qualifications": {"type": "array", "description": "Conditions and caveats retained with this advice in authored order.", "items": {"type": "string", "description": "One supplied qualification."}},
+        "support_refs": {"$ref": "#/$defs/support_refs"}
+      }
+    },
+    "item": {
+      "description": "One role-local assessment of a coherent portion of the selected findings, with one resolution basis and retained independent work judgments.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["item_ref", "finding_refs", "resolution_basis", "disposition", "priority", "effort", "support_refs"],
+      "properties": {
+        "item_ref": {"$ref": "#/$defs/text", "description": "Contribution-local identity. Not an operator Problem identity."},
+        "finding_refs": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/text"}, "description": "Selected findings covered by this assessed item. The complete contribution partitions the selected inventory; finding coverage is distinct from evidence."},
+        "resolution_basis": {"type": "string", "enum": ["answer_directed", "investigation_led", "options_candidate"], "description": "What can settle the remaining implementation choice from the assigned role's perspective and admitted context, independent of disposition, priority, effort and execution routing."},
+        "disposition": {"$ref": "#/$defs/disposition"},
+        "priority": {"$ref": "#/$defs/priority"},
+        "effort": {"$ref": "#/$defs/effort"},
+        "note": {"$ref": "#/$defs/text", "description": "Optional brief qualification of the classification or uncertainty. No decision-space explanation is required."},
+        "advice": {"type": "array", "items": {"$ref": "#/$defs/advice"}, "description": "Optional independently addressable qualifications in authored order. No item must supply advice."},
+        "support_refs": {"$ref": "#/$defs/support_refs"}
+      }
+    },
+    "bundle": {
+      "description": "One optional role-authored grouping proposed for joint operator consideration. Members retain their own judgments; there is no nested membership, bundle-wide rating or execution effect.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bundle_ref", "item_refs", "rationale", "boundaries"],
+      "properties": {
+        "bundle_ref": {"$ref": "#/$defs/text", "description": "Identity in the contribution's shared local namespace."},
+        "item_refs": {"type": "array", "minItems": 2, "uniqueItems": true, "items": {"$ref": "#/$defs/text"}, "description": "At least two distinct assessed items of this contribution proposed for joint consideration. Perspective, advice and bundles are not members."},
+        "rationale": {"$ref": "#/$defs/text", "description": "The shared outcome, governing decision or correction surface that makes joint consideration useful."},
+        "boundaries": {"$ref": "#/$defs/text", "description": "Consequential distinctions or decisions that must remain visible within the grouping."}
+      }
+    }
+  }
+}

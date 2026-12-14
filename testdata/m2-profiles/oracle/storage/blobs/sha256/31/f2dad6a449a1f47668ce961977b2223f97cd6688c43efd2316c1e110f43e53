@@ -1,0 +1,3 @@
+cue_schema: chorus-review.cue-response.v1
+interaction_ref: interaction-000004
+response: {"accepted_risk_refs":[],"disposition":"completed","evidence_refs":[],"rationale":"fixture completed","terminal_response_schema":"chorus-review.terminal-response.v1"}

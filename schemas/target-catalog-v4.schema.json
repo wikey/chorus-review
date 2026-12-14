@@ -1,0 +1,170 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://chorus-review.local/target-catalog-v4.schema.json",
+  "title": "chorus-review.target-catalog.v4",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "catalog_version",
+    "clients",
+    "aliases"
+  ],
+  "properties": {
+    "catalog_version": {
+      "const": 4
+    },
+    "clients": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "client_ref",
+          "wiring_kind",
+          "submission_wiring",
+          "limits",
+          "client_options",
+          "client_declared_controls"
+        ],
+        "properties": {
+          "client_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "wiring_kind": {
+            "enum": [
+              "mcp_stdio",
+              "pi_extension",
+              "in_process_fixture"
+            ]
+          },
+          "client_executable_path": {
+            "type": "string",
+            "pattern": "^/"
+          },
+          "submission_wiring": {
+            "type": "object"
+          },
+          "limits": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "timeout_ms",
+              "term_grace_ms",
+              "max_stdout_bytes",
+              "max_stderr_bytes"
+            ],
+            "properties": {
+              "timeout_ms": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3600000
+              },
+              "term_grace_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 30000
+              },
+              "max_stdout_bytes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 16777216
+              },
+              "max_stderr_bytes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4194304
+              }
+            }
+          },
+          "client_options": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "client_declared_controls": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "aliases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "alias",
+          "realization"
+        ],
+        "properties": {
+          "alias": {
+            "type": "string",
+            "minLength": 1
+          },
+          "realization": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "client_ref",
+              "model",
+              "supported_projection_refs"
+            ],
+            "properties": {
+              "client_ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "provider": {
+                "type": "string"
+              },
+              "model": {
+                "type": "string",
+                "minLength": 1
+              },
+              "api": {
+                "type": "string"
+              },
+              "model_options": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "temperature": {
+                    "type": "number"
+                  },
+                  "max_output_tokens": {
+                    "type": "integer"
+                  },
+                  "reasoning_effort": {
+                    "type": "string"
+                  }
+                }
+              },
+              "supported_projection_refs": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "dispatch_options": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "same_prefix_follower_offset_ms": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

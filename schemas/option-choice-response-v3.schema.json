@@ -1,0 +1,13 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema", "$id":"https://chorus-review.local/schemas/option-choice-response-v3.schema.json",
+ "title":"Complete selected-unit Options choice", "type":"object", "additionalProperties":false,
+ "$defs":{
+  "ref":{"type":"object","additionalProperties":false,"required":["blob_ref","byte_length"],"properties":{"blob_ref":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},"byte_length":{"type":"integer","minimum":0}}},
+  "statement":{"type":"string","minLength":1},
+  "solution":{"type":"object","additionalProperties":false,"required":["title","approach","implementation_commitments","verification_expectations","tradeoffs","residual_risks","source_refs"],"properties":{"title":{"$ref":"#/$defs/statement"},"approach":{"$ref":"#/$defs/statement"},"implementation_commitments":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/statement"}},"verification_expectations":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/statement"}},"tradeoffs":{"type":"array","items":{"$ref":"#/$defs/statement"}},"residual_risks":{"type":"array","items":{"$ref":"#/$defs/statement"}},"source_refs":{"type":"array","uniqueItems":true,"items":{"$ref":"#/$defs/statement"}}}},
+  "selection":{"type":"object","additionalProperties":false,"required":["unit_ref"],"properties":{"unit_ref":{"$ref":"#/$defs/statement"},"candidate_ref":{"$ref":"#/$defs/statement"},"solution":{"$ref":"#/$defs/solution"},"preparation":{"enum":["manual","local_agent_assisted"]}},"oneOf":[{"required":["candidate_ref"],"not":{"anyOf":[{"required":["solution"]},{"required":["preparation"]}]}},{"required":["solution"],"not":{"required":["candidate_ref"]}}]}
+ },
+ "required":["response_schema","options_frame_ref","action"],
+ "properties":{"response_schema":{"const":"chorus-review.option-choice-response.v3"},"options_frame_ref":{"$ref":"#/$defs/ref"},"action":{"enum":["select","stop"]},"selections":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/selection"}}},
+ "oneOf":[{"properties":{"action":{"const":"select"}},"required":["selections"]},{"properties":{"action":{"const":"stop"}},"not":{"required":["selections"]}}]
+}

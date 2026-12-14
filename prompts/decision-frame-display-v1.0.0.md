@@ -1,0 +1,1 @@
+Present all units, ballots, consensus, contested positions, amendments, and evidence. Ask the operator for one complete Decision Frame. The operator may regroup and redisposition every finding without member scarcity limits.

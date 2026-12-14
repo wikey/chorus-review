@@ -1,0 +1,874 @@
+{
+  "$defs": {
+    "contentRef": {
+      "additionalProperties": false,
+      "properties": {
+        "blob_ref": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "byte_length": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "blob_ref",
+        "byte_length"
+      ],
+      "type": "object"
+    },
+    "typedArtifactRef": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_type": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "content": {
+          "$ref": "#/$defs/contentRef"
+        }
+      },
+      "required": [
+        "artifact_type",
+        "content"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://chorus-review.local/schemas/state-v5.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "assignment_execution": {
+      "additionalProperties": false,
+      "properties": {
+        "assignments": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "assignment_artifact_ref": {
+                "$ref": "#/$defs/contentRef"
+              },
+              "assignment_ref": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "attempt_refs": {
+                "items": {
+                  "$ref": "#/$defs/contentRef"
+                },
+                "type": "array"
+              },
+              "decision_ref": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/contentRef"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "operator_response_ref": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/contentRef"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "selected_target_ref": {
+                "type": "string"
+              },
+              "selected_value_ref": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/contentRef"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "status": {
+                "enum": [
+                  "planned",
+                  "authorized",
+                  "running",
+                  "selected",
+                  "unresolved",
+                  "omitted",
+                  "stopped",
+                  "superseded"
+                ]
+              },
+              "superseded_by": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "assignment_ref",
+              "assignment_artifact_ref",
+              "status",
+              "decision_ref",
+              "attempt_refs",
+              "operator_response_ref",
+              "selected_value_ref",
+              "selected_target_ref",
+              "superseded_by"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "next_assignment_number": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "waves": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "artifact_ref": {
+                "$ref": "#/$defs/contentRef"
+              },
+              "status": {
+                "enum": [
+                  "planned",
+                  "authorized",
+                  "running",
+                  "complete",
+                  "failed"
+                ]
+              },
+              "wave_ref": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "wave_ref",
+              "artifact_ref",
+              "status"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "next_assignment_number",
+        "assignments",
+        "waves"
+      ],
+      "type": "object"
+    },
+    "configuration": {
+      "additionalProperties": false,
+      "properties": {
+        "bundle_binding": {
+          "$ref": "#/$defs/typedArtifactRef"
+        },
+        "catalogs": {
+          "additionalProperties": false,
+          "properties": {
+            "focuses": {
+              "$ref": "#/$defs/contentRef"
+            },
+            "prompts": {
+              "$ref": "#/$defs/contentRef"
+            },
+            "review_profiles": {
+              "$ref": "#/$defs/contentRef"
+            },
+            "root_configuration": {
+              "$ref": "#/$defs/contentRef"
+            },
+            "target_catalog": {
+              "$ref": "#/$defs/contentRef"
+            }
+          },
+          "required": [
+            "review_profiles",
+            "target_catalog",
+            "focuses",
+            "prompts",
+            "root_configuration"
+          ],
+          "type": "object"
+        },
+        "resolution": {
+          "additionalProperties": false,
+          "properties": {
+            "artifact_type": {
+              "const": "chorus-review.configuration-resolution.v6"
+            },
+            "content": {
+              "$ref": "#/$defs/contentRef"
+            }
+          },
+          "required": [
+            "artifact_type",
+            "content"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "catalogs",
+        "bundle_binding",
+        "resolution"
+      ],
+      "type": "object"
+    },
+    "next_step_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "pending_interaction": {
+      "anyOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "brief": {
+              "$ref": "#/$defs/contentRef"
+            },
+            "interaction_ref": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "interaction_ref",
+            "brief"
+          ],
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "review_control": {
+      "additionalProperties": false,
+      "properties": {
+        "approved_review_record_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contentRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "completed_review_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contentRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "candidate_revision": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "current_candidate_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contentRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "roster_frozen": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "current_candidate_ref",
+        "candidate_revision",
+        "roster_frozen",
+        "approved_review_record_ref"
+      ],
+      "type": "object"
+    },
+    "run": {
+      "additionalProperties": false,
+      "properties": {
+        "next_interaction_number": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "origin": {
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "kind": {
+                    "const": "root"
+                  }
+                }
+              },
+              "then": {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "source_kind"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "source_run_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "source_revision"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "source_state_digest"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "source_archive_digest"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "fork_construction_ref"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "kind": {
+                    "const": "fork"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "source_kind",
+                  "source_run_id",
+                  "source_revision",
+                  "source_state_digest",
+                  "fork_construction_ref"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "source_kind": {
+                    "const": "portable_archive"
+                  }
+                },
+                "required": [
+                  "source_kind"
+                ]
+              },
+              "then": {
+                "required": [
+                  "source_archive_digest"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "source_kind": {
+                    "const": "live_run"
+                  }
+                },
+                "required": [
+                  "source_kind"
+                ]
+              },
+              "then": {
+                "not": {
+                  "required": [
+                    "source_archive_digest"
+                  ]
+                }
+              }
+            }
+          ],
+          "properties": {
+            "fork_construction_ref": {
+              "additionalProperties": false,
+              "properties": {
+                "artifact_type": {
+                  "const": "chorus-review.fork-construction.v2"
+                },
+                "content": {
+                  "$ref": "#/$defs/contentRef"
+                }
+              },
+              "required": [
+                "artifact_type",
+                "content"
+              ],
+              "type": "object"
+            },
+            "kind": {
+              "enum": [
+                "root",
+                "fork"
+              ]
+            },
+            "source_archive_digest": {
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "source_kind": {
+              "enum": [
+                "live_run",
+                "portable_archive"
+              ]
+            },
+            "source_revision": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "source_run_id": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "source_state_digest": {
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        "revision": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "run_id": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "running",
+            "awaiting_input",
+            "failed",
+            "terminal"
+          ]
+        }
+      },
+      "required": [
+        "run_id",
+        "revision",
+        "status",
+        "origin",
+        "next_interaction_number"
+      ],
+      "type": "object"
+    },
+    "source_package": {
+      "additionalProperties": false,
+      "properties": {
+        "source_base_dir": {
+          "pattern": "^/",
+          "type": "string"
+        },
+        "review_bundle_content": {
+          "$ref": "#/$defs/contentRef"
+        },
+        "source_records": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "artifact_role": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "computed_read_path": {
+                "type": "string"
+              },
+              "materialization": {
+                "additionalProperties": false,
+                "oneOf": [
+                  {
+                    "properties": {
+                      "content": {
+                        "allOf": [
+                          {
+                            "$ref": "#/$defs/contentRef"
+                          },
+                          {
+                            "properties": {
+                              "byte_length": {
+                                "maximum": 1048576
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "diagnostics": {
+                        "maxItems": 0
+                      },
+                      "state": {
+                        "const": "materialized"
+                      }
+                    },
+                    "required": [
+                      "state",
+                      "content",
+                      "diagnostics"
+                    ]
+                  },
+                  {
+                    "not": {
+                      "required": [
+                        "content"
+                      ]
+                    },
+                    "properties": {
+                      "diagnostics": {
+                        "maxItems": 1,
+                        "minItems": 1
+                      },
+                      "state": {
+                        "const": "unavailable"
+                      }
+                    },
+                    "required": [
+                      "state",
+                      "diagnostics"
+                    ]
+                  }
+                ],
+                "properties": {
+                  "content": {
+                    "$ref": "#/$defs/contentRef"
+                  },
+                  "diagnostics": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "message": {
+                          "minLength": 1,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "state": {
+                    "enum": [
+                      "materialized",
+                      "unavailable"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "state",
+                  "diagnostics"
+                ],
+                "type": "object"
+              },
+              "request_alias": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "selection": {
+                "additionalProperties": false,
+                "oneOf": [
+                  {
+                    "not": {
+                      "required": [
+                        "presented_blob_ref"
+                      ]
+                    },
+                    "properties": {
+                      "configured_path": {
+                        "minLength": 1
+                      },
+                      "kind": {
+                        "const": "file"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "configured_path"
+                    ]
+                  },
+                  {
+                    "not": {
+                      "required": [
+                        "configured_path"
+                      ]
+                    },
+                    "properties": {
+                      "kind": {
+                        "const": "blob"
+                      },
+                      "presented_blob_ref": {
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "presented_blob_ref"
+                    ]
+                  }
+                ],
+                "properties": {
+                  "configured_path": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "enum": [
+                      "file",
+                      "blob"
+                    ],
+                    "type": "string"
+                  },
+                  "presented_blob_ref": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "type": "object"
+              },
+              "source_ref": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "selection": {
+                      "properties": {
+                        "kind": {
+                          "const": "file"
+                        }
+                      }
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "computed_read_path": {
+                      "minLength": 1,
+                      "pattern": "^/"
+                    },
+                    "materialization": {
+                      "if": {
+                        "properties": {
+                          "state": {
+                            "const": "unavailable"
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "diagnostics": {
+                            "items": {
+                              "properties": {
+                                "code": {
+                                  "const": "file_unavailable"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "computed_read_path"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "selection": {
+                      "properties": {
+                        "kind": {
+                          "const": "blob"
+                        }
+                      }
+                    }
+                  }
+                },
+                "then": {
+                  "not": {
+                    "required": [
+                      "computed_read_path"
+                    ]
+                  },
+                  "properties": {
+                    "materialization": {
+                      "if": {
+                        "properties": {
+                          "state": {
+                            "const": "unavailable"
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "diagnostics": {
+                            "items": {
+                              "properties": {
+                                "code": {
+                                  "const": "blob_unavailable"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ],
+            "required": [
+              "source_ref",
+              "request_alias",
+              "artifact_role",
+              "selection",
+              "materialization"
+            ],
+            "type": "object"
+          },
+          "maxItems": 64,
+          "type": "array"
+        }
+      },
+      "required": [
+        "review_bundle_content",
+        "source_base_dir",
+        "source_records"
+      ],
+      "type": "object"
+    },
+    "state_schema": {
+      "const": "chorus-review.state.v5"
+    },
+    "steps": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "attempts": {
+            "items": {
+              "$ref": "#/$defs/typedArtifactRef"
+            },
+            "type": "array"
+          },
+          "diagnostics": {
+            "items": {
+              "$ref": "#/$defs/typedArtifactRef"
+            },
+            "type": "array"
+          },
+          "inputs": {
+            "items": {
+              "$ref": "#/$defs/typedArtifactRef"
+            },
+            "type": "array"
+          },
+          "outputs": {
+            "items": {
+              "$ref": "#/$defs/typedArtifactRef"
+            },
+            "type": "array"
+          },
+          "stage_ref": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "status": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "step_ref": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "step_ref",
+          "stage_ref",
+          "status",
+          "inputs",
+          "attempts",
+          "outputs",
+          "diagnostics"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "terminal": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/typedArtifactRef"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "state_schema",
+    "run",
+    "configuration",
+    "source_package",
+    "assignment_execution",
+    "review_control",
+    "steps",
+    "next_step_ref",
+    "pending_interaction",
+    "terminal"
+  ],
+  "type": "object"
+}

@@ -1,0 +1,185 @@
+{
+  "perspective": {
+    "item_ref": "product-view",
+    "text": "Deliver the account operator's mandatory safe-download and expiry outcomes as one release commitment. Keep optional presentation and terminology work visible but separate from that commitment. Although the filename remedy is small, favor an explicit revisit after the first delivery rather than growing the initial selected work.",
+    "support_refs": [
+      "source:S1",
+      "source:S2"
+    ]
+  },
+  "items": [
+    {
+      "item_ref": "product-required-outcomes",
+      "finding_refs": [
+        "f-access",
+        "f-retention"
+      ],
+      "resolution_basis": "options_candidate",
+      "disposition": {
+        "value": "build",
+        "rationale": "Both outcomes are explicit release requirements for the same account-export feature. Completing only one would leave the accepted user contract incomplete."
+      },
+      "priority": {
+        "value": "high",
+        "rationale": "Every work portion in this group serves a required pre-release outcome. The local ownership fix and larger retention workflow share urgency despite different implementation costs."
+      },
+      "effort": {
+        "estimate": "large",
+        "basis": "The ownership integration is local, but the combined commitment includes a new durable expiry workflow across object and metadata stores.",
+        "uncertainty": "Detailed deletion failure design and throughput are absent. The grouped estimate does not make the small ownership change itself large."
+      },
+      "advice": [
+        {
+          "item_ref": "product-isolation-observation",
+          "text": "Make a permitted same-account download and a denied other-account download visible in release verification.",
+          "rationale": "These observations tie the existing ownership mechanism to the operator's actual access outcome.",
+          "qualifications": [
+            "Knowing an export identifier must not substitute for account ownership."
+          ],
+          "support_refs": [
+            "source:S1",
+            "source:S2",
+            "finding:f-access"
+          ]
+        },
+        {
+          "item_ref": "product-retention-observation",
+          "text": "Demonstrate removal from both stores within the stated window and an observable retry path for failed deletion.",
+          "rationale": "An expiry label alone does not establish the promised retention result.",
+          "qualifications": [
+            "Keep these mandatory outcomes distinct in verification even though this role groups them as one release commitment."
+          ],
+          "support_refs": [
+            "source:S1",
+            "source:S2",
+            "finding:f-retention"
+          ]
+        }
+      ],
+      "support_refs": [
+        "source:S1",
+        "source:S2"
+      ]
+    },
+    {
+      "item_ref": "product-filename",
+      "finding_refs": [
+        "f-filename"
+      ],
+      "resolution_basis": "options_candidate",
+      "disposition": {
+        "value": "defer",
+        "rationale": "The supplied evidence establishes a modest optional benefit, not a release blocker. Favor a separately visible follow-up after the mandatory outcomes rather than bundling it into the initial selected work."
+      },
+      "priority": {
+        "value": "low",
+        "rationale": "Optional filename clarity does not block the required web outcomes. Its small implementation cost does not by itself make it necessary to select now."
+      },
+      "effort": {
+        "estimate": "small",
+        "basis": "One existing header helper and its focused tests own the display filename, and integrations use opaque identifiers.",
+        "uncertainty": "A specific display format still needs agreement. Broader discovery changes are not included."
+      },
+      "advice": [
+        {
+          "item_ref": "product-filename-revisit",
+          "text": "Retain the reported two-file confusion as a named follow-up and revisit the date-bearing label after the mandatory export outcomes are delivered.",
+          "rationale": "A visible follow-up preserves the known usability need while keeping the first selected work centered on required outcomes.",
+          "qualifications": [
+            "This is a recommendation to defer optional work, not a claim that the confusion has disappeared.",
+            "The operator may instead select the bounded date-bearing label if its modest benefit justifies including it now."
+          ],
+          "support_refs": [
+            "source:S1",
+            "source:S2",
+            "finding:f-filename"
+          ]
+        }
+      ],
+      "support_refs": [
+        "source:S1",
+        "source:S2"
+      ]
+    },
+    {
+      "item_ref": "product-terminology",
+      "finding_refs": [
+        "f-terminology"
+      ],
+      "resolution_basis": "investigation_led",
+      "disposition": {
+        "value": "defer",
+        "rationale": "No failed task from the wording is reported, and the language owners and review path are not established."
+      },
+      "priority": {
+        "value": "low",
+        "rationale": "The current actions remain usable. The supplied facts do not support putting this optional coordination ahead of mandatory export outcomes."
+      },
+      "effort": {
+        "estimate": "unknown",
+        "basis": "The twelve-catalog surface is known, but translator ownership, availability and review lead times are missing. This role declines to turn the catalog count into a sized commitment.",
+        "uncertainty": "A large directional assessment based on coordination is plausible, but actual cost depends on the missing language-review facts."
+      },
+      "advice": [
+        {
+          "item_ref": "product-terminology-evidence",
+          "text": "Record the inconsistent terms and obtain language owners plus concrete user-impact evidence before choosing a coordinated refresh.",
+          "rationale": "Those facts distinguish a useful terminology improvement from an expensive consistency exercise.",
+          "qualifications": [
+            "Unknown effort does not mean negligible effort.",
+            "Deferral leaves the inconsistency visible and does not change the required web outcomes."
+          ],
+          "support_refs": [
+            "source:S1",
+            "source:S2",
+            "finding:f-terminology"
+          ]
+        }
+      ],
+      "support_refs": [
+        "source:S1",
+        "source:S2"
+      ]
+    },
+    {
+      "item_ref": "product-desktop",
+      "finding_refs": [
+        "f-desktop"
+      ],
+      "resolution_basis": "answer_directed",
+      "disposition": {
+        "value": "reject",
+        "rationale": "The accepted feature excludes desktop/offline browsing and supplies no user need that warrants reopening that decision."
+      },
+      "priority": {
+        "value": "low",
+        "rationale": "An unsupported optional extension should not displace the required account-export outcomes. Low is an attention judgment, while reject is the recommended decision."
+      },
+      "effort": {
+        "estimate": "unknown",
+        "basis": "There is no desktop design or integration inventory to estimate.",
+        "uncertainty": "Platforms, offline behavior and distribution responsibilities remain unspecified even though this role recommends closing the proposal."
+      },
+      "advice": [
+        {
+          "item_ref": "product-desktop-consequence",
+          "text": "Record that the feature does not provide desktop/offline browsing and close this proposal. Reconsider only when an evidenced offline need justifies a separate scope decision.",
+          "rationale": "Explicitly naming the consequence preserves user expectations and avoids silently carrying the rejected work as an implementation obligation.",
+          "qualifications": [
+            "This closure does not repeal the independent account-isolation or retention requirements."
+          ],
+          "support_refs": [
+            "source:S1",
+            "source:S2",
+            "finding:f-desktop"
+          ]
+        }
+      ],
+      "support_refs": [
+        "source:S1",
+        "source:S2"
+      ]
+    }
+  ],
+  "bundles": []
+}

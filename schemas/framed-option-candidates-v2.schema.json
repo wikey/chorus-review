@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chorus-review.local/schemas/framed-option-candidates-v2.schema.json",
+  "title": "chorus-review.framed-option-candidates-response.v2",
+  "description": "Complete solution proposals for one submitted Problem.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "candidates"
+  ],
+  "properties": {
+    "candidates": {
+      "description": "The complete positive proposal set allowed by the captured context policy.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+        "description": "One complete proposal. Host identity and lineage are not model-authored fields.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "approach",
+          "implementation_commitments",
+          "verification_expectations",
+          "tradeoffs",
+          "residual_risks",
+          "source_refs",
+          "emphasis"
+        ],
+        "properties": {
+          "title": {
+            "description": "A nonblank title for this proposal.",
+            "type": "string",
+            "minLength": 1,
+            "pattern": ".*\\S.*"
+          },
+          "approach": {
+            "description": "The complete implementation approach and explanatory content.",
+            "type": "string",
+            "minLength": 1,
+            "pattern": ".*\\S.*"
+          },
+          "implementation_commitments": {
+            "description": "Explicit implementation commitments, without inference from narrative prose.",
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": ".*\\S.*"
+            }
+          },
+          "verification_expectations": {
+            "description": "Explicit checks or inspections expected to establish completion.",
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": ".*\\S.*"
+            }
+          },
+          "tradeoffs": {
+            "description": "Material tradeoffs; an explicit empty collection means none are identified.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": ".*\\S.*"
+            }
+          },
+          "residual_risks": {
+            "description": "Residual risks; an explicit empty collection means none are identified.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": ".*\\S.*"
+            }
+          },
+          "source_refs": {
+            "description": "Truthful associations to the original presented source aliases used by this proposal.",
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "emphasis": {
+            "description": "An exact supplied exploration pair from the submitted Problem input, or two null references for a free full-input proposal.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "problem_ref",
+              "guidance_ref"
+            ],
+            "properties": {
+              "problem_ref": {
+                "description": "The submitted Problem identity of the assigned exploration, or null for a free proposal.",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1
+              },
+              "guidance_ref": {
+                "description": "The exact supplied selected exploration guidance reference for that Problem, or null for a free proposal.",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

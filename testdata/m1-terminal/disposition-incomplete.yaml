@@ -1,0 +1,20 @@
+disposition_response_schema: chorus-review.disposition-response.v1
+implementation_brief_ref: implementation-brief-000001
+elements:
+  - element_ref: element-000002
+    disposition: partially_implemented
+    citations: []
+    remaining_risks: []
+    introduced_risks: []
+  - element_ref: element-000002
+    disposition: deferred
+    citations: []
+    remaining_risks: []
+    introduced_risks: []
+  - element_ref: element-000099
+    disposition: skipped
+    citations: []
+    remaining_risks: []
+    introduced_risks: []
+revised_artifact_refs: []
+diff_refs: []

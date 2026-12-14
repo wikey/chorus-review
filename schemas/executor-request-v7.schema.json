@@ -1,0 +1,676 @@
+{
+ "$defs": {
+  "contentRef": {
+   "additionalProperties": false,
+   "properties": {
+    "blob_ref": {
+     "pattern": "^sha256:[0-9a-f]{64}$",
+     "type": "string"
+    },
+    "byte_length": {
+     "minimum": 0,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "blob_ref",
+    "byte_length"
+   ],
+   "type": "object"
+  },
+  "fixtureExecutionBinding": {
+   "additionalProperties": false,
+   "properties": {
+    "behavior_identity": {
+     "const": "chorus-review.managed-fixture-behavior.v1"
+    },
+    "manifest_ref": {
+     "$ref": "#/$defs/contentRef"
+    },
+    "target_catalog_ref": {
+     "$ref": "#/$defs/contentRef"
+    },
+    "target_catalog_source": {
+     "const": "verified_fixture"
+    }
+   },
+   "required": [
+    "target_catalog_source",
+    "target_catalog_ref",
+    "manifest_ref",
+    "behavior_identity"
+   ],
+   "type": "object"
+  },
+  "modelCallBinding": {
+   "additionalProperties": false,
+   "properties": {
+    "binding_ref": {
+     "minLength": 1,
+     "type": "string"
+    },
+    "binding_schema": {
+     "const": "chorus-review.model-call-context-binding.v2"
+    },
+    "canonical_decoder_ref": {
+     "minLength": 1,
+     "type": "string"
+    },
+    "canonical_schema_ref": {
+     "minLength": 1,
+     "type": "string"
+    },
+    "context_ref": {
+     "enum": [
+      "review.v1",
+      "grouping.v1",
+      "framing_ballot.v1",
+      "option_candidates.implicit.v1",
+      "option_candidates.framed_general.v1",
+      "option_candidates.framed_assigned.v1",
+      "option_evaluations.v1"
+     ]
+    },
+    "generation_projection_ref": {
+     "minLength": 1,
+     "type": "string"
+    },
+    "semantic_policy": {
+     "contentEncoding": "base64",
+     "type": "string"
+    },
+    "semantic_policy_ref": {
+     "minLength": 1,
+     "type": "string"
+    },
+    "semantic_policy_sha256": {
+     "pattern": "^sha256:[0-9a-f]{64}$",
+     "type": "string"
+    },
+    "semantic_prompt_parts": {
+     "items": {
+      "additionalProperties": false,
+      "properties": {
+       "identity": {
+        "minLength": 1,
+        "type": "string"
+       },
+       "kind": {
+        "enum": [
+         "persona",
+         "focus",
+         "role-instruction",
+         "profile-review",
+         "stage-prompt",
+         "response-authority"
+        ]
+       },
+       "sha256": {
+        "pattern": "^sha256:[0-9a-f]{64}$",
+        "type": "string"
+       }
+      },
+      "required": [
+       "kind",
+       "identity",
+       "sha256"
+      ],
+      "type": "object"
+     },
+     "minItems": 1,
+     "type": "array"
+    },
+    "semantic_prompt_ref": {
+     "pattern": "^sha256:[0-9a-f]{64}$",
+     "type": "string"
+    },
+    "semantic_prompt_sha256": {
+     "pattern": "^sha256:[0-9a-f]{64}$",
+     "type": "string"
+    },
+    "semantic_validator_ref": {
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "binding_schema",
+    "binding_ref",
+    "context_ref",
+    "semantic_prompt_ref",
+    "semantic_prompt_sha256",
+    "semantic_prompt_parts",
+    "canonical_schema_ref",
+    "canonical_decoder_ref",
+    "generation_projection_ref",
+    "semantic_validator_ref",
+    "semantic_policy_ref",
+    "semantic_policy_sha256",
+    "semantic_policy"
+   ],
+   "type": "object"
+  }
+ },
+ "$id": "https://chorus-review.local/executor-request-v7.schema.json",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "target": {
+      "properties": {"wiring_kind": {"const": "in_process_fixture"}},
+      "required": ["wiring_kind"]
+     }
+    },
+    "required": ["target"]
+   },
+   "then": {"required": ["fixture_execution_binding"]},
+   "else": {"not": {"required": ["fixture_execution_binding"]}}
+  },
+  {
+   "if": {
+    "properties": {"response_contract": {"properties": {"model_call_binding": {"properties": {"context_ref": {"const": "review.v1"}}, "required": ["context_ref"]}}, "required": ["model_call_binding"]}},
+    "required": ["response_contract"]
+   },
+   "then": {
+    "properties": {
+     "reusable_prefix_parts": {"minItems": 2, "maxItems": 2, "prefixItems": [
+      {"properties": {"kind": {"const": "persona"}, "part_ref": {"const": "persona"}}},
+      {"properties": {"kind": {"const": "focus"}, "part_ref": {"const": "focus"}}}
+     ]},
+     "request_suffix_parts": {"prefixItems": [
+      {"properties": {"kind": {"const": "role-instruction"}, "part_ref": {"const": "role-instruction"}}},
+      {"properties": {"kind": {"const": "review"}, "part_ref": {"const": "review"}}}
+     ]}
+    }
+   },
+   "else": {
+    "properties": {"reusable_prefix_parts": {"maxItems": 1, "prefixItems": [
+     {"properties": {"kind": {"const": "review"}, "part_ref": {"const": "stage-prompt"}}}
+    ]}},
+    "allOf": [
+     {
+      "if": {"properties": {"response_contract": {"properties": {"artifact_type": {"enum": ["chorus-review.option-candidates-response.v1", "chorus-review.option-evaluations-response.v1"]}}, "required": ["artifact_type"]}}, "required": ["response_contract"]},
+      "then": {"properties": {"request_suffix_parts": {"minItems": 6, "maxItems": 6, "prefixItems": [
+       {"properties": {"kind": {"const": "section-boundary"}, "part_ref": {"const": "stage-role-boundary"}}},
+       {"properties": {"kind": {"const": "role-instruction"}, "part_ref": {"const": "stage-role-instruction"}}},
+       {"properties": {"kind": {"const": "section-boundary"}, "part_ref": {"const": "stage-input-boundary"}}},
+       {"properties": {"kind": {"const": "source-content"}}},
+       {"properties": {"kind": {"const": "response-contract-guidance"}, "part_ref": {"const": "stage-response-contract-guidance"}}},
+       {"properties": {"kind": {"const": "response-authority"}, "part_ref": {"const": "stage-response-authority"}}}
+      ]}}},
+      "else": {"properties": {"request_suffix_parts": {"minItems": 5, "maxItems": 5, "prefixItems": [
+       {"properties": {"kind": {"const": "section-boundary"}, "part_ref": {"const": "stage-role-boundary"}}},
+       {"properties": {"kind": {"const": "role-instruction"}, "part_ref": {"const": "stage-role-instruction"}}},
+       {"properties": {"kind": {"const": "section-boundary"}, "part_ref": {"const": "stage-input-boundary"}}},
+       {"properties": {"kind": {"const": "source-content"}}},
+       {"properties": {"kind": {"const": "response-authority"}, "part_ref": {"const": "stage-response-authority"}}}
+      ]}}}
+     }
+    ]
+   }
+  }
+ ],
+ "properties": {
+  "assignment_decision_ref": {
+   "$ref": "#/$defs/contentRef"
+  },
+  "assignment_ref": {
+   "$ref": "#/$defs/contentRef"
+  },
+  "canonical_response_contract_ref": {
+   "$ref": "#/$defs/contentRef"
+  },
+  "configuration_resolution_ref": {
+   "$ref": "#/$defs/contentRef"
+  },
+  "construction_input_refs": {
+   "items": {
+    "additionalProperties": false,
+    "properties": {
+     "artifact_type": {
+      "minLength": 1,
+      "type": "string"
+     },
+     "content": {
+      "$ref": "#/$defs/contentRef"
+     }
+    },
+    "required": [
+     "artifact_type",
+     "content"
+    ],
+    "type": "object"
+   },
+   "minItems": 1,
+   "type": "array"
+  },
+  "focus_id": {
+   "minLength": 1,
+   "type": "string"
+  },
+  "fixture_execution_binding": {
+   "$ref": "#/$defs/fixtureExecutionBinding"
+  },
+  "fresh_invocation": {
+   "additionalProperties": false,
+   "properties": {
+    "cache_read": {
+     "const": false
+    },
+    "freshness_ref": {
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "freshness_ref",
+    "cache_read"
+   ],
+   "type": "object"
+  },
+  "generation_projection_ref": {
+   "$ref": "#/$defs/contentRef"
+  },
+  "profile_id": {
+   "minLength": 1,
+   "type": "string"
+  },
+  "rendered_request": {
+   "contentEncoding": "base64",
+   "type": "string"
+  },
+  "rendered_reusable_prefix": {
+   "contentEncoding": "base64",
+   "type": "string"
+  },
+  "request_schema": {
+   "const": "chorus-review.executor-request.v7"
+  },
+  "request_suffix_parts": {
+   "items": {
+    "additionalProperties": false,
+    "properties": {
+     "content": {
+      "contentEncoding": "base64",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "persona",
+       "focus",
+       "role-instruction",
+       "review",
+       "plan-support",
+       "goal-contract",
+       "source-open",
+       "source-content",
+       "source-close",
+       "section-boundary",
+       "response-contract-guidance",
+       "response-authority"
+      ]
+     },
+     "part_ref": {
+      "minLength": 1,
+      "type": "string"
+     },
+     "semantic_identity": {
+      "minLength": 1,
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "part_ref",
+     "content"
+    ],
+    "type": "object"
+   },
+   "minItems": 3,
+   "type": "array"
+  },
+  "resolved_target_ref": {
+   "$ref": "#/$defs/contentRef"
+  },
+  "response_authority_ref": {
+   "$ref": "#/$defs/contentRef"
+  },
+  "response_contract": {
+   "additionalProperties": false,
+   "properties": {
+    "artifact_type": {
+     "minLength": 1,
+     "type": "string"
+    },
+    "canonical_schema": {
+     "contentEncoding": "base64",
+     "type": "string"
+    },
+    "generation_projection": {
+     "additionalProperties": false,
+     "properties": {
+      "canonical_sha256": {
+       "pattern": "^sha256:[0-9a-f]{64}$",
+       "type": "string"
+      },
+      "enforcement": {
+       "const": "submission_tool_v1"
+      },
+      "generation_schema": {
+       "contentEncoding": "base64",
+       "type": "string"
+      },
+      "generation_schema_sha256": {
+       "pattern": "^sha256:[0-9a-f]{64}$",
+       "type": "string"
+      },
+      "projection_ref": {
+       "minLength": 1,
+       "type": "string"
+      }
+     },
+     "required": [
+      "projection_ref",
+      "canonical_sha256",
+      "generation_schema_sha256",
+      "generation_schema",
+      "enforcement"
+     ],
+     "type": "object"
+    },
+    "model_call_binding": {
+     "$ref": "#/$defs/modelCallBinding"
+    },
+    "sha256": {
+     "pattern": "^sha256:[0-9a-f]{64}$",
+     "type": "string"
+    },
+    "tool_name": {
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "artifact_type",
+    "sha256",
+    "tool_name",
+    "canonical_schema",
+    "generation_projection",
+    "model_call_binding"
+   ],
+   "type": "object"
+  },
+  "reusable_prefix_parts": {
+   "items": {
+    "additionalProperties": false,
+    "properties": {
+     "content": {
+      "contentEncoding": "base64",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "persona",
+       "focus",
+       "role-instruction",
+       "review",
+       "plan-support",
+       "goal-contract",
+       "source-open",
+       "source-content",
+       "source-close",
+       "section-boundary",
+       "response-contract-guidance",
+       "response-authority"
+      ]
+     },
+     "part_ref": {
+      "minLength": 1,
+      "type": "string"
+     },
+     "semantic_identity": {
+      "minLength": 1,
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "part_ref",
+     "content"
+    ],
+    "type": "object"
+   },
+   "minItems": 1,
+   "type": "array"
+  },
+  "role_id": {
+   "minLength": 1,
+   "type": "string"
+  },
+  "schema_version": {
+   "const": 7
+  },
+  "source_aliases": {
+   "items": {
+    "additionalProperties": false,
+    "properties": {
+     "alias": {
+      "minLength": 1,
+      "type": "string"
+     },
+     "source_ref": {
+      "minLength": 1,
+      "type": "string"
+     }
+    },
+    "required": [
+     "alias",
+     "source_ref"
+    ],
+    "type": "object"
+   },
+   "type": "array"
+  },
+  "sources": {
+   "items": {
+    "additionalProperties": false,
+    "properties": {
+     "artifact_role": {
+      "minLength": 1,
+      "type": "string"
+     },
+     "content": {
+      "contentEncoding": "base64",
+      "type": "string"
+     },
+     "source_ref": {
+      "minLength": 1,
+      "type": "string"
+     }
+    },
+    "required": [
+     "source_ref",
+     "artifact_role",
+     "content"
+    ],
+    "type": "object"
+   },
+   "type": "array"
+  },
+  "target": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "target_ref",
+    "client_ref",
+    "wiring_kind",
+    "client",
+    "client_profile_sha256",
+    "model",
+    "supported_projection_refs",
+    "model_options",
+    "dispatch_options"
+   ],
+   "properties": {
+    "target_ref": {
+     "type": "string",
+     "minLength": 1
+    },
+    "client_ref": {
+     "type": "string",
+     "minLength": 1
+    },
+    "wiring_kind": {
+     "enum": [
+      "mcp_stdio",
+      "pi_extension",
+      "in_process_fixture"
+     ]
+    },
+    "client": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "client_ref",
+      "wiring_kind",
+      "submission_wiring",
+      "limits",
+      "client_options",
+      "client_declared_controls"
+     ],
+     "properties": {
+      "client_ref": {
+       "type": "string",
+       "minLength": 1
+      },
+      "wiring_kind": {
+       "enum": [
+        "mcp_stdio",
+        "pi_extension",
+        "in_process_fixture"
+       ]
+      },
+      "client_executable_path": {
+       "type": "string",
+       "pattern": "^/"
+      },
+      "submission_wiring": {
+       "type": "object"
+      },
+      "limits": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "timeout_ms",
+        "term_grace_ms",
+        "max_stdout_bytes",
+        "max_stderr_bytes"
+       ],
+       "properties": {
+        "timeout_ms": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "term_grace_ms": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "max_stdout_bytes": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "max_stderr_bytes": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "client_options": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "string"
+       }
+      },
+      "client_declared_controls": {
+       "type": "object"
+      }
+     }
+    },
+    "client_profile_sha256": {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "provider": {
+     "type": "string"
+    },
+    "model": {
+     "type": "string",
+     "minLength": 1
+    },
+    "api": {
+     "type": "string"
+    },
+    "supported_projection_refs": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "model_options": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "temperature": {
+       "type": "number"
+      },
+      "max_output_tokens": {
+       "type": "integer"
+      },
+      "reasoning_effort": {
+       "type": "string"
+      }
+     }
+    },
+    "dispatch_options": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "same_prefix_follower_offset_ms": {
+       "type": "integer",
+       "minimum": 0
+      }
+     }
+    }
+   }
+  }
+ },
+ "required": [
+  "schema_version",
+  "request_schema",
+  "profile_id",
+  "focus_id",
+  "role_id",
+  "assignment_ref",
+  "assignment_decision_ref",
+  "construction_input_refs",
+  "target",
+  "resolved_target_ref",
+  "response_contract",
+  "configuration_resolution_ref",
+  "canonical_response_contract_ref",
+  "generation_projection_ref",
+  "response_authority_ref",
+  "reusable_prefix_parts",
+  "request_suffix_parts",
+  "source_aliases",
+  "sources",
+  "rendered_reusable_prefix",
+  "rendered_request"
+ ],
+ "type": "object",
+ "title": "chorus-review.executor-request.v7"
+}

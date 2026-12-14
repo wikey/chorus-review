@@ -1,0 +1,62 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["candidates", "stress_dimensions"],
+  "properties": {
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "implementation_path_summary", "stress_dimension_refs", "emphasis", "tradeoffs", "expected_changes", "verification_expectations", "residual_risks", "source_refs"],
+        "properties": {
+          "title": {"type": "string"},
+          "implementation_path_summary": {"type": "string"},
+          "stress_dimension_refs": {
+            "type": "array",
+            "items": {"type": "string"}
+          },
+          "emphasis": {"type": "string"},
+          "tradeoffs": {
+            "type": "array",
+            "items": {"type": "string"}
+          },
+          "expected_changes": {
+            "type": "array",
+            "items": {"type": "string"}
+          },
+          "verification_expectations": {
+            "type": "array",
+            "items": {"type": "string"}
+          },
+          "residual_risks": {
+            "type": "array",
+            "items": {"type": "string"}
+          },
+          "source_refs": {
+            "type": "array",
+            "items": {"type": "string"}
+          }
+        }
+      }
+    },
+    "stress_dimensions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["dimension_ref", "group_ref", "kind", "statement", "evidence_refs"],
+        "properties": {
+          "dimension_ref": {"type": "string"},
+          "group_ref": {"type": "string"},
+          "kind": {"enum": ["contested_disposition", "role_exclusive", "shared_frame"]},
+          "statement": {"type": "string"},
+          "evidence_refs": {
+            "type": "array",
+            "items": {"type": "string"}
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chorus-review.local/schemas/raw-ballot-wave-v2.schema.json",
+  "title": "Complete selected raw finding ballot evidence wave",
+  "$defs": {
+    "ref": {"type": "object", "additionalProperties": false, "required": ["blob_ref", "byte_length"], "properties": {"blob_ref": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}, "byte_length": {"type": "integer", "minimum": 1}}},
+    "refs": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/ref"}}
+  },
+  "type": "object", "additionalProperties": false,
+  "required": ["wave_schema", "selected_input_ref", "selection_ref", "approved_roster_ref", "assignment_wave_ref", "role_ids", "ballot_refs", "response_refs", "assignment_refs", "attempt_refs", "admission_refs"],
+  "properties": {
+    "wave_schema": {"const": "chorus-review.raw-ballot-wave.v2"},
+    "selected_input_ref": {"$ref": "#/$defs/ref"},
+    "selection_ref": {"$ref": "#/$defs/ref"},
+    "approved_roster_ref": {"$ref": "#/$defs/ref"},
+    "assignment_wave_ref": {"$ref": "#/$defs/ref"},
+    "role_ids": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+    "ballot_refs": {"$ref": "#/$defs/refs"},
+    "response_refs": {"$ref": "#/$defs/refs"},
+    "assignment_refs": {"$ref": "#/$defs/refs"},
+    "attempt_refs": {"$ref": "#/$defs/refs"},
+    "admission_refs": {"$ref": "#/$defs/refs"}
+  }
+}

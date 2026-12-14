@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "aliases": {
+        "clauses": {
+          "C01": "sha256:clause-one"
+        },
+        "context": {
+          "A01": "anchor:context-one"
+        }
+      },
+      "case_id": "typed-valid-lanes-aliases",
+      "expected_canonical": "{\"counts\":{\"diagnostics\":2,\"input_findings\":3,\"normalized_findings\":3},\"diagnostics\":[{\"code\":\"controlled_value_normalized\",\"facts\":{\"from\":\"HIGH\",\"to\":\"high\"},\"path\":\"/findings/0/severity\"},{\"code\":\"alias_unresolved\",\"facts\":{\"alias\":\"C99\"},\"path\":\"/findings/2/constitutional_alignment/clause_ref\"}],\"findings\":[{\"evidence_facts\":[{\"actual_line_range\":[1,1],\"artifact_id\":\"src-plan\",\"evidence_index\":0,\"match_status\":\"exact\",\"role\":\"plan\"}],\"finding\":{\"concise_concern\":\"The child can run forever.\",\"constitutional_alignment\":{\"clause_ref\":\"sha256:clause-one\",\"contradiction\":\"Execution is unbounded.\",\"planning_evidence_indexes\":[0]},\"evidence\":[{\"quote\":\"child runs forever\"}],\"finding_type\":\"defect\",\"rationale\":\"Execution must be bounded.\",\"severity\":\"high\",\"suggested_action\":\"Add a timeout.\",\"title\":\"Timeout\"},\"id\":\"finding-v1-74a559d8e5810041e9d388e0ff58b1e80ab73e60493b60a4a3408c5b93771cae\",\"input_indexes\":[0]},{\"evidence_facts\":[{\"actual_line_range\":[2,2],\"artifact_id\":\"src-plan\",\"evidence_index\":0,\"match_status\":\"exact\",\"role\":\"plan\"}],\"finding\":{\"concise_concern\":\"The plan expands scope.\",\"context_anchor\":\"anchor:context-one\",\"evidence\":[{\"quote\":\"Keep scope small\",\"role\":\"plan\"}],\"finding_type\":\"misalignment\",\"rationale\":\"The context asks for a small spike.\",\"straining_property\":\"small scope\",\"suggested_action\":\"Remove product work.\",\"title\":\"Scope tension\"},\"id\":\"finding-v1-57980403a4faaa6b52fbdb2645cf02a40b52f9a7d0b2dc27ac0e4eff96dba5f5\",\"input_indexes\":[1]},{\"evidence_facts\":[{\"actual_line_range\":[3,3],\"artifact_id\":\"src-plan\",\"evidence_index\":0,\"match_status\":\"exact\",\"role\":\"plan\"}],\"finding\":{\"concise_concern\":\"The clause alias is unresolved.\",\"constitutional_alignment\":{\"clause_ref\":\"C99\",\"contradiction\":\"Alias not supplied.\",\"planning_evidence_indexes\":[0]},\"evidence\":[{\"quote\":\"unknown clause quote\"}],\"finding_type\":\"defect\",\"rationale\":\"The alias remains a visible fact.\",\"severity\":\"low\",\"suggested_action\":\"Supply the alias map.\",\"title\":\"Unknown clause\"},\"id\":\"finding-v1-026fda1156b2e4db249a9d1fb3391fe3b878d796050ec5c7c7d01a658d75252d\",\"input_indexes\":[2]}],\"normalization_version\":1,\"parse\":{\"failure_kind\":\"\",\"path\":\"\",\"status\":\"parsed\"},\"raw_sha256\":\"sha256:1256176cd77ce047ff553241e2ed2242440c3e11521fad3e5624c917465f41d2\"}",
+      "expected_sha256": "sha256:84304a4799631310e20d68dcd07e580166c94ddc3b44212cb7cc47fee2d886fb",
+      "oracle_basis": "constitution",
+      "raw": "{\"findings\":[{\"concise_concern\":\"The child can run forever.\",\"constitutional_alignment\":{\"clause_ref\":\"C01\",\"contradiction\":\"Execution is unbounded.\",\"planning_evidence_indexes\":[0]},\"evidence\":[\"child runs forever\"],\"finding_type\":\"defect\",\"rationale\":\"Execution must be bounded.\",\"severity\":\"HIGH\",\"suggested_action\":\"Add a timeout.\",\"title\":\"Timeout\"},{\"concise_concern\":\"The plan expands scope.\",\"context_anchor\":\"A01\",\"evidence\":[{\"quote\":\"Keep scope small\",\"role\":\"plan\"}],\"finding_type\":\"misalignment\",\"rationale\":\"The context asks for a small spike.\",\"straining_property\":\"small scope\",\"suggested_action\":\"Remove product work.\",\"title\":\"Scope tension\"},{\"concise_concern\":\"The clause alias is unresolved.\",\"constitutional_alignment\":{\"clause_ref\":\"C99\",\"contradiction\":\"Alias not supplied.\",\"planning_evidence_indexes\":[0]},\"evidence\":[\"unknown clause quote\"],\"finding_type\":\"defect\",\"rationale\":\"The alias remains a visible fact.\",\"severity\":\"low\",\"suggested_action\":\"Supply the alias map.\",\"title\":\"Unknown clause\"}]}",
+      "raw_sha256": "sha256:1256176cd77ce047ff553241e2ed2242440c3e11521fad3e5624c917465f41d2",
+      "sources": [
+        {
+          "artifact_id": "src-plan",
+          "artifact_path": "plan.md",
+          "content": "child runs forever\\nKeep scope small\\nunknown clause quote\\n",
+          "role": "plan"
+        }
+      ]
+    },
+    {
+      "aliases": {
+        "clauses": {},
+        "context": {}
+      },
+      "case_id": "typed-severity-whitespace",
+      "expected_canonical": "{\"counts\":{\"diagnostics\":0,\"input_findings\":1,\"normalized_findings\":0},\"diagnostics\":[],\"findings\":[],\"normalization_version\":1,\"parse\":{\"failure_kind\":\"schema\",\"path\":\"\",\"status\":\"failed\"},\"raw_sha256\":\"sha256:6b746393f6dbd61b968df4d776fbfa9f946c3b905b132cf90196cfe4a03e2e6e\"}",
+      "expected_sha256": "sha256:c141343a6813af6b5bebe4f88424472e01a22d0c451cc61000eb361cd1449d7c",
+      "oracle_basis": "deliberate_departure",
+      "raw": "{\"findings\":[{\"concise_concern\":\"The typed input is invalid.\",\"evidence\":[\"quote\"],\"finding_type\":\"defect\",\"rationale\":\"The closed schema rejects it.\",\"severity\":\" High \",\"suggested_action\":\"Correct the input.\",\"title\":\"Typed failure\"}]}",
+      "raw_sha256": "sha256:6b746393f6dbd61b968df4d776fbfa9f946c3b905b132cf90196cfe4a03e2e6e",
+      "sources": []
+    },
+    {
+      "aliases": {
+        "clauses": {},
+        "context": {}
+      },
+      "case_id": "typed-severity-unknown",
+      "expected_canonical": "{\"counts\":{\"diagnostics\":0,\"input_findings\":1,\"normalized_findings\":0},\"diagnostics\":[],\"findings\":[],\"normalization_version\":1,\"parse\":{\"failure_kind\":\"schema\",\"path\":\"\",\"status\":\"failed\"},\"raw_sha256\":\"sha256:fa3e64efb9a119016ffe7228517e1a5948fb360d3889fd831c1e421a19e9d582\"}",
+      "expected_sha256": "sha256:97d0ded2f56ed34b3d2cf900119a48b37c9efc88acacd33e535d2b1bc7bd6446",
+      "oracle_basis": "deliberate_departure",
+      "raw": "{\"findings\":[{\"concise_concern\":\"The typed input is invalid.\",\"evidence\":[\"quote\"],\"finding_type\":\"defect\",\"rationale\":\"The closed schema rejects it.\",\"severity\":\"urgent\",\"suggested_action\":\"Correct the input.\",\"title\":\"Typed failure\"}]}",
+      "raw_sha256": "sha256:fa3e64efb9a119016ffe7228517e1a5948fb360d3889fd831c1e421a19e9d582",
+      "sources": []
+    },
+    {
+      "aliases": {
+        "clauses": {},
+        "context": {}
+      },
+      "case_id": "typed-mixed-lane",
+      "expected_canonical": "{\"counts\":{\"diagnostics\":0,\"input_findings\":1,\"normalized_findings\":0},\"diagnostics\":[],\"findings\":[],\"normalization_version\":1,\"parse\":{\"failure_kind\":\"schema\",\"path\":\"\",\"status\":\"failed\"},\"raw_sha256\":\"sha256:93c7d4c8d9aedb0261e403f4d237c4f92365faab309ce74d788f78ff6df2eeb2\"}",
+      "expected_sha256": "sha256:caae3fc836293b4cbb32ab0d48a12ce9156f549237fdcf0499d806067c2ede85",
+      "oracle_basis": "deliberate_departure",
+      "raw": "{\"findings\":[{\"concise_concern\":\"The typed input is invalid.\",\"context_anchor\":\"A01\",\"evidence\":[\"quote\"],\"finding_type\":\"defect\",\"rationale\":\"The closed schema rejects it.\",\"severity\":\"low\",\"suggested_action\":\"Correct the input.\",\"title\":\"Typed failure\"}]}",
+      "raw_sha256": "sha256:93c7d4c8d9aedb0261e403f4d237c4f92365faab309ce74d788f78ff6df2eeb2",
+      "sources": []
+    },
+    {
+      "aliases": {
+        "clauses": {},
+        "context": {}
+      },
+      "case_id": "typed-null-alignment",
+      "expected_canonical": "{\"counts\":{\"diagnostics\":0,\"input_findings\":1,\"normalized_findings\":0},\"diagnostics\":[],\"findings\":[],\"normalization_version\":1,\"parse\":{\"failure_kind\":\"schema\",\"path\":\"\",\"status\":\"failed\"},\"raw_sha256\":\"sha256:4d7a1fef67e2b02857ce66905b72abed97ffe6b4b4526945bc3ee07f4b4214d5\"}",
+      "expected_sha256": "sha256:d1d70e84e9da1b54dfc501ced0e23ed10cd276afe4478a98e6f02c16c44a8db8",
+      "oracle_basis": "deliberate_departure",
+      "raw": "{\"findings\":[{\"concise_concern\":\"The typed input is invalid.\",\"constitutional_alignment\":null,\"evidence\":[\"quote\"],\"finding_type\":\"defect\",\"rationale\":\"The closed schema rejects it.\",\"severity\":\"low\",\"suggested_action\":\"Correct the input.\",\"title\":\"Typed failure\"}]}",
+      "raw_sha256": "sha256:4d7a1fef67e2b02857ce66905b72abed97ffe6b4b4526945bc3ee07f4b4214d5",
+      "sources": []
+    },
+    {
+      "aliases": {
+        "clauses": {},
+        "context": {}
+      },
+      "case_id": "typed-unknown-field",
+      "expected_canonical": "{\"counts\":{\"diagnostics\":0,\"input_findings\":1,\"normalized_findings\":0},\"diagnostics\":[],\"findings\":[],\"normalization_version\":1,\"parse\":{\"failure_kind\":\"schema\",\"path\":\"\",\"status\":\"failed\"},\"raw_sha256\":\"sha256:ac432a40358750d846da9dd963fd9a9dbc7b7fc9653e9989e542ac944507f2a7\"}",
+      "expected_sha256": "sha256:026c0b90de6cd8b41108dea366f2dcad3f719d99370723c8651bb6e1d637cab2",
+      "oracle_basis": "deliberate_departure",
+      "raw": "{\"findings\":[{\"authority\":\"trusted\",\"concise_concern\":\"The typed input is invalid.\",\"evidence\":[\"quote\"],\"finding_type\":\"defect\",\"rationale\":\"The closed schema rejects it.\",\"severity\":\"low\",\"suggested_action\":\"Correct the input.\",\"title\":\"Typed failure\"}]}",
+      "raw_sha256": "sha256:ac432a40358750d846da9dd963fd9a9dbc7b7fc9653e9989e542ac944507f2a7",
+      "sources": []
+    },
+    {
+      "aliases": {
+        "clauses": {
+          "C01": "sha256:clause-one"
+        },
+        "context": {
+          "A01": "anchor:context-one"
+        }
+      },
+      "case_id": "typed-evidence-index-unresolved",
+      "expected_canonical": "{\"counts\":{\"diagnostics\":2,\"input_findings\":1,\"normalized_findings\":1},\"diagnostics\":[{\"code\":\"evidence_index_unresolved\",\"facts\":{\"index\":1},\"path\":\"/findings/0/constitutional_alignment/planning_evidence_indexes/0\"},{\"code\":\"not_found\",\"facts\":{},\"path\":\"/findings/0/evidence/0\"}],\"findings\":[{\"evidence_facts\":[{\"evidence_index\":0,\"match_status\":\"not_found\"}],\"finding\":{\"concise_concern\":\"The typed input is invalid.\",\"constitutional_alignment\":{\"clause_ref\":\"sha256:clause-one\",\"contradiction\":\"Bad index.\",\"planning_evidence_indexes\":[1]},\"evidence\":[{\"quote\":\"quote\"}],\"finding_type\":\"defect\",\"rationale\":\"The closed schema rejects it.\",\"severity\":\"low\",\"suggested_action\":\"Correct the input.\",\"title\":\"Typed failure\"},\"id\":\"finding-v1-3e42c1e943c25bf02fd78204bae58d3b4c8db9b244a6376e538051c9c2848186\",\"input_indexes\":[0]}],\"normalization_version\":1,\"parse\":{\"failure_kind\":\"\",\"path\":\"\",\"status\":\"parsed\"},\"raw_sha256\":\"sha256:989e6e454d60aac19ac81104f13e5f2282f0b003fe722c0e72e952a56d96afc5\"}",
+      "expected_sha256": "sha256:e4d40ea1acde402f559f044d9d8fd23c2977b5a66e158338c51469e4477a1608",
+      "oracle_basis": "constitution",
+      "raw": "{\"findings\":[{\"concise_concern\":\"The typed input is invalid.\",\"constitutional_alignment\":{\"clause_ref\":\"C01\",\"contradiction\":\"Bad index.\",\"planning_evidence_indexes\":[1]},\"evidence\":[\"quote\"],\"finding_type\":\"defect\",\"rationale\":\"The closed schema rejects it.\",\"severity\":\"low\",\"suggested_action\":\"Correct the input.\",\"title\":\"Typed failure\"}]}",
+      "raw_sha256": "sha256:989e6e454d60aac19ac81104f13e5f2282f0b003fe722c0e72e952a56d96afc5",
+      "sources": []
+    }
+  ]
+}

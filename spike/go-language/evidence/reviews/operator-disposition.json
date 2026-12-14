@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-08-13",
+  "subject": "IFR-001 projection rejection",
+  "disposition": "superseded",
+  "operator_ruling": {
+    "reason": "The full/component projection was applied out of turn to intermediate T002 source. The accepted task graph assigns projection measurement to T018 after the complete deterministic implementation wave.",
+    "resume_at": "T003",
+    "projection_owner": "T018",
+    "terminal_language_decision_deferred_until": "T018 evidence review",
+    "original_thresholds_retained_as_reported_yardsticks": {
+      "full_source_lines": 6800,
+      "component_lines": 850
+    },
+    "operator_preference": "A self-contained Go binary remains attractive below approximately 10000 source lines; the difference between roughly 6500 and 10000 lines is not independently decisive relative to the reduction from the parent system."
+  },
+  "historical_evidence": {
+    "ifr_001_review": "evidence/reviews/ifr-001.json",
+    "early_decision_json": "evidence/go-decision.json",
+    "early_decision_markdown": "evidence/go-decision.md",
+    "projection_snapshot": 8040
+  },
+  "remaining_ifr_001_findings": ["H1", "H2", "M1"],
+  "closed_ifr_001_finding": "M2",
+  "required_before_t003": "Remediate H1, H2, and M1 and obtain one clean independent validating rereview."
+}

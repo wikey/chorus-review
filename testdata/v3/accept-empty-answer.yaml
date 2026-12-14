@@ -1,0 +1,7 @@
+cue_schema: chorus-review.cue-response.v1
+interaction_ref: interaction-000002
+response:
+  action: resolve_roles
+  role_actions:
+    qa_contracts_engineer:
+      action: accept_empty

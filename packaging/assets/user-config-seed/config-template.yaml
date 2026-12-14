@@ -1,0 +1,6 @@
+configuration_version: 1
+profiles_catalog: profiles.yaml
+focuses_catalog: focuses.yaml
+prompts_catalog: prompts.yaml
+target_catalog: target-catalog.yaml
+storage_root: /absolute/path/to/chorus-review-runs

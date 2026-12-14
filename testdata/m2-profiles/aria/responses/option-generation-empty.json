@@ -1,0 +1,6 @@
+{
+  "stress_dimensions": [
+    {"dimension_ref": "stress-dimension-000001", "group_ref": "@group-ref@", "kind": "shared_frame", "statement": "Fixture shared stress dimension declared by the generator.", "evidence_refs": ["@finding:0@"]}
+  ],
+  "candidates": []
+}

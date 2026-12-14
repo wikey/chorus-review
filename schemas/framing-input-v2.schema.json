@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chorus-review.local/schemas/framing-input-v2.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "framing_input_schema": {
+      "const": "chorus-review.framing-input.v2"
+    },
+    "review_context_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "blob_ref": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "byte_length": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "blob_ref",
+        "byte_length"
+      ]
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "finding": {
+            "$ref": "#/$defs/finding"
+          },
+          "evidence_refs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "blob_ref": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                "byte_length": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "blob_ref",
+                "byte_length"
+              ]
+            },
+            "minItems": 1
+          },
+          "source_refs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "blob_ref": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                "byte_length": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "blob_ref",
+                "byte_length"
+              ]
+            }
+          }
+        },
+        "required": [
+          "finding",
+          "evidence_refs",
+          "source_refs"
+        ]
+      }
+    },
+    "review_bundle_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "blob_ref": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "byte_length": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "blob_ref",
+        "byte_length"
+      ]
+    }
+  },
+  "required": [
+    "framing_input_schema",
+    "review_context_ref",
+    "findings",
+    "review_bundle_ref"
+  ],
+  "$defs": {
+    "position": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "finding_index"
+      ],
+      "properties": {
+        "role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "finding_index": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "grounding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_index",
+        "status",
+        "diagnostics"
+      ],
+      "properties": {
+        "evidence_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "status": {
+          "enum": [
+            "verbatim",
+            "fuzzy",
+            "not_found"
+          ]
+        },
+        "selected_source_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "line_start": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "line_end": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stable_finding_ref",
+        "lane",
+        "canonicalized_fields",
+        "source_positions",
+        "duplicate_positions",
+        "grounding"
+      ],
+      "properties": {
+        "stable_finding_ref": {
+          "type": "string",
+          "pattern": "^finding-v1-[0-9a-f]{64}$"
+        },
+        "lane": {
+          "enum": [
+            "defect",
+            "misalignment"
+          ]
+        },
+        "canonicalized_fields": {
+          "type": "object"
+        },
+        "source_positions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "$ref": "#/$defs/position"
+          }
+        },
+        "duplicate_positions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/position"
+          }
+        },
+        "grounding": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/grounding"
+          }
+        }
+      }
+    }
+  }
+}

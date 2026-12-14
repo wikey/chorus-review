@@ -1,0 +1,21 @@
+# RAW-NATIVE-ONLY-MARKER: retained evidence, excluded from every model request.
+project_guidance_version: 1
+scope: Native Ode fixture
+sources_consulted:
+  - accepted feature plan
+architecture:
+  - statement: Keep raw evidence separate from derived model context.
+    rationale: This makes custody inspectable.
+    source_refs:
+      - accepted feature plan
+implementation_patterns:
+  - statement: Reuse one stored common JSON encoding at every stage.
+    source_refs:
+      - accepted feature plan
+test_runtime_constraints:
+  - statement: Exercise the deterministic fake client only.
+    source_refs:
+      - accepted feature plan
+limitations_and_unknowns:
+  - This fixture establishes behavior and makes no route qualification claim.
+unclassified_sections: []

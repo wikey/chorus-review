@@ -1,0 +1,3 @@
+cue_schema: chorus-review.cue-response.v1
+interaction_ref: interaction-000002
+response: {"choices":[{"group_ref":"frame-group-000001","origin":"listed","rationale":"Choose the first fixture option.","selected_candidate_refs":["candidate-000001"]}],"response_schema":"chorus-review.option-choice-response.v1"}

@@ -1,0 +1,187 @@
+catalog_version: 4
+clients:
+  - client_ref: managed-fixture-client
+    wiring_kind: in_process_fixture
+    client_declared_controls: {}
+    submission_wiring:
+      kind: fixture
+    limits:
+      timeout_ms: 120000
+      term_grace_ms: 1000
+      max_stdout_bytes: 4194304
+      max_stderr_bytes: 4194304
+    client_options: {}
+aliases:
+  - alias: generalist-primary
+    realization:
+      client_ref: managed-fixture-client
+      model: managed-generalist-v1
+      model_options: {}
+      supported_projection_refs:
+        - review-response-v1-shared-v2
+        - grouping-response-v1-shared
+        - framing-ballot-response-v1-shared
+        - option-candidates-response-v1-shared
+        - option-candidates-implicit-shared.v1
+        - option-candidates-framed-general-shared.v1
+        - option-candidates-framed-assigned-shared.v1
+        - option-evaluations-response-v1-shared
+        - raw-finding-ballot-response-v2-shared
+        - problem-counsel-v2-shared
+        - semantic-framing-questions-v1-shared
+        - framed-option-candidates-general-v2-shared
+      dispatch_options:
+        same_prefix_follower_offset_ms: 5
+  - alias: systems-architect-primary
+    realization:
+      client_ref: managed-fixture-client
+      model: managed-systems-architect-v1
+      model_options: {}
+      supported_projection_refs:
+        - review-response-v1-shared-v2
+        - grouping-response-v1-shared
+        - framing-ballot-response-v1-shared
+        - option-candidates-response-v1-shared
+        - option-candidates-implicit-shared.v1
+        - option-candidates-framed-general-shared.v1
+        - option-candidates-framed-assigned-shared.v1
+        - option-evaluations-response-v1-shared
+        - raw-finding-ballot-response-v2-shared
+        - problem-counsel-v2-shared
+        - semantic-framing-questions-v1-shared
+        - framed-option-candidates-general-v2-shared
+        - framed-option-candidates-assigned-v2-shared
+        - framed-option-evaluations-v2-shared
+      dispatch_options:
+        same_prefix_follower_offset_ms: 5
+  - alias: product-manager-primary
+    realization:
+      client_ref: managed-fixture-client
+      model: managed-product-manager-v1
+      model_options: {}
+      supported_projection_refs:
+        - review-response-v1-shared-v2
+        - grouping-response-v1-shared
+        - framing-ballot-response-v1-shared
+        - option-candidates-response-v1-shared
+        - option-candidates-implicit-shared.v1
+        - option-candidates-framed-general-shared.v1
+        - option-candidates-framed-assigned-shared.v1
+        - option-evaluations-response-v1-shared
+        - raw-finding-ballot-response-v2-shared
+        - problem-counsel-v2-shared
+      dispatch_options:
+        same_prefix_follower_offset_ms: 5
+  - alias: documentation-writer-primary
+    realization:
+      client_ref: managed-fixture-client
+      model: managed-documentation-writer-v1
+      model_options: {}
+      supported_projection_refs:
+        - review-response-v1-shared-v2
+        - grouping-response-v1-shared
+        - framing-ballot-response-v1-shared
+        - option-candidates-response-v1-shared
+        - option-candidates-implicit-shared.v1
+        - option-candidates-framed-general-shared.v1
+        - option-candidates-framed-assigned-shared.v1
+        - option-evaluations-response-v1-shared
+        - raw-finding-ballot-response-v2-shared
+        - problem-counsel-v2-shared
+      dispatch_options:
+        same_prefix_follower_offset_ms: 5
+  - alias: qa-contracts-primary
+    realization:
+      client_ref: managed-fixture-client
+      model: managed-qa-contracts-v1
+      model_options: {}
+      supported_projection_refs:
+        - review-response-v1-shared-v2
+        - grouping-response-v1-shared
+        - framing-ballot-response-v1-shared
+        - option-candidates-response-v1-shared
+        - option-candidates-implicit-shared.v1
+        - option-candidates-framed-general-shared.v1
+        - option-candidates-framed-assigned-shared.v1
+        - option-evaluations-response-v1-shared
+        - raw-finding-ballot-response-v2-shared
+        - problem-counsel-v2-shared
+        - framed-option-candidates-assigned-v2-shared
+        - framed-option-evaluations-v2-shared
+      dispatch_options:
+        same_prefix_follower_offset_ms: 5
+  - alias: runtime-reliability-primary
+    realization:
+      client_ref: managed-fixture-client
+      model: managed-runtime-reliability-v1
+      model_options: {}
+      supported_projection_refs:
+        - review-response-v1-shared-v2
+        - grouping-response-v1-shared
+        - framing-ballot-response-v1-shared
+        - option-candidates-response-v1-shared
+        - option-candidates-implicit-shared.v1
+        - option-candidates-framed-general-shared.v1
+        - option-candidates-framed-assigned-shared.v1
+        - option-evaluations-response-v1-shared
+        - raw-finding-ballot-response-v2-shared
+        - problem-counsel-v2-shared
+      dispatch_options:
+        same_prefix_follower_offset_ms: 5
+  - alias: radical-pragmatist-primary
+    realization:
+      client_ref: managed-fixture-client
+      model: managed-radical-pragmatist-v1
+      model_options: {}
+      supported_projection_refs:
+        - review-response-v1-shared-v2
+        - grouping-response-v1-shared
+        - framing-ballot-response-v1-shared
+        - option-candidates-response-v1-shared
+        - option-candidates-implicit-shared.v1
+        - option-candidates-framed-general-shared.v1
+        - option-candidates-framed-assigned-shared.v1
+        - option-evaluations-response-v1-shared
+        - raw-finding-ballot-response-v2-shared
+        - problem-counsel-v2-shared
+        - framed-option-candidates-general-v2-shared
+        - framed-option-candidates-assigned-v2-shared
+        - framed-option-evaluations-v2-shared
+      dispatch_options:
+        same_prefix_follower_offset_ms: 5
+  - alias: security-research-primary
+    realization:
+      client_ref: managed-fixture-client
+      model: managed-security-research-v1
+      model_options: {}
+      supported_projection_refs:
+        - review-response-v1-shared-v2
+        - grouping-response-v1-shared
+        - framing-ballot-response-v1-shared
+        - option-candidates-response-v1-shared
+        - option-candidates-implicit-shared.v1
+        - option-candidates-framed-general-shared.v1
+        - option-candidates-framed-assigned-shared.v1
+        - option-evaluations-response-v1-shared
+        - raw-finding-ballot-response-v2-shared
+        - problem-counsel-v2-shared
+      dispatch_options:
+        same_prefix_follower_offset_ms: 5
+  - alias: engineering-manager-primary
+    realization:
+      client_ref: managed-fixture-client
+      model: managed-engineering-manager-v1
+      model_options: {}
+      supported_projection_refs:
+        - review-response-v1-shared-v2
+        - grouping-response-v1-shared
+        - framing-ballot-response-v1-shared
+        - option-candidates-response-v1-shared
+        - option-candidates-implicit-shared.v1
+        - option-candidates-framed-general-shared.v1
+        - option-candidates-framed-assigned-shared.v1
+        - option-evaluations-response-v1-shared
+        - raw-finding-ballot-response-v2-shared
+        - problem-counsel-v2-shared
+      dispatch_options:
+        same_prefix_follower_offset_ms: 5

@@ -1,0 +1,6 @@
+source_map_version: 1
+source_base_dir: /tmp/TestJourneyFixtures2912851031/004/input
+sources:
+  - {source_ref: feature-spec, artifact_role: spec, file: spec.md}
+  - {source_ref: plan, artifact_role: plan, file: plan.md}
+goal_contract: {type: speckit, source_ref: feature-spec}

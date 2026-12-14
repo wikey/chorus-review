@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chorus-review.dev/schemas/dispatch-wave-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["wave_schema", "wave_ref", "ordered_calls", "same_prefix_groups"],
+  "properties": {
+    "wave_schema": {"const": "chorus-review.dispatch-wave.v1"},
+    "wave_ref": {"type": "string", "minLength": 1},
+    "ordered_calls": {"type": "array", "items": {"$ref": "#/$defs/call"}},
+    "same_prefix_groups": {"type": "array", "items": {"$ref": "#/$defs/group"}}
+  },
+  "$defs": {
+    "call": {
+      "type": "object", "additionalProperties": false,
+      "required": ["call_ref", "role", "target_ref", "planned_start"],
+      "properties": {
+        "call_ref": {"type": "string", "minLength": 1},
+        "role": {"type": "string", "minLength": 1},
+        "target_ref": {"type": "string", "minLength": 1},
+        "planned_start": {"type": "string", "format": "date-time"}
+      }
+    },
+    "group": {
+      "type": "object", "additionalProperties": false,
+      "required": ["group_ref", "leader_call_ref", "follower_call_refs", "effective_follower_offset_ms"],
+      "properties": {
+        "group_ref": {"type": "string", "minLength": 1},
+        "leader_call_ref": {"type": "string", "minLength": 1},
+        "follower_call_refs": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "effective_follower_offset_ms": {"type": "integer", "minimum": 0, "maximum": 10000}
+      }
+    }
+  }
+}

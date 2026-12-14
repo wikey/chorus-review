@@ -1,0 +1,20 @@
+# T003 committed offline Ode fixture catalog. Every packaged Ode target ref is
+# bound to the fixture executor; no live route or credential is consulted.
+catalog_version: 1
+defaults:
+  execution_options:
+    timeout_ms: 5000
+    term_grace_ms: 100
+    max_stdout_bytes: 1048576
+    max_stderr_bytes: 65536
+  model_options: {}
+  dispatch_options: {same_prefix_follower_offset_ms: 5}
+executors:
+  - {executor_ref: fixture-exec, execution_options: {argv: ["__FIXTURE_HELPER__", role-review]}}
+targets:
+  - {target_ref: fixture-architect, executor_ref: fixture-exec, model: fixture-v2}
+  - {target_ref: fixture-product, executor_ref: fixture-exec, model: fixture-v2}
+  - {target_ref: fixture-documentation, executor_ref: fixture-exec, model: fixture-v2}
+  - {target_ref: fixture-qa, executor_ref: fixture-exec, model: fixture-v2}
+  - {target_ref: fixture-runtime, executor_ref: fixture-exec, model: fixture-v2}
+  - {target_ref: fixture-pragmatist, executor_ref: fixture-exec, model: fixture-v2}

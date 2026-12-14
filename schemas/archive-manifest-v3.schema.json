@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chorus-review.dev/schemas/archive-manifest-v3.schema.json",
+  "title": "Chorus Review portable archive manifest v3",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["archive_manifest_schema", "archive_format", "archive_format_version", "source_run_id", "source_log_digest", "log_member", "report_member", "log_entry_count", "payload_byte_length", "members"],
+  "properties": {
+    "archive_manifest_schema": {"const": "chorus-review.archive-manifest.v3"},
+    "archive_format": {"const": "ustar"},
+    "archive_format_version": {"const": 3},
+    "source_run_id": {"$ref": "#/$defs/runId"},
+    "source_log_digest": {"$ref": "#/$defs/digest"},
+    "log_member": {"const": "run-log.jsonl"},
+    "report_member": {"oneOf": [{"const": "report.md"}, {"type": "null"}]},
+    "log_entry_count": {"type": "integer", "minimum": 1, "maximum": 10000000},
+    "payload_byte_length": {"type": "integer", "minimum": 0, "maximum": 68719476736},
+    "members": {"type": "array", "minItems": 1, "maxItems": 100000, "items": {"$ref": "#/$defs/member"}}
+  },
+  "$defs": {
+    "runId": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"},
+    "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "blobMemberPath": {"type": "string", "maxLength": 100, "pattern": "^blobs/sha256/[0-9a-f]{2}/[0-9a-f]{62}$"},
+    "member": {
+      "type": "object", "additionalProperties": false,
+      "required": ["member_path", "semantic_role", "byte_length", "content_digest"],
+      "properties": {
+        "member_path": {"oneOf": [{"enum": ["run-log.jsonl", "report.md"]}, {"$ref": "#/$defs/blobMemberPath"}]},
+        "semantic_role": {"enum": ["log", "report", "blob"]},
+        "byte_length": {"type": "integer", "minimum": 0, "maximum": 8589934591},
+        "content_digest": {"$ref": "#/$defs/digest"},
+        "blob_ref": {"$ref": "#/$defs/digest"}
+      },
+      "allOf": [{"if": {"properties": {"semantic_role": {"const": "blob"}}, "required": ["semantic_role"]}, "then": {"required": ["blob_ref"], "properties": {"member_path": {"$ref": "#/$defs/blobMemberPath"}}}, "else": {"not": {"required": ["blob_ref"]}, "properties": {"member_path": {"enum": ["run-log.jsonl", "report.md"]}}}}]
+    }
+  }
+}

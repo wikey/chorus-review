@@ -1,0 +1,5 @@
+terminal_response_schema: chorus-review.terminal-response.v1
+disposition: unresolved
+rationale: The implementation remains unresolved.
+accepted_risk_refs: []
+evidence_refs: []

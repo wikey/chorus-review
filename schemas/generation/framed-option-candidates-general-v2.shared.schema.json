@@ -1,0 +1,111 @@
+{
+  "description": "Complete general solution proposals for one submitted Problem.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "candidates"
+  ],
+  "properties": {
+    "candidates": {
+      "description": "One through the captured maximum of complete free proposals under the general policy.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+        "description": "One complete free proposal with no model-authored lineage.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "approach",
+          "implementation_commitments",
+          "verification_expectations",
+          "tradeoffs",
+          "residual_risks",
+          "source_refs",
+          "emphasis"
+        ],
+        "properties": {
+          "title": {
+            "description": "A nonblank title for this proposal.",
+            "type": "string",
+            "minLength": 1,
+            "pattern": ".*\\S.*"
+          },
+          "approach": {
+            "description": "The complete implementation approach and explanatory content.",
+            "type": "string",
+            "minLength": 1,
+            "pattern": ".*\\S.*"
+          },
+          "implementation_commitments": {
+            "description": "Explicit implementation commitments, without inference from narrative prose.",
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": ".*\\S.*"
+            }
+          },
+          "verification_expectations": {
+            "description": "Explicit checks or inspections expected to establish completion.",
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": ".*\\S.*"
+            }
+          },
+          "tradeoffs": {
+            "description": "Material tradeoffs; an explicit empty collection means none are identified.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": ".*\\S.*"
+            }
+          },
+          "residual_risks": {
+            "description": "Residual risks; an explicit empty collection means none are identified.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": ".*\\S.*"
+            }
+          },
+          "source_refs": {
+            "description": "Truthful associations to the original presented source aliases used by this proposal.",
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "emphasis": {
+            "description": "A free proposal has no assigned exploration pair.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "problem_ref",
+              "guidance_ref"
+            ],
+            "properties": {
+              "problem_ref": {
+                "description": "No Problem exploration is assigned to a general proposal.",
+                "type": "null"
+              },
+              "guidance_ref": {
+                "description": "No selected guidance exploration is assigned to a general proposal.",
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

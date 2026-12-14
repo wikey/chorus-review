@@ -1,0 +1,13 @@
+asset_catalog_version: 1
+prompts:
+  - {prompt_id: remediation-grouping, prompt_version: 1.0.0, file: ../prompts/remediation-grouping-v1.0.0.md}
+  - {prompt_id: framing-ballot, prompt_version: 1.1.0, file: ../prompts/framing-ballot-v1.1.0.md}
+  - {prompt_id: decision-frame-display, prompt_version: 1.1.2, file: ../prompts/decision-frame-display-v1.1.2.md}
+  - {prompt_id: option-generation, prompt_version: 1.0.0, file: ../prompts/option-generation-v1.0.0.md}
+  - {prompt_id: option-generation-aria, prompt_version: 1.1.0, file: ../prompts/option-generation-aria-v1.1.0.md}
+  - {prompt_id: option-generation-assigned, prompt_version: 1.0.0, file: ../prompts/option-generation-assigned-v1.0.0.md}
+  - {prompt_id: option-peer-evaluation, prompt_version: 1.0.0, file: ../prompts/option-peer-evaluation-v1.0.0.md}
+  - {prompt_id: option-choice-display, prompt_version: 1.0.2, file: ../prompts/option-choice-display-v1.0.2.md}
+  - {prompt_id: implementation-disposition-display, prompt_version: 1.0.2, file: ../prompts/implementation-disposition-display-v1.0.2.md}
+  - {prompt_id: terminal-response-display, prompt_version: 1.0.1, file: ../prompts/terminal-response-display-v1.0.1.md}
+policy_file: options-policy.yaml

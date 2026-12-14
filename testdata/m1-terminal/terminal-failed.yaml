@@ -1,0 +1,5 @@
+terminal_response_schema: chorus-review.terminal-response.v1
+disposition: failed
+rationale: The external implementation failed.
+accepted_risk_refs: []
+evidence_refs: []

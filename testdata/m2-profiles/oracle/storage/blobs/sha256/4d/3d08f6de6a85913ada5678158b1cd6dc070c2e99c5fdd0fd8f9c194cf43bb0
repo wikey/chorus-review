@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chorus-review.dev/schemas/disposition-matrix-v1.schema.json",
+  "title": "Chorus Review normalized disposition matrix v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "disposition_matrix_schema",
+    "implementation_brief_ref",
+    "implementation_brief",
+    "submission",
+    "elements",
+    "revised_artifact_refs",
+    "diff_refs",
+    "coverage"
+  ],
+  "properties": {
+    "disposition_matrix_schema": {"const": "chorus-review.disposition-matrix.v1"},
+    "implementation_brief_ref": {
+      "const": "implementation-brief-000001"
+    },
+    "implementation_brief": {"$ref": "#/$defs/contentRef"},
+    "submission": {"$ref": "#/$defs/contentRef"},
+    "elements": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/row"}
+    },
+    "revised_artifact_refs": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/citation"}
+    },
+    "diff_refs": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/citation"}
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expected_count",
+        "received_count",
+        "missing_element_refs",
+        "duplicate_element_refs",
+        "unknown_element_refs",
+        "complete"
+      ],
+      "properties": {
+        "expected_count": {"type": "integer", "minimum": 0},
+        "received_count": {"type": "integer", "minimum": 0},
+        "missing_element_refs": {"$ref": "#/$defs/elementRefList"},
+        "duplicate_element_refs": {"$ref": "#/$defs/elementRefList"},
+        "unknown_element_refs": {"$ref": "#/$defs/elementRefList"},
+        "complete": {"type": "boolean"}
+      }
+    }
+  },
+  "$defs": {
+    "contentRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["blob_ref", "byte_length"],
+      "properties": {
+        "blob_ref": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "byte_length": {"type": "integer", "minimum": 0}
+      }
+    },
+    "elementRefList": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^element-[0-9]{6}$"
+      }
+    },
+    "citation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "value"],
+      "properties": {
+        "kind": {"enum": ["code", "commit", "issue", "owner", "decision"]},
+        "value": {"type": "string", "minLength": 1}
+      }
+    },
+    "risk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["risk_ref", "statement", "citations"],
+      "properties": {
+        "risk_ref": {
+          "type": "string",
+          "pattern": "^risk-[0-9]{6}$"
+        },
+        "statement": {"type": "string", "minLength": 1},
+        "citations": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/citation"}
+        }
+      }
+    },
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "element_ref",
+        "disposition",
+        "citations",
+        "remaining_risks",
+        "introduced_risks"
+      ],
+      "properties": {
+        "element_ref": {
+          "type": "string",
+          "pattern": "^element-[0-9]{6}$"
+        },
+        "disposition": {
+          "enum": [
+            "implemented",
+            "partially_implemented",
+            "not_implemented",
+            "skipped",
+            "deferred"
+          ]
+        },
+        "citations": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/citation"}
+        },
+        "remaining_risks": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/risk"}
+        },
+        "introduced_risks": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/risk"}
+        }
+      }
+    }
+  }
+}

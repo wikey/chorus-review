@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "aliases": {
+        "clauses": {},
+        "context": {}
+      },
+      "case_id": "strict-empty",
+      "expected_canonical": "{\"counts\":{\"diagnostics\":0,\"input_findings\":0,\"normalized_findings\":0},\"diagnostics\":[],\"findings\":[],\"normalization_version\":1,\"parse\":{\"failure_kind\":\"\",\"path\":\"\",\"status\":\"parsed\"},\"raw_sha256\":\"sha256:9d0f2143c61cfbb6c0cf0425ce8b447811a32d48ec37333ba8b3700218631b36\"}",
+      "expected_sha256": "sha256:dc62f304b5e1f813591c143f2f9c412642bc9043fab8aa6924ad65fc05ad1b0d",
+      "oracle_basis": "deliberate_departure",
+      "raw": "{\"findings\":[]}",
+      "raw_sha256": "sha256:9d0f2143c61cfbb6c0cf0425ce8b447811a32d48ec37333ba8b3700218631b36",
+      "sources": []
+    },
+    {
+      "aliases": {
+        "clauses": {},
+        "context": {}
+      },
+      "case_id": "strict-malformed",
+      "expected_canonical": "{\"counts\":{\"diagnostics\":0,\"input_findings\":0,\"normalized_findings\":0},\"diagnostics\":[],\"findings\":[],\"normalization_version\":1,\"parse\":{\"failure_kind\":\"json_syntax\",\"path\":\"\",\"status\":\"failed\"},\"raw_sha256\":\"sha256:8f09649182d84030562d1d5edc3ee645eb21d6e512adae5a9c953d0d352ea867\"}",
+      "expected_sha256": "sha256:6f33ed4191684660017704aa47692758e295a72005133a8cc8d935293f80d276",
+      "oracle_basis": "deliberate_departure",
+      "raw": "{\"findings\":[}",
+      "raw_sha256": "sha256:8f09649182d84030562d1d5edc3ee645eb21d6e512adae5a9c953d0d352ea867",
+      "sources": []
+    },
+    {
+      "aliases": {
+        "clauses": {},
+        "context": {}
+      },
+      "case_id": "strict-fenced",
+      "expected_canonical": "{\"counts\":{\"diagnostics\":0,\"input_findings\":0,\"normalized_findings\":0},\"diagnostics\":[],\"findings\":[],\"normalization_version\":1,\"parse\":{\"failure_kind\":\"json_syntax\",\"path\":\"\",\"status\":\"failed\"},\"raw_sha256\":\"sha256:34cb38a57befab58610186215b057d0b9b2672f83df0ba13dbbd220d96d2b222\"}",
+      "expected_sha256": "sha256:abb7268335c740969f2361e6d3dc7b2a6602a8ada78a9976b2f5d3d385074bd3",
+      "oracle_basis": "deliberate_departure",
+      "raw": "```json\\n{\"findings\":[]}\\n```",
+      "raw_sha256": "sha256:34cb38a57befab58610186215b057d0b9b2672f83df0ba13dbbd220d96d2b222",
+      "sources": []
+    },
+    {
+      "aliases": {
+        "clauses": {},
+        "context": {}
+      },
+      "case_id": "strict-trailing",
+      "expected_canonical": "{\"counts\":{\"diagnostics\":0,\"input_findings\":0,\"normalized_findings\":0},\"diagnostics\":[],\"findings\":[],\"normalization_version\":1,\"parse\":{\"failure_kind\":\"trailing_data\",\"path\":\"\",\"status\":\"failed\"},\"raw_sha256\":\"sha256:7d305488345aa43ea1ff551ea71ae5a3adb1f02590aa19e31381794747c9ade0\"}",
+      "expected_sha256": "sha256:a1b3c100522a687f79b6c184cba18f97a781bde8dd1ff34e447556dbefd6115f",
+      "oracle_basis": "deliberate_departure",
+      "raw": "{\"findings\":[]} trailing",
+      "raw_sha256": "sha256:7d305488345aa43ea1ff551ea71ae5a3adb1f02590aa19e31381794747c9ade0",
+      "sources": []
+    },
+    {
+      "aliases": {
+        "clauses": {},
+        "context": {}
+      },
+      "case_id": "strict-array",
+      "expected_canonical": "{\"counts\":{\"diagnostics\":0,\"input_findings\":0,\"normalized_findings\":0},\"diagnostics\":[],\"findings\":[],\"normalization_version\":1,\"parse\":{\"failure_kind\":\"top_level_object\",\"path\":\"\",\"status\":\"failed\"},\"raw_sha256\":\"sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\"}",
+      "expected_sha256": "sha256:13509355f86a9f91d04f78b5c97368d6e7a0a0da9aa42fd4d08efbfa4fa7131d",
+      "oracle_basis": "deliberate_departure",
+      "raw": "[]",
+      "raw_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "sources": []
+    },
+    {
+      "aliases": {
+        "clauses": {},
+        "context": {}
+      },
+      "case_id": "strict-salvage-shaped",
+      "expected_canonical": "{\"counts\":{\"diagnostics\":0,\"input_findings\":0,\"normalized_findings\":0},\"diagnostics\":[],\"findings\":[],\"normalization_version\":1,\"parse\":{\"failure_kind\":\"json_syntax\",\"path\":\"\",\"status\":\"failed\"},\"raw_sha256\":\"sha256:9499b4f814a8bc3f467e69b5f4b116a502c669f3aec25da9498c7cece83d7195\"}",
+      "expected_sha256": "sha256:9d0da5e2fe0990880cba289b34c1f6973f9f1ab441b11dc812c1681418b5465c",
+      "oracle_basis": "deliberate_departure",
+      "raw": "{'findings': [],}",
+      "raw_sha256": "sha256:9499b4f814a8bc3f467e69b5f4b116a502c669f3aec25da9498c7cece83d7195",
+      "sources": []
+    }
+  ]
+}

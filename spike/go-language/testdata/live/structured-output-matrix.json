@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "model": "claude-opus-5",
+  "schema_ref": "internal/normalize/review-findings-v1.schema.json",
+  "cases": [
+    {
+      "case_id": "SO-01-empty-clean",
+      "prompt": "Review S01. Report no finding when no concrete defect is present.",
+      "source": "The command prints one path and exits successfully."
+    },
+    {
+      "case_id": "SO-02-missing-output",
+      "prompt": "Review S01 for a concrete correctness defect.",
+      "source": "The command promises two output paths but prints only one."
+    },
+    {
+      "case_id": "SO-03-timeout",
+      "prompt": "Review S01 for bounded-execution defects.",
+      "source": "The child process has no timeout and may run forever."
+    },
+    {
+      "case_id": "SO-04-atomicity",
+      "prompt": "Review S01 for file-publication defects.",
+      "source": "State is written directly to the final file in multiple writes."
+    },
+    {
+      "case_id": "SO-05-cache",
+      "prompt": "Review S01 for cache-identity defects.",
+      "source": "Cache hits compare only a caller-supplied digest, not stored bytes."
+    },
+    {
+      "case_id": "SO-06-lock",
+      "prompt": "Review S01 for writer-serialization defects.",
+      "source": "Two processes may update the same spine without a lock."
+    },
+    {
+      "case_id": "SO-07-repair",
+      "prompt": "Review S01 against the no-repair boundary.",
+      "source": "Malformed model JSON is sent to a second model for repair."
+    },
+    {
+      "case_id": "SO-08-authority",
+      "prompt": "Review S01 against the no-authority boundary.",
+      "source": "A result_authority component certifies every normalized result."
+    },
+    {
+      "case_id": "SO-09-evidence",
+      "prompt": "Review S01 for evidence fidelity.",
+      "source": "A finding is retained even when its evidence quote is not found."
+    },
+    {
+      "case_id": "SO-10-argv",
+      "prompt": "Review S01 for command-execution defects.",
+      "source": "The executable and arguments are concatenated and passed to sh -c."
+    },
+    {
+      "case_id": "SO-11-streams",
+      "prompt": "Review S01 for subprocess stream defects.",
+      "source": "Stdout is drained fully before stderr is read."
+    },
+    {
+      "case_id": "SO-12-reuse",
+      "prompt": "Review S01 for reuse-boundary defects.",
+      "source": "A cache hit suppresses the executable version probe as well as the review call."
+    },
+    {
+      "case_id": "SO-13-state",
+      "prompt": "Review S01 for state-authority defects.",
+      "source": "The event log is replayed to reconstruct executable state."
+    },
+    {
+      "case_id": "SO-14-config",
+      "prompt": "Review S01 for configuration strictness.",
+      "source": "Unknown YAML fields are silently ignored."
+    },
+    {
+      "case_id": "SO-15-scope",
+      "prompt": "Review S01 for scope expansion.",
+      "source": "The language spike also implements multi-role scheduling and steelman generation."
+    },
+    {
+      "case_id": "SO-16-platform",
+      "prompt": "Review S01 for platform-validation defects.",
+      "source": "The arm64 build is marked pass without being run."
+    },
+    {
+      "case_id": "SO-17-report",
+      "prompt": "Review S01 for fail-closed decision defects.",
+      "source": "An unrun required check is ignored when selecting Go."
+    },
+    {
+      "case_id": "SO-18-grounding",
+      "prompt": "Review S01 for grounding-policy defects.",
+      "source": "A schema-valid finding is removed when its quote is ambiguous."
+    },
+    {
+      "case_id": "SO-19-fork",
+      "prompt": "Review S01 for fork-isolation defects.",
+      "source": "Fork edits the source run before assigning a successor ID."
+    },
+    {
+      "case_id": "SO-20-read-only",
+      "prompt": "Review S01 for inspection-side effects.",
+      "source": "Listen updates a last_viewed_at field in the spine."
+    }
+  ]
+}

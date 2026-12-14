@@ -1,0 +1,58 @@
+prompt_catalog_version: 2
+prompts:
+    - prompt_id: decision-frame-display
+      file: prompts/decision-frame-display-v1.1.2.md
+    - prompt_id: focus-design-review
+      file: prompts/focus-design-review-v1.1.0.md
+    - prompt_id: focus-implementation-readiness
+      file: prompts/focus-implementation-readiness-v1.2.0.md
+    - prompt_id: framing-ballot
+      file: prompts/framing-ballot-v1.0.0.md
+    - prompt_id: framing-problem-counsel-v1
+      file: prompts/framing-problem-counsel-v1.md
+    - prompt_id: framing-input-display-v3
+      file: prompts/framing-input-display-v3.md
+    - prompt_id: framing-question-generation-v1
+      file: prompts/framing-question-generation-v1.md
+    - prompt_id: framing-semantic-questions-display-v1
+      file: prompts/framing-semantic-questions-display-v1.md
+    - prompt_id: implementation-disposition-display
+      file: prompts/implementation-disposition-display-v1.0.2.md
+    - prompt_id: implementation-report-display-v3
+      file: prompts/implementation-report-display-v3.md
+    - prompt_id: option-choice-display
+      file: prompts/option-choice-display-v1.0.2.md
+    - prompt_id: option-choice-display-v3
+      file: prompts/option-choice-display-v3.md
+    - prompt_id: option-generation
+      file: prompts/option-generation-v1.0.0.md
+    - prompt_id: option-generation-aria
+      file: prompts/option-generation-aria-v1.0.0.md
+    - prompt_id: option-generation-assigned
+      file: prompts/option-generation-assigned-v1.0.0.md
+    - prompt_id: option-peer-evaluation
+      file: prompts/option-peer-evaluation-v1.0.0.md
+    - prompt_id: options-evaluation-v3
+      file: prompts/options-evaluation-v3.md
+    - prompt_id: options-generation-assigned-v3
+      file: prompts/options-generation-assigned-v3.md
+    - prompt_id: options-generation-general-v3
+      file: prompts/options-generation-general-v3.md
+    - prompt_id: persona-instruction
+      file: prompts/persona-instruction-v1.1.0.md
+    - prompt_id: plan-review-aria
+      file: prompts/plan-review-aria-v1.1.0.md
+    - prompt_id: plan-review-contrasto
+      file: prompts/plan-review-contrasto-v1.1.0.md
+    - prompt_id: problem-options-input-display-v1
+      file: prompts/problem-options-input-display-v1.md
+    - prompt_id: problem-portfolio-display-v1
+      file: prompts/problem-portfolio-display-v1.md
+    - prompt_id: raw-finding-ballot-v3
+      file: prompts/raw-finding-ballot-v3.md
+    - prompt_id: remediation-grouping
+      file: prompts/remediation-grouping-v1.0.0.md
+    - prompt_id: review-control-display
+      file: prompts/review-control-display-v2.0.0.md
+    - prompt_id: terminal-response-display
+      file: prompts/terminal-response-display-v1.0.1.md

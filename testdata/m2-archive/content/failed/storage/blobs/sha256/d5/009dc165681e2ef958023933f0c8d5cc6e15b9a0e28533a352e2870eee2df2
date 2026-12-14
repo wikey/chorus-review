@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chorus-review.dev/schemas/terminal-response-v1.schema.json",
+  "title": "Chorus Review terminal operator response v1",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/completedWithRisk"
+    },
+    {
+      "$ref": "#/$defs/otherDisposition"
+    }
+  ],
+  "$defs": {
+    "contentRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["blob_ref", "byte_length"],
+      "properties": {
+        "blob_ref": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "byte_length": {"type": "integer", "minimum": 0}
+      }
+    },
+    "typedArtifactRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "content"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "content": {"$ref": "#/$defs/contentRef"}
+      }
+    },
+    "completedWithRisk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "terminal_response_schema",
+        "disposition",
+        "rationale",
+        "accepted_risk_refs",
+        "evidence_refs"
+      ],
+      "properties": {
+        "terminal_response_schema": {"const": "chorus-review.terminal-response.v1"},
+        "disposition": {"const": "completed_with_risk"},
+        "rationale": {"type": "string", "minLength": 1},
+        "accepted_risk_refs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^risk-[0-9]{6}$"
+          }
+        },
+        "evidence_refs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/typedArtifactRef"}
+        }
+      }
+    },
+    "otherDisposition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "terminal_response_schema",
+        "disposition",
+        "rationale",
+        "accepted_risk_refs",
+        "evidence_refs"
+      ],
+      "properties": {
+        "terminal_response_schema": {"const": "chorus-review.terminal-response.v1"},
+        "disposition": {
+          "enum": ["completed", "deferred", "unresolved", "failed", "cancelled"]
+        },
+        "rationale": {"type": "string", "minLength": 1},
+        "accepted_risk_refs": {
+          "type": "array",
+          "maxItems": 0
+        },
+        "evidence_refs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/typedArtifactRef"}
+        }
+      }
+    }
+  }
+}

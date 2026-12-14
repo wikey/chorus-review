@@ -1,0 +1,211 @@
+{
+  "perspective": {
+    "item_ref": "architecture-view",
+    "text": "Keep account isolation and cross-store expiry as explicit technical obligations with different implementation boundaries. Separate optional download convenience from the authorization boundary even though both touch the same handler. A small local improvement can be worth doing, while broad optional coordination and an unsupported desktop expansion need different dispositions.",
+    "support_refs": [
+      "source:S1",
+      "source:S2"
+    ]
+  },
+  "items": [
+    {
+      "item_ref": "architecture-access",
+      "finding_refs": [
+        "f-access"
+      ],
+      "resolution_basis": "options_candidate",
+      "disposition": {
+        "value": "build",
+        "rationale": "Account isolation is a release requirement, and the missing handler call leaves that requirement unmet."
+      },
+      "priority": {
+        "value": "high",
+        "rationale": "Preventing another account from obtaining an export is required before release. This urgency applies to the complete authorization Problem, not adjacent filename polish."
+      },
+      "effort": {
+        "estimate": "small",
+        "basis": "The account identifier, owning-account metadata and tested canReadExport helper already exist. The plan identifies one handler integration and route-level denial tests.",
+        "uncertainty": "The actual handler integration still needs verification. Small describes the supplied local surface, not permission to skip denial cases."
+      },
+      "advice": [
+        {
+          "item_ref": "architecture-access-check",
+          "text": "Apply the existing ownership check before streaming and exercise both permitted ownership and another account's denial through the actual route.",
+          "rationale": "The check belongs at the point that grants access to the object, rather than relying on an identifier being difficult to guess.",
+          "qualifications": [
+            "Retain authentication as well as ownership checks.",
+            "Treat the route test as evidence of this integration, not a general authorization audit."
+          ],
+          "support_refs": [
+            "source:S1",
+            "source:S2",
+            "finding:f-access"
+          ]
+        }
+      ],
+      "support_refs": [
+        "source:S1",
+        "source:S2"
+      ]
+    },
+    {
+      "item_ref": "architecture-retention",
+      "finding_refs": [
+        "f-retention"
+      ],
+      "resolution_basis": "options_candidate",
+      "disposition": {
+        "value": "build",
+        "rationale": "The explicit retention outcome cannot be delivered by the current expiry statement alone."
+      },
+      "priority": {
+        "value": "high",
+        "rationale": "Retention is required before release even though its implementation costs more than the authorization change."
+      },
+      "effort": {
+        "estimate": "large",
+        "basis": "The service needs a new durable schedule and coordination of deletion, retry and audit effects across two stores. There is no existing scheduler to reuse.",
+        "uncertainty": "Throughput measurements and detailed failure design are absent. Large is a directional assessment of the described surface, not a delivery estimate."
+      },
+      "advice": [
+        {
+          "item_ref": "architecture-retention-order",
+          "text": "Define the deletion and retry workflow across both stores, including how a partially completed deletion is observed and completed.",
+          "rationale": "Independent object and metadata operations can otherwise leave one side outside the promised retention window.",
+          "qualifications": [
+            "Keep the stated deadline as the required outcome.",
+            "Choose concrete scheduling and failure behavior from actual implementation evidence rather than inventing throughput guarantees."
+          ],
+          "support_refs": [
+            "source:S1",
+            "source:S2",
+            "finding:f-retention"
+          ]
+        }
+      ],
+      "support_refs": [
+        "source:S1",
+        "source:S2"
+      ]
+    },
+    {
+      "item_ref": "architecture-filename",
+      "finding_refs": [
+        "f-filename"
+      ],
+      "resolution_basis": "options_candidate",
+      "disposition": {
+        "value": "build",
+        "rationale": "The reported two-file confusion has a bounded local remedy in a helper already being edited. That modest benefit can justify this small optional change."
+      },
+      "priority": {
+        "value": "low",
+        "rationale": "Display convenience is optional and does not block release. Build is justified by the evidenced narrow benefit and existing local change surface, not by promoting the work to a release requirement."
+      },
+      "effort": {
+        "estimate": "small",
+        "basis": "The plan identifies one existing filename assignment, an already-touched response-header helper and focused tests.",
+        "uncertainty": "The exact display format still needs agreement. New discovery features or additional compatibility requirements would be a different scope."
+      },
+      "advice": [
+        {
+          "item_ref": "architecture-filename-label",
+          "text": "Consider a date-bearing display name in the existing helper and test the two-file distinction while preserving opaque export identifiers.",
+          "rationale": "This addresses the reported confusion directly rather than introducing a new export-discovery component.",
+          "qualifications": [
+            "Do not delay account isolation or retention for this optional improvement.",
+            "Do not treat the filename change as an authorization fix."
+          ],
+          "support_refs": [
+            "source:S1",
+            "source:S2",
+            "finding:f-filename"
+          ]
+        }
+      ],
+      "support_refs": [
+        "source:S1",
+        "source:S2"
+      ]
+    },
+    {
+      "item_ref": "architecture-terminology",
+      "finding_refs": [
+        "f-terminology"
+      ],
+      "resolution_basis": "investigation_led",
+      "disposition": {
+        "value": "defer",
+        "rationale": "No failed task has been reported, while the optional change requires broad coordination with unestablished ownership."
+      },
+      "priority": {
+        "value": "low",
+        "rationale": "The current export actions remain usable, and the supplied evidence does not make this a release requirement."
+      },
+      "effort": {
+        "estimate": "large",
+        "basis": "Twelve separately maintained catalogs each require language review. Coordination, not the length of a single edit, drives this directional assessment.",
+        "uncertainty": "Translator ownership, availability and review lead times are unknown. The supplied count does not establish a schedule."
+      },
+      "advice": [
+        {
+          "item_ref": "architecture-terminology-revisit",
+          "text": "Keep the inconsistency visible and revisit a coordinated refresh when language owners and evidence of user impact are available.",
+          "rationale": "Those inputs make it possible to choose a worthwhile scope and an accountable review path.",
+          "qualifications": [
+            "Deferring this optional refresh does not defer account isolation or retention."
+          ],
+          "support_refs": [
+            "source:S1",
+            "source:S2",
+            "finding:f-terminology"
+          ]
+        }
+      ],
+      "support_refs": [
+        "source:S1",
+        "source:S2"
+      ]
+    },
+    {
+      "item_ref": "architecture-desktop",
+      "finding_refs": [
+        "f-desktop"
+      ],
+      "resolution_basis": "answer_directed",
+      "disposition": {
+        "value": "reject",
+        "rationale": "Desktop and offline browsing are expressly outside the accepted feature and no new user need is supplied."
+      },
+      "priority": {
+        "value": "low",
+        "rationale": "An unsupported optional proposal needs an explicit disposition, not priority over the mandatory web outcomes."
+      },
+      "effort": {
+        "estimate": "unknown",
+        "basis": "The proposal supplies no design or integration inventory from which to size a desktop client.",
+        "uncertainty": "Its platform, offline model and integration boundaries have not been established. Rejection is not an estimate of zero effort."
+      },
+      "advice": [
+        {
+          "item_ref": "architecture-desktop-close",
+          "text": "Record closure of the desktop proposal and the consequence that this feature provides manual web downloads only. Reconsider it only with a demonstrated offline need and an explicit new scope decision.",
+          "rationale": "A visible decision prevents an unsupported implementation from becoming implicit scope.",
+          "qualifications": [
+            "Closing the proposal does not relax account isolation or retention."
+          ],
+          "support_refs": [
+            "source:S1",
+            "source:S2",
+            "finding:f-desktop"
+          ]
+        }
+      ],
+      "support_refs": [
+        "source:S1",
+        "source:S2"
+      ]
+    }
+  ],
+  "bundles": []
+}

@@ -1,0 +1,41 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "units"
+  ],
+  "properties": {
+    "units": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "finding_aliases",
+          "canonical_concern",
+          "grouping_basis"
+        ],
+        "properties": {
+          "finding_aliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Every advertised finding alias assigned to this remediation unit, each appearing in exactly one unit."
+          },
+          "canonical_concern": {
+            "type": "string",
+            "description": "The single shared concern that makes the assigned findings one remediation unit."
+          },
+          "grouping_basis": {
+            "type": "string",
+            "description": "Why the assigned findings should be addressed together rather than as separate units."
+          }
+        },
+        "description": "One remediation unit containing only its finding aliases, canonical concern, and grouping basis."
+      },
+      "description": "The complete partition of presented findings into remediation units; use an empty array only when no findings were presented."
+    }
+  },
+  "description": "A complete grouping response containing only remediation units."
+}

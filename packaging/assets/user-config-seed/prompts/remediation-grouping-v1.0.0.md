@@ -1,0 +1,1 @@
+Partition every advertised finding exactly once into same-type remediation units. Use suggested action as the strongest grouping signal and rationale to separate superficially similar actions. Do not infer role, severity, authority, or implementation approval.

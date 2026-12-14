@@ -1,0 +1,9 @@
+# Native Ode keeps the raw YAML as evidence and presents only derived JSON.
+review_bundle_version: 1
+source_base_dir: __ODE_SOURCE_DIR__
+sources:
+  - {source_ref: feature-spec, artifact_role: spec, file: spec.md}
+  - {source_ref: plan, artifact_role: plan, file: plan.md}
+  - {source_ref: project-guidance-input, artifact_role: project-guidance-input, file: project-guidance.yaml}
+goal_contract: {type: speckit, source_ref: feature-spec}
+project_guidance: {type: cr-native, source_ref: project-guidance-input}

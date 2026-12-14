@@ -1,0 +1,38 @@
+{
+  "$id": "https://chorus-review.local/schemas/model-call-context-binding-v3.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object", "additionalProperties": false,
+  "required": ["binding_schema", "binding_ref", "context_ref", "semantic_prompt_ref", "semantic_prompt_sha256", "semantic_prompt_parts", "canonical_schema_ref", "canonical_decoder_ref", "generation_projection_ref", "semantic_validator_ref", "semantic_policy_ref", "semantic_policy_sha256", "semantic_policy"],
+  "properties": {
+    "binding_schema": {"const": "chorus-review.model-call-context-binding.v3"},
+    "binding_ref": {"type": "string", "minLength": 1},
+    "context_ref": {"enum": ["review.v1", "framing_ballot.v2", "framing_problem_counsel.v2", "framing_question_generation.v1", "option_candidates.framed_general.v2", "option_candidates.framed_assigned.v2", "option_evaluations.v2"]},
+    "semantic_prompt_ref": {"$ref": "#/$defs/digest"},
+    "semantic_prompt_sha256": {"$ref": "#/$defs/digest"},
+    "semantic_prompt_parts": {"type": "array", "minItems": 3, "maxItems": 5},
+    "canonical_schema_ref": {"type": "string", "minLength": 1},
+    "canonical_decoder_ref": {"type": "string", "minLength": 1},
+    "generation_projection_ref": {"type": "string", "minLength": 1},
+    "semantic_validator_ref": {"type": "string", "minLength": 1},
+    "semantic_policy_ref": {"type": "string", "minLength": 1},
+    "semantic_policy_sha256": {"$ref": "#/$defs/digest"},
+    "semantic_policy": {"type": "string", "contentEncoding": "base64"}
+  },
+  "allOf": [{"if": {"properties": {"context_ref": {"enum": ["framing_question_generation.v1"]}}, "required": ["context_ref"]},
+    "then": {"properties": {"semantic_prompt_parts": {"minItems": 3, "maxItems": 3, "prefixItems": [{"$ref": "#/$defs/focus"}, {"$ref": "#/$defs/review"}, {"$ref": "#/$defs/authority"}], "items": false}}},
+    "else": {"if": {"properties": {"context_ref": {"enum": ["option_candidates.framed_general.v2", "option_candidates.framed_assigned.v2", "option_evaluations.v2"]}}, "required": ["context_ref"]},
+    "then": {"properties": {"semantic_prompt_parts": {"minItems": 3, "maxItems": 3, "prefixItems": [{"$ref": "#/$defs/role"}, {"$ref": "#/$defs/review"}, {"$ref": "#/$defs/authority"}], "items": false}}},
+    "else": {"if": {"properties": {"context_ref": {"const": "framing_ballot.v2"}}, "required": ["context_ref"]},
+    "then": {"properties": {"semantic_prompt_parts": {"minItems": 4, "maxItems": 4, "prefixItems": [{"$ref": "#/$defs/focus"}, {"$ref": "#/$defs/role"}, {"$ref": "#/$defs/review"}, {"$ref": "#/$defs/authority"}], "items": false}}},
+    "else": {"properties": {"semantic_prompt_parts": {"minItems": 5, "maxItems": 5, "prefixItems": [{"$ref": "#/$defs/persona"}, {"$ref": "#/$defs/focus"}, {"$ref": "#/$defs/role"}, {"$ref": "#/$defs/review"}, {"$ref": "#/$defs/authority"}], "items": false}}}}}}],
+  "dependentSchemas": {"context_ref": {"if": {"properties": {"context_ref": {"const": "framing_question_generation.v1"}}}, "then": {"properties": {"semantic_prompt_parts": {"prefixItems": [{}, {"properties": {"kind": {"const": "stage-prompt"}}}]}}}}},
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "prompt": {"type": "object", "additionalProperties": false, "required": ["kind", "prompt_id", "sha256"], "properties": {"kind": {"enum": ["persona", "focus", "profile-review", "stage-prompt"]}, "prompt_id": {"type": "string", "minLength": 1}, "sha256": {"$ref": "#/$defs/digest"}}},
+    "persona": {"allOf": [{"$ref": "#/$defs/prompt"}, {"properties": {"kind": {"const": "persona"}}}]},
+    "focus": {"allOf": [{"$ref": "#/$defs/prompt"}, {"properties": {"kind": {"const": "focus"}}}]},
+    "review": {"allOf": [{"$ref": "#/$defs/prompt"}, {"properties": {"kind": {"enum": ["profile-review", "stage-prompt"]}}}]},
+    "role": {"type": "object", "additionalProperties": false, "required": ["kind", "identity", "sha256"], "properties": {"kind": {"const": "role-instruction"}, "identity": {"type": "string", "pattern": "^role-instruction:.+@sha256:[0-9a-f]{64}$"}, "sha256": {"$ref": "#/$defs/digest"}}},
+    "authority": {"type": "object", "additionalProperties": false, "required": ["kind", "identity", "sha256"], "properties": {"kind": {"const": "response-authority"}, "identity": {"const": "submit-chorus-result-authority.v1"}, "sha256": {"$ref": "#/$defs/digest"}}}
+  }
+}

@@ -1,0 +1,5 @@
+terminal_response_schema: chorus-review.terminal-response.v1
+disposition: completed
+rationale: The implementation is complete.
+accepted_risk_refs: []
+evidence_refs: []

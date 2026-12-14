@@ -1,0 +1,6 @@
+terminal_response_schema: chorus-review.terminal-response.v1
+disposition: completed_with_risk
+rationale: The remaining release-filesystem risk is explicitly accepted.
+accepted_risk_refs:
+  - risk-000001
+evidence_refs: []

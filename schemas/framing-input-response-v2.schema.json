@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chorus-review.local/schemas/framing-input-response-v2.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "response_schema": {
+      "const": "chorus-review.framing-input-response.v2"
+    },
+    "action": {
+      "enum": [
+        "use_presented",
+        "submit_alternate",
+        "stop"
+      ]
+    },
+    "presented_input_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "blob_ref": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "byte_length": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "blob_ref",
+        "byte_length"
+      ]
+    },
+    "alternate_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "media_type": {
+          "const": "application/json"
+        },
+        "encoding": {
+          "const": "base64"
+        },
+        "byte_length": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "data": {
+          "type": "string"
+        },
+        "attachments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "media_type": {
+                "type": "string",
+                "minLength": 1
+              },
+              "encoding": {
+                "const": "base64"
+              },
+              "byte_length": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              },
+              "data": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "media_type",
+              "encoding",
+              "byte_length",
+              "sha256",
+              "data"
+            ]
+          }
+        },
+        "drafting_provenance": {"not": {"type": "null"}}
+      },
+      "required": [
+        "media_type",
+        "encoding",
+        "byte_length",
+        "sha256",
+        "data"
+      ]
+    }
+  },
+  "required": [
+    "response_schema",
+    "action"
+  ],
+  "oneOf": [
+    {
+      "properties": {
+        "action": {
+          "const": "use_presented"
+        }
+      },
+      "required": [
+        "presented_input_ref"
+      ],
+      "not": {
+        "required": [
+          "alternate_input"
+        ]
+      }
+    },
+    {
+      "properties": {
+        "action": {
+          "const": "submit_alternate"
+        }
+      },
+      "required": [
+        "presented_input_ref",
+        "alternate_input"
+      ]
+    },
+    {
+      "properties": {
+        "action": {
+          "const": "stop"
+        }
+      },
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "presented_input_ref"
+            ]
+          },
+          {
+            "required": [
+              "alternate_input"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

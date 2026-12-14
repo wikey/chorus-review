@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "aliases": {
+        "clauses": {},
+        "context": {}
+      },
+      "case_id": "grounding-precedence",
+      "expected_canonical": "{\"counts\":{\"diagnostics\":6,\"input_findings\":1,\"normalized_findings\":1},\"diagnostics\":[{\"code\":\"line_mismatch\",\"facts\":{},\"path\":\"/findings/0/evidence/1\"},{\"code\":\"ambiguous\",\"facts\":{},\"path\":\"/findings/0/evidence/2\"},{\"code\":\"fuzzy\",\"facts\":{\"algorithm\":\"normalized_substring\",\"similarity_millionths\":1000000},\"path\":\"/findings/0/evidence/4\"},{\"code\":\"unsupported_role\",\"facts\":{\"role\":\"unknown\"},\"path\":\"/findings/0/evidence/5\"},{\"code\":\"not_found\",\"facts\":{},\"path\":\"/findings/0/evidence/6\"},{\"code\":\"fuzzy\",\"facts\":{\"algorithm\":\"levenshtein\",\"similarity_millionths\":950000},\"path\":\"/findings/0/evidence/7\"}],\"findings\":[{\"evidence_facts\":[{\"actual_line_range\":[2,2],\"artifact_id\":\"src-ground\",\"evidence_index\":0,\"match_status\":\"exact\",\"role\":\"plan\"},{\"actual_line_range\":[2,2],\"artifact_id\":\"src-ground\",\"evidence_index\":1,\"match_status\":\"line_mismatch\",\"role\":\"plan\",\"supplied_line_range\":[1,1]},{\"evidence_index\":2,\"match_status\":\"ambiguous\"},{\"actual_line_range\":[4,4],\"artifact_id\":\"src-ground\",\"evidence_index\":3,\"match_status\":\"exact\",\"role\":\"plan\",\"supplied_line_range\":[4,4]},{\"actual_line_range\":[5,5],\"algorithm\":\"normalized_substring\",\"artifact_id\":\"src-ground\",\"evidence_index\":4,\"match_status\":\"fuzzy\",\"role\":\"plan\",\"similarity_millionths\":1000000},{\"evidence_index\":5,\"match_status\":\"unsupported_role\"},{\"evidence_index\":6,\"match_status\":\"not_found\"},{\"actual_line_range\":[6,6],\"algorithm\":\"levenshtein\",\"artifact_id\":\"src-ground\",\"evidence_index\":7,\"match_status\":\"fuzzy\",\"role\":\"plan\",\"similarity_millionths\":950000}],\"finding\":{\"concise_concern\":\"Evidence exercises every grounding branch.\",\"evidence\":[\"Exact quote here.\",{\"line_range\":[1,1],\"quote\":\"Exact quote here.\",\"role\":\"plan\"},\"repeat\",{\"line_range\":[4,4],\"quote\":\"repeat\"},\"Curly \\\"quote\\\" spacing.\",{\"quote\":\"missing\",\"role\":\"unknown\"},\"absent quote\",\"Levenshtein sample.\"],\"finding_type\":\"defect\",\"rationale\":\"Grounding remains factual.\",\"severity\":\"medium\",\"suggested_action\":\"Inspect facts only.\",\"title\":\"Grounding matrix\"},\"id\":\"finding-v1-0709a539016afee91cff37b36287fffeb27e3075efb66da701e08cb16bc4a10a\",\"input_indexes\":[0]}],\"normalization_version\":1,\"parse\":{\"failure_kind\":\"\",\"path\":\"\",\"status\":\"parsed\"},\"raw_sha256\":\"sha256:ccd9be29ef6ae0e7d434a04f959f667f59c948eb6229978e9977a079a1290afe\"}",
+      "expected_sha256": "sha256:1477a0c6f18d076501e820f466150601f93c9d228a8d235e4f5bf9823f49ed46",
+      "oracle_basis": "parent",
+      "raw": "{\"findings\":[{\"concise_concern\":\"Evidence exercises every grounding branch.\",\"evidence\":[\"Exact quote here.\",{\"line_range\":[1,1],\"quote\":\"Exact quote here.\",\"role\":\"plan\"},\"repeat\",{\"line_range\":[4,4],\"quote\":\"repeat\"},\"Curly \\\"quote\\\" spacing.\",{\"quote\":\"missing\",\"role\":\"unknown\"},\"absent quote\",\"Levenshtein sample.\"],\"finding_type\":\"defect\",\"rationale\":\"Grounding remains factual.\",\"severity\":\"medium\",\"suggested_action\":\"Inspect facts only.\",\"title\":\"Grounding matrix\"}]}",
+      "raw_sha256": "sha256:ccd9be29ef6ae0e7d434a04f959f667f59c948eb6229978e9977a079a1290afe",
+      "sources": [
+        {
+          "artifact_id": "src-ground",
+          "artifact_path": "ground.md",
+          "content": "alpha\\nExact quote here.\\nrepeat\\nrepeat\\nCurly “quote”   spacing.\\nLevenshtain sample.\\n",
+          "role": "plan"
+        }
+      ]
+    },
+    {
+      "aliases": {
+        "clauses": {},
+        "context": {}
+      },
+      "case_id": "grounding-fuzzy-tie",
+      "expected_canonical": "{\"counts\":{\"diagnostics\":1,\"input_findings\":1,\"normalized_findings\":1},\"diagnostics\":[{\"code\":\"ambiguous\",\"facts\":{},\"path\":\"/findings/0/evidence/0\"}],\"findings\":[{\"evidence_facts\":[{\"evidence_index\":0,\"match_status\":\"ambiguous\"}],\"finding\":{\"concise_concern\":\"The typed input is invalid.\",\"evidence\":[{\"quote\":\"alpha zat omega\"}],\"finding_type\":\"defect\",\"rationale\":\"The closed schema rejects it.\",\"severity\":\"low\",\"suggested_action\":\"Correct the input.\",\"title\":\"Fuzzy tie\"},\"id\":\"finding-v1-65444f1cd686720a10410b0a0afc8c967abb90f6c2b5c8f55710cdeba33f10f9\",\"input_indexes\":[0]}],\"normalization_version\":1,\"parse\":{\"failure_kind\":\"\",\"path\":\"\",\"status\":\"parsed\"},\"raw_sha256\":\"sha256:130a77e32f9835e2c72fb40e4448d99eda3c9d84cb9470c99e83972e3939ff82\"}",
+      "expected_sha256": "sha256:6f094493052072d07f14ec9264ecf52e3d0bb7e1aa49e01a9a85e721d0139388",
+      "oracle_basis": "parent",
+      "raw": "{\"findings\":[{\"concise_concern\":\"The typed input is invalid.\",\"evidence\":[\"alpha zat omega\"],\"finding_type\":\"defect\",\"rationale\":\"The closed schema rejects it.\",\"severity\":\"low\",\"suggested_action\":\"Correct the input.\",\"title\":\"Fuzzy tie\"}]}",
+      "raw_sha256": "sha256:130a77e32f9835e2c72fb40e4448d99eda3c9d84cb9470c99e83972e3939ff82",
+      "sources": [
+        {
+          "artifact_id": "src-tie",
+          "artifact_path": "tie.md",
+          "content": "alpha cat omega\\nalpha bat omega\\n",
+          "role": "plan"
+        }
+      ]
+    },
+    {
+      "aliases": {
+        "clauses": {},
+        "context": {}
+      },
+      "case_id": "grounding-fuzzy-budget",
+      "expected_canonical": "{\"counts\":{\"diagnostics\":1,\"input_findings\":1,\"normalized_findings\":1},\"diagnostics\":[{\"code\":\"fuzzy_budget_exceeded\",\"facts\":{\"query_characters\":1001},\"path\":\"/findings/0/evidence/0\"}],\"findings\":[{\"evidence_facts\":[{\"evidence_index\":0,\"match_status\":\"not_found\"}],\"finding\":{\"concise_concern\":\"The typed input is invalid.\",\"evidence\":[{\"quote\":\"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"}],\"finding_type\":\"defect\",\"rationale\":\"The closed schema rejects it.\",\"severity\":\"low\",\"suggested_action\":\"Correct the input.\",\"title\":\"Budget\"},\"id\":\"finding-v1-7a5338a6f20c85736a4b04fab981a4cf83e3c14ff083605c2bcdd0073c47cdda\",\"input_indexes\":[0]}],\"normalization_version\":1,\"parse\":{\"failure_kind\":\"\",\"path\":\"\",\"status\":\"parsed\"},\"raw_sha256\":\"sha256:740b9a0bc015e56a8e777c3bc5ac6f76da3b70e609b58e0dc4f6a1abc5517f14\"}",
+      "expected_sha256": "sha256:dac676eb781a34e36c007e94f69ea0a38056f340e0b2bec62871a976b71ebeff",
+      "oracle_basis": "constitution",
+      "raw": "{\"findings\":[{\"concise_concern\":\"The typed input is invalid.\",\"evidence\":[\"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"],\"finding_type\":\"defect\",\"rationale\":\"The closed schema rejects it.\",\"severity\":\"low\",\"suggested_action\":\"Correct the input.\",\"title\":\"Budget\"}]}",
+      "raw_sha256": "sha256:740b9a0bc015e56a8e777c3bc5ac6f76da3b70e609b58e0dc4f6a1abc5517f14",
+      "sources": [
+        {
+          "artifact_id": "src-budget",
+          "artifact_path": "budget.md",
+          "content": "short source",
+          "role": "plan"
+        }
+      ]
+    }
+  ]
+}

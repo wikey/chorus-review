@@ -1,0 +1,1 @@
+{"candidates":[{"title":"Fixture option","implementation_path_summary":"Apply the fixture change.","stress_dimension_refs":["dimension-000001"],"emphasis":"Small exact change.","tradeoffs":["Narrow fixture scope."],"expected_changes":["Apply fixture change."],"verification_expectations":["Run fixture verification."],"residual_risks":[],"source_refs":["plan"]}]}

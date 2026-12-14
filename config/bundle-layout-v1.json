@@ -1,0 +1,1870 @@
+{
+  "schema": "chorus-review.bundle-layout.v1",
+  "layout_version": 1,
+  "members": [
+    {
+      "source_path": "COPYRIGHTS",
+      "source_byte_length": 25477,
+      "source_sha256": "9eea2ac4a4c03e4aa0c27f75dbcb16379b831773435862bc8c0a50374a99c4d3",
+      "bundle_path": "COPYRIGHTS",
+      "kind": "license",
+      "mode": "0644"
+    },
+    {
+      "source_path": "LICENSE",
+      "source_byte_length": 35149,
+      "source_sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "bundle_path": "LICENSE",
+      "kind": "license",
+      "mode": "0644"
+    },
+    {
+      "source_path": "docs/release-guide.md",
+      "source_byte_length": 6090,
+      "source_sha256": "be56e23aaf3fc6711dac032894dd603cf95f72038d31dbf9415120cda3304073",
+      "bundle_path": "README.md",
+      "kind": "support",
+      "mode": "0644"
+    },
+    {
+      "source_path": "docs/agent-operating-instructions.md",
+      "source_byte_length": 4870,
+      "source_sha256": "47efe758c5d33ebc57bc3bcf08ae9fe4b1c8bd54bf3f37fcb740418e727bb5c0",
+      "bundle_path": "docs/agent-operating-instructions.md",
+      "kind": "support",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture/focuses.yaml",
+      "source_byte_length": 726,
+      "source_sha256": "d366bad65f910934c6691aab604819c96004e8cebe778419aa381870134803c2",
+      "bundle_path": "share/chorus-review/config/managed-fixture/focuses.yaml",
+      "kind": "catalog",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture/profiles.yaml",
+      "source_byte_length": 17925,
+      "source_sha256": "4bdf173c2fd4dbc88a037669545c8f8df8daae984b8c5590127befe56f67e063",
+      "bundle_path": "share/chorus-review/config/managed-fixture/profiles.yaml",
+      "kind": "catalog",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture/prompts.yaml",
+      "source_byte_length": 3363,
+      "source_sha256": "c540038c3ad091231434d53e41b7b737c68a96622b55238532f571427060beab",
+      "bundle_path": "share/chorus-review/config/managed-fixture/prompts.yaml",
+      "kind": "catalog",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture/prompts/review-control-display-v2.0.0.md",
+      "source_byte_length": 3114,
+      "source_sha256": "d5b92709fb7b668fe9138ff011793f637fc853743ea4dd841345f9c4c7954683",
+      "bundle_path": "share/chorus-review/prompts/managed-fixture/review-control-display-v2.0.0.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/fixture-target-catalog.yaml",
+      "source_byte_length": 7305,
+      "source_sha256": "bbe66e0eedccab997b9353c1c4432fffa7b75193bdd2ece157406728a8976248",
+      "bundle_path": "share/chorus-review/config/managed-fixture/target-catalog.yaml",
+      "kind": "catalog",
+      "mode": "0644"
+    },
+    {
+      "source_path": "config/options-policy.yaml",
+      "source_byte_length": 152,
+      "source_sha256": "b8156103ca1058dba8c6b3896e8132dbd16741fde8ba14b5390a2efc824e2746",
+      "bundle_path": "share/chorus-review/config/options-policy.yaml",
+      "kind": "policy",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/user-config-seed/config-template.yaml",
+      "source_byte_length": 204,
+      "source_sha256": "a4bc52ab16a26de1500d3c1bc42a6f9807c6bef0c07c9aad64c16f6b282724da",
+      "bundle_path": "share/chorus-review/config/user-config-seed/config-template.yaml",
+      "kind": "support",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/user-config-seed/focuses.yaml",
+      "source_byte_length": 694,
+      "source_sha256": "90ba4e539586f450e38f70edbe66a786139bfba5f588e7b183a4c470387266bf",
+      "bundle_path": "share/chorus-review/config/user-config-seed/focuses.yaml",
+      "kind": "catalog",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/user-config-seed/profiles.yaml",
+      "source_byte_length": 17573,
+      "source_sha256": "3ef6733d2f106b58db2f9f5a2da3553b01ab7debcf3c78e6fc21d3de2376f41b",
+      "bundle_path": "share/chorus-review/config/user-config-seed/profiles.yaml",
+      "kind": "catalog",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/user-config-seed/prompts.yaml",
+      "source_byte_length": 2691,
+      "source_sha256": "6b4b1881f2d9d93d567abb5258ef18498bac1d5cda140460d38ca744e482c202",
+      "bundle_path": "share/chorus-review/config/user-config-seed/prompts.yaml",
+      "kind": "catalog",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/user-config-seed/prompts/review-control-display-v2.0.0.md",
+      "source_byte_length": 3114,
+      "source_sha256": "d5b92709fb7b668fe9138ff011793f637fc853743ea4dd841345f9c4c7954683",
+      "bundle_path": "share/chorus-review/prompts/user-config-seed/review-control-display-v2.0.0.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/user-config-seed/target-catalog.yaml",
+      "source_byte_length": 43,
+      "source_sha256": "83b2e9292d01c84045910b234d3cf97e6b57f971de1ca1102cc9201b6df7c6db",
+      "bundle_path": "share/chorus-review/config/user-config-seed/target-catalog.yaml",
+      "kind": "catalog",
+      "mode": "0644"
+    },
+    {
+      "source_path": "config/examples/client-launch-profiles.yaml",
+      "source_byte_length": 2864,
+      "source_sha256": "94c1e08d2343feffdf154e9cd2352a87ce4c35b579e43e88eaef5a182532c296",
+      "bundle_path": "share/chorus-review/examples/client-launch-profiles.yaml",
+      "kind": "example",
+      "mode": "0644"
+    },
+    {
+      "source_path": "config/examples/production-target-catalog.yaml",
+      "source_byte_length": 10325,
+      "source_sha256": "df59f1cd4c34e49acca2e5509df4a224f97fc1eb04d77e81c7cca8710cc9bca2",
+      "bundle_path": "share/chorus-review/examples/production-target-catalog.yaml",
+      "kind": "example",
+      "mode": "0644"
+    },
+    {
+      "source_path": "config/examples/project-guidance-authoring-prompt.md",
+      "source_byte_length": 1994,
+      "source_sha256": "c5c3ae2ac84924759de3138d7c1a4337f352822fa3e09434314578cf5ea88966",
+      "bundle_path": "share/chorus-review/examples/project-guidance-authoring-prompt.md",
+      "kind": "example",
+      "mode": "0644"
+    },
+    {
+      "source_path": "config/examples/project-guidance-v1.yaml",
+      "source_byte_length": 916,
+      "source_sha256": "f9c8e10d178fc958f6abb576e0039de68f98a62236ff7b6dc519a34bba4cd7c1",
+      "bundle_path": "share/chorus-review/examples/project-guidance-v1.yaml",
+      "kind": "example",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/review-bundle-v1.example.yaml",
+      "source_byte_length": 425,
+      "source_sha256": "670ebf11f1868319f5926590094a8c4f4ed4e70a299166e96a4c759de63ca954",
+      "bundle_path": "share/chorus-review/examples/review-bundle.yaml",
+      "kind": "example",
+      "mode": "0644"
+    },
+    {
+      "source_path": "executors/pi-shim/extension.mjs",
+      "source_byte_length": 6041,
+      "source_sha256": "ec61089b08a24e3d0a6a11a24301a99a77b598efceab9f97f16b1c8603de76e2",
+      "bundle_path": "share/chorus-review/executors/pi-shim/extension.mjs",
+      "kind": "extension",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture-behavior-v1/framing-ballot-nonempty.expected-output.json",
+      "source_byte_length": 221,
+      "source_sha256": "477c4e825c127941739da5263d4cd1e6fd5ce8156e602ff8fbe5df09d51eb1ba",
+      "bundle_path": "share/chorus-review/fixtures/managed-fixture-behavior-v1/framing-ballot-nonempty.expected-output.json",
+      "kind": "support",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture-behavior-v1/framing-ballot-nonempty.request.json",
+      "source_byte_length": 17024,
+      "source_sha256": "b007cb7e39bfda0c264b3ca27dc00dc50c4bcf17ce7f268a86305c1b66cd80d8",
+      "bundle_path": "share/chorus-review/fixtures/managed-fixture-behavior-v1/framing-ballot-nonempty.request.json",
+      "kind": "support",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture-behavior-v1/grouping-nonempty.expected-output.json",
+      "source_byte_length": 181,
+      "source_sha256": "17aad514bc755ff5de8b72608326cc0565b11ffa83bdffae1c0f546561fee5c6",
+      "bundle_path": "share/chorus-review/fixtures/managed-fixture-behavior-v1/grouping-nonempty.expected-output.json",
+      "kind": "support",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture-behavior-v1/grouping-nonempty.request.json",
+      "source_byte_length": 12739,
+      "source_sha256": "9be0e0833c68a0dee740d796b288d1608ee57bd821984cbb2e781063bd20677a",
+      "bundle_path": "share/chorus-review/fixtures/managed-fixture-behavior-v1/grouping-nonempty.request.json",
+      "kind": "support",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture-behavior-v1/option-candidates-framed-assigned-nonempty.expected-output.json",
+      "source_byte_length": 1421,
+      "source_sha256": "4bccea294a7f46901e2809ae7bb0509478c0a599746d73599260446796cf1c89",
+      "bundle_path": "share/chorus-review/fixtures/managed-fixture-behavior-v1/option-candidates-framed-assigned-nonempty.expected-output.json",
+      "kind": "support",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture-behavior-v1/option-candidates-framed-assigned-nonempty.request.json",
+      "source_byte_length": 33781,
+      "source_sha256": "b0e0799bebaafc8de76ea0b7e02426548ac464c40954969a130a16111d98d476",
+      "bundle_path": "share/chorus-review/fixtures/managed-fixture-behavior-v1/option-candidates-framed-assigned-nonempty.request.json",
+      "kind": "support",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture-behavior-v1/option-candidates-framed-general-nonempty.expected-output.json",
+      "source_byte_length": 963,
+      "source_sha256": "c1c6aadafc520695c16d1a25864b4e83419ff9f2a02f532202b5da7a90c9f6ae",
+      "bundle_path": "share/chorus-review/fixtures/managed-fixture-behavior-v1/option-candidates-framed-general-nonempty.expected-output.json",
+      "kind": "support",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture-behavior-v1/option-candidates-framed-general-nonempty.request.json",
+      "source_byte_length": 31309,
+      "source_sha256": "4fe154f049f2ee4faed4256106c0e9a8cfb6ce3a3c0ef59b12e9586ebc65631f",
+      "bundle_path": "share/chorus-review/fixtures/managed-fixture-behavior-v1/option-candidates-framed-general-nonempty.request.json",
+      "kind": "support",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture-behavior-v1/option-candidates-implicit-nonempty.expected-output.json",
+      "source_byte_length": 2158,
+      "source_sha256": "97687c360984beab7c4c6881024610662943b07c9f3254529cf7e402724c2d2a",
+      "bundle_path": "share/chorus-review/fixtures/managed-fixture-behavior-v1/option-candidates-implicit-nonempty.expected-output.json",
+      "kind": "support",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture-behavior-v1/option-candidates-implicit-nonempty.request.json",
+      "source_byte_length": 32931,
+      "source_sha256": "c2cdcef28691b52ca232d3c2abc40820f36259cfb962f7856ebb765a32dab63f",
+      "bundle_path": "share/chorus-review/fixtures/managed-fixture-behavior-v1/option-candidates-implicit-nonempty.request.json",
+      "kind": "support",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture-behavior-v1/option-candidates-implicit-zero.expected-output.json",
+      "source_byte_length": 41,
+      "source_sha256": "4e96ce3de3b0ab9d7652fda3da65b4fef4dc0b4a5ddf3dc1421bfd7689c1f67a",
+      "bundle_path": "share/chorus-review/fixtures/managed-fixture-behavior-v1/option-candidates-implicit-zero.expected-output.json",
+      "kind": "support",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture-behavior-v1/option-candidates-implicit-zero.request.json",
+      "source_byte_length": 32923,
+      "source_sha256": "8d645838893e5d17143821611636d217f419f65824586715db33c0d382205007",
+      "bundle_path": "share/chorus-review/fixtures/managed-fixture-behavior-v1/option-candidates-implicit-zero.request.json",
+      "kind": "support",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture-behavior-v1/option-evaluations-nonempty.expected-output.json",
+      "source_byte_length": 438,
+      "source_sha256": "bcf75fb086a98a314c2e7b85b0e7a100a4f4e9eedad6a89815790c3edb0d659a",
+      "bundle_path": "share/chorus-review/fixtures/managed-fixture-behavior-v1/option-evaluations-nonempty.expected-output.json",
+      "kind": "support",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture-behavior-v1/option-evaluations-nonempty.request.json",
+      "source_byte_length": 27911,
+      "source_sha256": "2677a52238498031534d1488f1ed28edd19c5391c13a8953f4fb405264081ccb",
+      "bundle_path": "share/chorus-review/fixtures/managed-fixture-behavior-v1/option-evaluations-nonempty.request.json",
+      "kind": "support",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture-behavior-v1/review-no-findings.expected-output.json",
+      "source_byte_length": 21,
+      "source_sha256": "8aa973100a15bf817985395637131e838cf84e427be4792583def923f020f5fa",
+      "bundle_path": "share/chorus-review/fixtures/managed-fixture-behavior-v1/review-no-findings.expected-output.json",
+      "kind": "support",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture-behavior-v1/review-no-findings.request.json",
+      "source_byte_length": 54916,
+      "source_sha256": "7033ccbbdb92a7c2eef8d98971eee459b106be2e3a57d173bd6af704b09fb72f",
+      "bundle_path": "share/chorus-review/fixtures/managed-fixture-behavior-v1/review-no-findings.request.json",
+      "kind": "support",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture-behavior-v1/review-nonempty.expected-output.json",
+      "source_byte_length": 468,
+      "source_sha256": "03d0e2bee5c82af8826b9b00a9a67c0ebec7e7a44bd21b946f8f5544c3971f42",
+      "bundle_path": "share/chorus-review/fixtures/managed-fixture-behavior-v1/review-nonempty.expected-output.json",
+      "kind": "support",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture-behavior-v1/review-nonempty.request.json",
+      "source_byte_length": 42229,
+      "source_sha256": "7d133165d1031a38065b567cd5cb2ef4635e43caac3dc73946adc05b2d687b99",
+      "bundle_path": "share/chorus-review/fixtures/managed-fixture-behavior-v1/review-nonempty.request.json",
+      "kind": "support",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture/prompts/decision-frame-display-v1.1.2.md",
+      "source_byte_length": 6146,
+      "source_sha256": "87807d79ad9a9ee84462476d69d47e6b568d41033b6b91775481f13decad73ff",
+      "bundle_path": "share/chorus-review/prompts/managed-fixture/decision-frame-display-v1.1.2.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture/prompts/focus-design-review-v1.1.0.md",
+      "source_byte_length": 1551,
+      "source_sha256": "2887886449fb0aead8686cc92610d590547ea9e455b368d2ab77d0589f92ef3b",
+      "bundle_path": "share/chorus-review/prompts/managed-fixture/focus-design-review-v1.1.0.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture/prompts/focus-implementation-readiness-v1.2.0.md",
+      "source_byte_length": 4357,
+      "source_sha256": "6aacb62313a47cf539c0d056b6f0abf24a5b5be1021fd7d40bd6a3ac8462a6bf",
+      "bundle_path": "share/chorus-review/prompts/managed-fixture/focus-implementation-readiness-v1.2.0.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture/prompts/framing-ballot-v1.0.0.md",
+      "source_byte_length": 274,
+      "source_sha256": "337c640582e89ef2efafd03cc53d9d10ff3dc681e0863a9ba29eeb37fc509c16",
+      "bundle_path": "share/chorus-review/prompts/managed-fixture/framing-ballot-v1.0.0.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture/prompts/framing-input-display-v3.md",
+      "source_byte_length": 714,
+      "source_sha256": "e6ecea8c56ba8b3a281c08989fb9044486f69fd930e8efc93d4d1b42c2d42769",
+      "bundle_path": "share/chorus-review/prompts/managed-fixture/framing-input-display-v3.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture/prompts/framing-problem-counsel-v1.md",
+      "source_byte_length": 6552,
+      "source_sha256": "d3ff5cccbb834f98213791884a550c700377f632f9258d0745b9349cd2e6cf10",
+      "bundle_path": "share/chorus-review/prompts/managed-fixture/framing-problem-counsel-v1.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture/prompts/implementation-disposition-display-v1.0.2.md",
+      "source_byte_length": 1346,
+      "source_sha256": "bc5a9ff657ca5a689ab83eebfc2d3bf1b859c88eb1673fee20c5ee2a745791c3",
+      "bundle_path": "share/chorus-review/prompts/managed-fixture/implementation-disposition-display-v1.0.2.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture/prompts/implementation-report-display-v3.md",
+      "source_byte_length": 786,
+      "source_sha256": "f1309d683dcf3a664e07b93a2337126d257a7e4316f3013beb43fa8a5f2610ed",
+      "bundle_path": "share/chorus-review/prompts/managed-fixture/implementation-report-display-v3.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture/prompts/option-choice-display-v1.0.2.md",
+      "source_byte_length": 5581,
+      "source_sha256": "0e084d79708bdb1590ed1ef90be85bc3513980ce337197531050add0cbfc7b05",
+      "bundle_path": "share/chorus-review/prompts/managed-fixture/option-choice-display-v1.0.2.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture/prompts/option-choice-display-v3.md",
+      "source_byte_length": 841,
+      "source_sha256": "ff848193a3f48eff1aa23819af8172dbd0f98753045f946af66fce73f5e9cb5b",
+      "bundle_path": "share/chorus-review/prompts/managed-fixture/option-choice-display-v3.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture/prompts/option-generation-aria-v1.0.0.md",
+      "source_byte_length": 712,
+      "source_sha256": "cb78d5bb3c87cbd8d26a08f531aa43ebaee71254a09b56afba03ccb5c55ba92f",
+      "bundle_path": "share/chorus-review/prompts/managed-fixture/option-generation-aria-v1.0.0.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture/prompts/option-generation-assigned-v1.0.0.md",
+      "source_byte_length": 410,
+      "source_sha256": "c363d9485a7d4926440ce8d92e0e56b9c7dad580756d73068b53030fbf85ac93",
+      "bundle_path": "share/chorus-review/prompts/managed-fixture/option-generation-assigned-v1.0.0.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture/prompts/option-generation-v1.0.0.md",
+      "source_byte_length": 288,
+      "source_sha256": "2d4739992e3500fe95a5433377cb092ba02c8523328a2ea3aaedc2a2199eac28",
+      "bundle_path": "share/chorus-review/prompts/managed-fixture/option-generation-v1.0.0.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture/prompts/option-peer-evaluation-v1.0.0.md",
+      "source_byte_length": 262,
+      "source_sha256": "7199332402d6566c329a5e31e0ee7623eac543db4e9631d9fa11975f5eaf15f7",
+      "bundle_path": "share/chorus-review/prompts/managed-fixture/option-peer-evaluation-v1.0.0.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture/prompts/options-evaluation-v3.md",
+      "source_byte_length": 1161,
+      "source_sha256": "de2063493c805f34075789c2a4a68d4efd907853c84fcfcdd247eed73116c284",
+      "bundle_path": "share/chorus-review/prompts/managed-fixture/options-evaluation-v3.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture/prompts/options-generation-assigned-v3.md",
+      "source_byte_length": 1812,
+      "source_sha256": "97865c2fb8c3accfe4213d3e5a08033cbc6df98c1f01f3df20dfeeaa08a71561",
+      "bundle_path": "share/chorus-review/prompts/managed-fixture/options-generation-assigned-v3.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture/prompts/options-generation-general-v3.md",
+      "source_byte_length": 2014,
+      "source_sha256": "45e6ec580626ab728e496f0aa273461189309c45e31a2962d475ff78d3bc3722",
+      "bundle_path": "share/chorus-review/prompts/managed-fixture/options-generation-general-v3.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture/prompts/persona-instruction-v1.1.0.md",
+      "source_byte_length": 141,
+      "source_sha256": "5bdd08af053491589a77b2e350d54bcdec866d7e4e23866f3a5447c213a3e128",
+      "bundle_path": "share/chorus-review/prompts/managed-fixture/persona-instruction-v1.1.0.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture/prompts/plan-review-aria-v1.1.0.md",
+      "source_byte_length": 1759,
+      "source_sha256": "60234a5bc40ad9d71b8f707e57eb26c4e91e72b883d0fffe12ace072854dbf19",
+      "bundle_path": "share/chorus-review/prompts/managed-fixture/plan-review-aria-v1.1.0.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture/prompts/plan-review-contrasto-v1.1.0.md",
+      "source_byte_length": 1566,
+      "source_sha256": "9ad6c90cf373f5b406f9f8effe25100126c66436454aa14d35997f9fd9423265",
+      "bundle_path": "share/chorus-review/prompts/managed-fixture/plan-review-contrasto-v1.1.0.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture/prompts/problem-options-input-display-v1.md",
+      "source_byte_length": 2517,
+      "source_sha256": "ebd5c2a34237b21f4e01b0c734c7f90da7882033371924fa1e95a0aee0cd75ef",
+      "bundle_path": "share/chorus-review/prompts/managed-fixture/problem-options-input-display-v1.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture/prompts/problem-portfolio-display-v1.md",
+      "source_byte_length": 5777,
+      "source_sha256": "2a009ad2e1664243ac770ad75f4a2bc62b5349061fadc8e2e9d451be3d49ea0d",
+      "bundle_path": "share/chorus-review/prompts/managed-fixture/problem-portfolio-display-v1.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture/prompts/raw-finding-ballot-v3.md",
+      "source_byte_length": 1576,
+      "source_sha256": "9a39cb72c03bf40967eecfaaae24e3766e38708e96af1e02f4e2d9809747c7fa",
+      "bundle_path": "share/chorus-review/prompts/managed-fixture/raw-finding-ballot-v3.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture/prompts/remediation-grouping-v1.0.0.md",
+      "source_byte_length": 261,
+      "source_sha256": "720190e3e12995f4c9441ba7c51fd951c16c6a4afd5040cad11ae03994c73c80",
+      "bundle_path": "share/chorus-review/prompts/managed-fixture/remediation-grouping-v1.0.0.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture/prompts/terminal-response-display-v1.0.1.md",
+      "source_byte_length": 962,
+      "source_sha256": "555f7a983d32372ac68f327a3a9ec6b2fc1dfa89fdb4a18da548cfaa719a1673",
+      "bundle_path": "share/chorus-review/prompts/managed-fixture/terminal-response-display-v1.0.1.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/user-config-seed/prompts/decision-frame-display-v1.1.2.md",
+      "source_byte_length": 6146,
+      "source_sha256": "87807d79ad9a9ee84462476d69d47e6b568d41033b6b91775481f13decad73ff",
+      "bundle_path": "share/chorus-review/prompts/user-config-seed/decision-frame-display-v1.1.2.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/user-config-seed/prompts/focus-design-review-v1.1.0.md",
+      "source_byte_length": 1551,
+      "source_sha256": "2887886449fb0aead8686cc92610d590547ea9e455b368d2ab77d0589f92ef3b",
+      "bundle_path": "share/chorus-review/prompts/user-config-seed/focus-design-review-v1.1.0.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/user-config-seed/prompts/focus-implementation-readiness-v1.2.0.md",
+      "source_byte_length": 4357,
+      "source_sha256": "6aacb62313a47cf539c0d056b6f0abf24a5b5be1021fd7d40bd6a3ac8462a6bf",
+      "bundle_path": "share/chorus-review/prompts/user-config-seed/focus-implementation-readiness-v1.2.0.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/user-config-seed/prompts/framing-ballot-v1.0.0.md",
+      "source_byte_length": 274,
+      "source_sha256": "337c640582e89ef2efafd03cc53d9d10ff3dc681e0863a9ba29eeb37fc509c16",
+      "bundle_path": "share/chorus-review/prompts/user-config-seed/framing-ballot-v1.0.0.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/user-config-seed/prompts/framing-input-display-v3.md",
+      "source_byte_length": 714,
+      "source_sha256": "e6ecea8c56ba8b3a281c08989fb9044486f69fd930e8efc93d4d1b42c2d42769",
+      "bundle_path": "share/chorus-review/prompts/user-config-seed/framing-input-display-v3.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/user-config-seed/prompts/framing-problem-counsel-v1.md",
+      "source_byte_length": 6552,
+      "source_sha256": "d3ff5cccbb834f98213791884a550c700377f632f9258d0745b9349cd2e6cf10",
+      "bundle_path": "share/chorus-review/prompts/user-config-seed/framing-problem-counsel-v1.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/user-config-seed/prompts/implementation-disposition-display-v1.0.2.md",
+      "source_byte_length": 1346,
+      "source_sha256": "bc5a9ff657ca5a689ab83eebfc2d3bf1b859c88eb1673fee20c5ee2a745791c3",
+      "bundle_path": "share/chorus-review/prompts/user-config-seed/implementation-disposition-display-v1.0.2.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/user-config-seed/prompts/implementation-report-display-v3.md",
+      "source_byte_length": 786,
+      "source_sha256": "f1309d683dcf3a664e07b93a2337126d257a7e4316f3013beb43fa8a5f2610ed",
+      "bundle_path": "share/chorus-review/prompts/user-config-seed/implementation-report-display-v3.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/user-config-seed/prompts/option-choice-display-v1.0.2.md",
+      "source_byte_length": 5581,
+      "source_sha256": "0e084d79708bdb1590ed1ef90be85bc3513980ce337197531050add0cbfc7b05",
+      "bundle_path": "share/chorus-review/prompts/user-config-seed/option-choice-display-v1.0.2.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/user-config-seed/prompts/option-choice-display-v3.md",
+      "source_byte_length": 841,
+      "source_sha256": "ff848193a3f48eff1aa23819af8172dbd0f98753045f946af66fce73f5e9cb5b",
+      "bundle_path": "share/chorus-review/prompts/user-config-seed/option-choice-display-v3.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/user-config-seed/prompts/option-generation-aria-v1.0.0.md",
+      "source_byte_length": 712,
+      "source_sha256": "cb78d5bb3c87cbd8d26a08f531aa43ebaee71254a09b56afba03ccb5c55ba92f",
+      "bundle_path": "share/chorus-review/prompts/user-config-seed/option-generation-aria-v1.0.0.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/user-config-seed/prompts/option-generation-assigned-v1.0.0.md",
+      "source_byte_length": 410,
+      "source_sha256": "c363d9485a7d4926440ce8d92e0e56b9c7dad580756d73068b53030fbf85ac93",
+      "bundle_path": "share/chorus-review/prompts/user-config-seed/option-generation-assigned-v1.0.0.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/user-config-seed/prompts/option-generation-v1.0.0.md",
+      "source_byte_length": 288,
+      "source_sha256": "2d4739992e3500fe95a5433377cb092ba02c8523328a2ea3aaedc2a2199eac28",
+      "bundle_path": "share/chorus-review/prompts/user-config-seed/option-generation-v1.0.0.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/user-config-seed/prompts/option-peer-evaluation-v1.0.0.md",
+      "source_byte_length": 262,
+      "source_sha256": "7199332402d6566c329a5e31e0ee7623eac543db4e9631d9fa11975f5eaf15f7",
+      "bundle_path": "share/chorus-review/prompts/user-config-seed/option-peer-evaluation-v1.0.0.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/user-config-seed/prompts/options-evaluation-v3.md",
+      "source_byte_length": 1161,
+      "source_sha256": "de2063493c805f34075789c2a4a68d4efd907853c84fcfcdd247eed73116c284",
+      "bundle_path": "share/chorus-review/prompts/user-config-seed/options-evaluation-v3.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/user-config-seed/prompts/options-generation-assigned-v3.md",
+      "source_byte_length": 1812,
+      "source_sha256": "97865c2fb8c3accfe4213d3e5a08033cbc6df98c1f01f3df20dfeeaa08a71561",
+      "bundle_path": "share/chorus-review/prompts/user-config-seed/options-generation-assigned-v3.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/user-config-seed/prompts/options-generation-general-v3.md",
+      "source_byte_length": 2014,
+      "source_sha256": "45e6ec580626ab728e496f0aa273461189309c45e31a2962d475ff78d3bc3722",
+      "bundle_path": "share/chorus-review/prompts/user-config-seed/options-generation-general-v3.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/user-config-seed/prompts/persona-instruction-v1.1.0.md",
+      "source_byte_length": 141,
+      "source_sha256": "5bdd08af053491589a77b2e350d54bcdec866d7e4e23866f3a5447c213a3e128",
+      "bundle_path": "share/chorus-review/prompts/user-config-seed/persona-instruction-v1.1.0.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/user-config-seed/prompts/plan-review-aria-v1.1.0.md",
+      "source_byte_length": 1759,
+      "source_sha256": "60234a5bc40ad9d71b8f707e57eb26c4e91e72b883d0fffe12ace072854dbf19",
+      "bundle_path": "share/chorus-review/prompts/user-config-seed/plan-review-aria-v1.1.0.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/user-config-seed/prompts/plan-review-contrasto-v1.1.0.md",
+      "source_byte_length": 1566,
+      "source_sha256": "9ad6c90cf373f5b406f9f8effe25100126c66436454aa14d35997f9fd9423265",
+      "bundle_path": "share/chorus-review/prompts/user-config-seed/plan-review-contrasto-v1.1.0.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/user-config-seed/prompts/problem-options-input-display-v1.md",
+      "source_byte_length": 2517,
+      "source_sha256": "ebd5c2a34237b21f4e01b0c734c7f90da7882033371924fa1e95a0aee0cd75ef",
+      "bundle_path": "share/chorus-review/prompts/user-config-seed/problem-options-input-display-v1.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/user-config-seed/prompts/problem-portfolio-display-v1.md",
+      "source_byte_length": 5777,
+      "source_sha256": "2a009ad2e1664243ac770ad75f4a2bc62b5349061fadc8e2e9d451be3d49ea0d",
+      "bundle_path": "share/chorus-review/prompts/user-config-seed/problem-portfolio-display-v1.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/user-config-seed/prompts/raw-finding-ballot-v3.md",
+      "source_byte_length": 1576,
+      "source_sha256": "9a39cb72c03bf40967eecfaaae24e3766e38708e96af1e02f4e2d9809747c7fa",
+      "bundle_path": "share/chorus-review/prompts/user-config-seed/raw-finding-ballot-v3.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/user-config-seed/prompts/remediation-grouping-v1.0.0.md",
+      "source_byte_length": 261,
+      "source_sha256": "720190e3e12995f4c9441ba7c51fd951c16c6a4afd5040cad11ae03994c73c80",
+      "bundle_path": "share/chorus-review/prompts/user-config-seed/remediation-grouping-v1.0.0.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/user-config-seed/prompts/terminal-response-display-v1.0.1.md",
+      "source_byte_length": 962,
+      "source_sha256": "555f7a983d32372ac68f327a3a9ec6b2fc1dfa89fdb4a18da548cfaa719a1673",
+      "bundle_path": "share/chorus-review/prompts/user-config-seed/terminal-response-display-v1.0.1.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/archive-command-result-v2.schema.json",
+      "source_byte_length": 2330,
+      "source_sha256": "245eac5267b8df50d7d2e14e11d7364059838730740315ae4be1554af632f579",
+      "bundle_path": "share/chorus-review/schemas/archive-command-result-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/archive-manifest-v3.schema.json",
+      "source_byte_length": 2342,
+      "source_sha256": "e2a113a6d5a410ea1297fad974267db4f76d20b4d75af886c260794715009a1e",
+      "bundle_path": "share/chorus-review/schemas/archive-manifest-v3.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/artifact-envelope.schema.json",
+      "source_byte_length": 2302,
+      "source_sha256": "054af7247422818c538c0369e19f65ee35329a18b04060c6bae05169a4951a40",
+      "bundle_path": "share/chorus-review/schemas/artifact-envelope.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/assignment-decision-v1.schema.json",
+      "source_byte_length": 1131,
+      "source_sha256": "71959b7d24a7a4528c952eef25ffeabc037e14535349b17f24d348dc02e7bce7",
+      "bundle_path": "share/chorus-review/schemas/assignment-decision-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/assignment-recovery-facts-v1.schema.json",
+      "source_byte_length": 1896,
+      "source_sha256": "3e5fd680103b0b3a1a57096db485c2c230580b584d13ea1f283364be07b18178",
+      "bundle_path": "share/chorus-review/schemas/assignment-recovery-facts-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/assignment-recovery-facts-v2.schema.json",
+      "source_byte_length": 3570,
+      "source_sha256": "ec0c988e415feaa67fe77d6dc69a48ea8c3c0a4b08c03618b022ebcadb8c3834",
+      "bundle_path": "share/chorus-review/schemas/assignment-recovery-facts-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/assignment-recovery-response-v1.schema.json",
+      "source_byte_length": 1930,
+      "source_sha256": "aa35a926be830a0f3984afafcb39048b6b45f99152c3b0e30113d382a4724816",
+      "bundle_path": "share/chorus-review/schemas/assignment-recovery-response-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/assignment-recovery-response-v2.schema.json",
+      "source_byte_length": 1850,
+      "source_sha256": "5cc7640fc31e0fc85d6b6c6e5db90eeb2131e1a88fd32a033052ca68faee2fb1",
+      "bundle_path": "share/chorus-review/schemas/assignment-recovery-response-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/assignment-v1.schema.json",
+      "source_byte_length": 5007,
+      "source_sha256": "c06c6666a6f5300be0c4e9dec0f002cc6deaf7ff4e8a9f0d3e8468287e69b148",
+      "bundle_path": "share/chorus-review/schemas/assignment-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/assignment-wave-v1.schema.json",
+      "source_byte_length": 1082,
+      "source_sha256": "3b91bf28d4baf2bfd834f5ed05f4e69444ed5b2986261b871fb7ee2873166fdf",
+      "bundle_path": "share/chorus-review/schemas/assignment-wave-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/bundle-manifest-v2.schema.json",
+      "source_byte_length": 6927,
+      "source_sha256": "338c59f8b88dc9242a61c17b082ad02d00035a05b7f03c5e147aa469904c72a1",
+      "bundle_path": "share/chorus-review/schemas/bundle-manifest-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/client-launch-profile-v1.schema.json",
+      "source_byte_length": 1749,
+      "source_sha256": "6531bb28942c528ec05f4663b7c8752c6180b61b9f172772263380f75ff7de21",
+      "bundle_path": "share/chorus-review/schemas/client-launch-profile-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/client-launch-profile-v2.schema.json",
+      "source_byte_length": 2270,
+      "source_sha256": "a945d895e0c604128df326c3313de37691b72af8b9d63398471509d285ecfe64",
+      "bundle_path": "share/chorus-review/schemas/client-launch-profile-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/command-result-v2.schema.json",
+      "source_byte_length": 5368,
+      "source_sha256": "69356f5c95f6137334627a76f49a222c153b08442fa8953c6518cb49a57bc7a4",
+      "bundle_path": "share/chorus-review/schemas/command-result-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/configuration-resolution-v5.schema.json",
+      "source_byte_length": 7388,
+      "source_sha256": "2e1269a15c1a9ce305f3cad9bc85d859429f41cb38e845bec0f6d1ab61990c8c",
+      "bundle_path": "share/chorus-review/schemas/configuration-resolution-v5.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/configuration-resolution-v6.schema.json",
+      "source_byte_length": 16555,
+      "source_sha256": "ab1a6803f7abaad7452075d2f39457e1ab8c49a96b7cf8e2cebfbd751884b369",
+      "bundle_path": "share/chorus-review/schemas/configuration-resolution-v6.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/configuration-resolution-v8.schema.json",
+      "source_byte_length": 7930,
+      "source_sha256": "91490c70040ac7de0db9a73b3a77982dfdc5752e3584fe83e5923d53187b9d5c",
+      "bundle_path": "share/chorus-review/schemas/configuration-resolution-v8.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/counsel-wave-v1.schema.json",
+      "source_byte_length": 1415,
+      "source_sha256": "50ab0bc3e4c7865f31bd19ca8a1b778004feba61c0051592af80f6167d820de4",
+      "bundle_path": "share/chorus-review/schemas/counsel-wave-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/cue-response-v2.schema.json",
+      "source_byte_length": 1181,
+      "source_sha256": "5f682f2c414b0fb4e297310dc76ff362cb5f15cc624a93e8947dfcf28ed60d23",
+      "bundle_path": "share/chorus-review/schemas/cue-response-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/dispatch-wave-v1.schema.json",
+      "source_byte_length": 1529,
+      "source_sha256": "0eb5ee77ab8aec2a914e846a81da2ddc8e610b15778bcd2ca519ab7ce23c5842",
+      "bundle_path": "share/chorus-review/schemas/dispatch-wave-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/disposition-matrix-response-v1.schema.json",
+      "source_byte_length": 2534,
+      "source_sha256": "4b82b28a75cc87eb9cb3efc150c6876e528c523837a6c81ee489460a34d30815",
+      "bundle_path": "share/chorus-review/schemas/disposition-matrix-response-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/disposition-matrix-v1.schema.json",
+      "source_byte_length": 3875,
+      "source_sha256": "4d3d08f6de6a85913ada5678158b1cd6dc070c2e99c5fdd0fd8f9c194cf43bb0",
+      "bundle_path": "share/chorus-review/schemas/disposition-matrix-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/executor-request-v5.schema.json",
+      "source_byte_length": 11844,
+      "source_sha256": "e70c3e27d5f4732937a375d356f362be1322d01cc26ea1729415ab13e61552ed",
+      "bundle_path": "share/chorus-review/schemas/executor-request-v5.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/executor-request-v6.schema.json",
+      "source_byte_length": 11697,
+      "source_sha256": "6b7c450add32e267b1cbfe3684f58cc0f4ed52b32f954fc6340e4e0d9ae2aaea",
+      "bundle_path": "share/chorus-review/schemas/executor-request-v6.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/executor-request-v7.schema.json",
+      "source_byte_length": 15470,
+      "source_sha256": "949c13e2a36e995252ee83377231b50abf5e81ff120ee8530f6a63479b6155d0",
+      "bundle_path": "share/chorus-review/schemas/executor-request-v7.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/executor-request-v8.schema.json",
+      "source_byte_length": 26364,
+      "source_sha256": "e3c391de01466486d1c0080e11d4217d65637a7b33fa75169a9064f842704a9a",
+      "bundle_path": "share/chorus-review/schemas/executor-request-v8.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/focus-catalog-v2.schema.json",
+      "source_byte_length": 1079,
+      "source_sha256": "6fa6fd591e20d945657da2e0293145e3c87f7bc93d375525606b7ae8a208be0d",
+      "bundle_path": "share/chorus-review/schemas/focus-catalog-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/fork-command-result-v2.schema.json",
+      "source_byte_length": 622,
+      "source_sha256": "359ff0f431d78c3ec9a2510087fe05610f746f449469e0519dedef2a63d70cd5",
+      "bundle_path": "share/chorus-review/schemas/fork-command-result-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/fork-construction-v1.schema.json",
+      "source_byte_length": 1501,
+      "source_sha256": "19703b6792234d52967614c17f9c6cff98d1a2642dc31397b6b9e54217993780",
+      "bundle_path": "share/chorus-review/schemas/fork-construction-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/fork-construction-v2.schema.json",
+      "source_byte_length": 2113,
+      "source_sha256": "b172d865bcef0823abde8661ae3b66d694abf2d4813dea0cb1e2f274759064d7",
+      "bundle_path": "share/chorus-review/schemas/fork-construction-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/forward-interaction-brief-v1.schema.json",
+      "source_byte_length": 2162,
+      "source_sha256": "6a78d6382858e5f13280d6bcce9ca3f2f1cf78419743df4a14b35acbe42711f0",
+      "bundle_path": "share/chorus-review/schemas/forward-interaction-brief-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/framed-option-candidates-v2.schema.json",
+      "source_byte_length": 4130,
+      "source_sha256": "3431b20948a494f61cc7f51c1f9c0b16e011e07bfa9dad8396cc6717683da3de",
+      "bundle_path": "share/chorus-review/schemas/framed-option-candidates-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/framed-option-evaluations-v2.schema.json",
+      "source_byte_length": 4473,
+      "source_sha256": "f63d70301b2033987f9bbadd839d4c529a89e6104f45889bb3f7b2e7b43f7744",
+      "bundle_path": "share/chorus-review/schemas/framed-option-evaluations-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/framing-input-response-v2.schema.json",
+      "source_byte_length": 3264,
+      "source_sha256": "79998e7c722b1294c3c7e1b9043c3599bc078013160cb97a9ea7048d3395515b",
+      "bundle_path": "share/chorus-review/schemas/framing-input-response-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/framing-input-v2.schema.json",
+      "source_byte_length": 5050,
+      "source_sha256": "294f4e16d915a3520e479747440b957f9b4d9d8b0734f7da7a77bd29168b9a2a",
+      "bundle_path": "share/chorus-review/schemas/framing-input-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/framing-output-v2.schema.json",
+      "source_byte_length": 1039,
+      "source_sha256": "81c794e9b73bb446b9ab8c65db604f22b734885764d62bf02c28362171e62887",
+      "bundle_path": "share/chorus-review/schemas/framing-output-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/framing-questions-brief-v1.schema.json",
+      "source_byte_length": 1418,
+      "source_sha256": "1d59cbf40bc7a59e2f0f2a73931ca578d32e7e1cc7d20c8be5b0e829e2f80c7e",
+      "bundle_path": "share/chorus-review/schemas/framing-questions-brief-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/generation-projection-v1.schema.json",
+      "source_byte_length": 1288,
+      "source_sha256": "c5411237b8619e56c5ee39d1084fa3ed314826c8f171db043a22fd5769f5e71a",
+      "bundle_path": "share/chorus-review/schemas/generation-projection-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/generation/framed-option-candidates-assigned-v2.shared.schema.json",
+      "source_byte_length": 3968,
+      "source_sha256": "6a84f769b74a9fd8fdf89c9396a4dfa2cb90ffc84af63ef5fbaf49d92d37d072",
+      "bundle_path": "share/chorus-review/schemas/generation/framed-option-candidates-assigned-v2.shared.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/generation/framed-option-candidates-general-v2.shared.schema.json",
+      "source_byte_length": 3575,
+      "source_sha256": "d310ba8a4d5556bb1986e342e844433f3c14c366b76d3e03342882c28c57eb30",
+      "bundle_path": "share/chorus-review/schemas/generation/framed-option-candidates-general-v2.shared.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/generation/framed-option-evaluations-v2.shared.schema.json",
+      "source_byte_length": 4247,
+      "source_sha256": "a75037062a9802002ba8d1ce5c7d2ca392b227157a8ddbcb00cbdb0fd0aec48b",
+      "bundle_path": "share/chorus-review/schemas/generation/framed-option-evaluations-v2.shared.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/generation/raw-finding-ballot-response-v2.shared.schema.json",
+      "source_byte_length": 2348,
+      "source_sha256": "180f95f8cec84fe19ea06abc850ce9523de60f476989446b30f10a953c6af3dd",
+      "bundle_path": "share/chorus-review/schemas/generation/raw-finding-ballot-response-v2.shared.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/generation/review-response-v1.shared-v2.schema.json",
+      "source_byte_length": 10771,
+      "source_sha256": "1884372e476792e26c613cad94af37165a849fcdad9fc7780cf72f8a16454f01",
+      "bundle_path": "share/chorus-review/schemas/generation/review-response-v1.shared-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/generation/review-response-v1.shared.schema.json",
+      "source_byte_length": 4926,
+      "source_sha256": "b21e0af2384155e480a14b7cf89838a1db410aaf027f1246526e882a7e899ade",
+      "bundle_path": "share/chorus-review/schemas/generation/review-response-v1.shared.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/generation/v4-framing-ballot-response-v1.shared.schema.json",
+      "source_byte_length": 2885,
+      "source_sha256": "4d7cc92df1bb8ae3964b08a3e32f2e8724284e8918a834e7e307bc629a17e46d",
+      "bundle_path": "share/chorus-review/schemas/generation/v4-framing-ballot-response-v1.shared.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/generation/v4-grouping-response-v1.shared.schema.json",
+      "source_byte_length": 1403,
+      "source_sha256": "3ea515638c38267cc843cdb42c91b21c07d9dcf433bd7bc1b251b58930e343e6",
+      "bundle_path": "share/chorus-review/schemas/generation/v4-grouping-response-v1.shared.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/generation/v4-option-candidates-framed-assigned-v1.shared.schema.json",
+      "source_byte_length": 5384,
+      "source_sha256": "eae3443c113540ef82ed29547796bd73ad4f4ab72f012d5b719264d89d52662d",
+      "bundle_path": "share/chorus-review/schemas/generation/v4-option-candidates-framed-assigned-v1.shared.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/generation/v4-option-candidates-framed-general-v1.shared.schema.json",
+      "source_byte_length": 5377,
+      "source_sha256": "f3e004aafff5f295e13e715f2ae6349109120c4a9f8bb473a2731d2ef893fe3e",
+      "bundle_path": "share/chorus-review/schemas/generation/v4-option-candidates-framed-general-v1.shared.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/generation/v4-option-candidates-implicit-v1.shared.schema.json",
+      "source_byte_length": 5372,
+      "source_sha256": "3d768bd821700f7c8f12604107428ee78426ec5fdf2e454ebd6307aadc521223",
+      "bundle_path": "share/chorus-review/schemas/generation/v4-option-candidates-implicit-v1.shared.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/generation/v4-option-candidates-response-v1.shared.schema.json",
+      "source_byte_length": 1925,
+      "source_sha256": "e01dcb325a191326178471106aa084675f7376072a9c8bb2409003e0ad85598a",
+      "bundle_path": "share/chorus-review/schemas/generation/v4-option-candidates-response-v1.shared.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/generation/v4-option-evaluations-response-v1.shared.schema.json",
+      "source_byte_length": 4274,
+      "source_sha256": "23b94523ade54478f5f140bb2950431cddd5821596ee02de811700fae0b98058",
+      "bundle_path": "share/chorus-review/schemas/generation/v4-option-evaluations-response-v1.shared.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/goal-contract-v1.schema.json",
+      "source_byte_length": 2358,
+      "source_sha256": "3041977129616891873ffdb66930ac14b0177245649c773aaef4a0246baa3ab9",
+      "bundle_path": "share/chorus-review/schemas/goal-contract-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/implementation-brief-v1.schema.json",
+      "source_byte_length": 1677,
+      "source_sha256": "a8240f533276475298a8faa64ff9f6f8247aa8e147af433a56115591b4cc5d39",
+      "bundle_path": "share/chorus-review/schemas/implementation-brief-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/implementation-brief-v3.schema.json",
+      "source_byte_length": 6610,
+      "source_sha256": "a0beb1e95ad0b157858cfcd78e25a5bfeafd2e13572015461ee9da7e677f10bf",
+      "bundle_path": "share/chorus-review/schemas/implementation-brief-v3.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/implementation-brief-v4.schema.json",
+      "source_byte_length": 8154,
+      "source_sha256": "da7e4b928b6b9d3f9977c3425de8978c7c58be94375ddd52a00302a421ae01e6",
+      "bundle_path": "share/chorus-review/schemas/implementation-brief-v4.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/implementation-disposition-facts-v1.schema.json",
+      "source_byte_length": 925,
+      "source_sha256": "3fec545f40db3c61a470c06806aaefa4050f0f4a855fb7a3f2d8acf4be0d8539",
+      "bundle_path": "share/chorus-review/schemas/implementation-disposition-facts-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/implementation-report-brief-v2.schema.json",
+      "source_byte_length": 1137,
+      "source_sha256": "0cbb36a494ca585cea725bf9ab22edacd97bfc29e50d1ad5cde97f4f8dcd8e7a",
+      "bundle_path": "share/chorus-review/schemas/implementation-report-brief-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/implementation-report-outcome-v2.schema.json",
+      "source_byte_length": 1237,
+      "source_sha256": "07e1ed5467d7071d39aaa539a8908888a4f0af36fedab205bf641bbb4e955ced",
+      "bundle_path": "share/chorus-review/schemas/implementation-report-outcome-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/implementation-report-response-v2.schema.json",
+      "source_byte_length": 4054,
+      "source_sha256": "c421c3d7497bed7e0395f4e03b7ac9777b649ae5e1c44d0a9128d36c4cdeae2b",
+      "bundle_path": "share/chorus-review/schemas/implementation-report-response-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/implementation-report-v2.schema.json",
+      "source_byte_length": 1553,
+      "source_sha256": "8d734bf00d12e16f95bd3c78b043451041eb58abeddcfa8d8a69483d1c8259e5",
+      "bundle_path": "share/chorus-review/schemas/implementation-report-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/inference-observation-v2.schema.json",
+      "source_byte_length": 2869,
+      "source_sha256": "d559a498d55a9fcdd55da7c1e67cb54e5d2b66d1f6e69657225d026e0aa2d3b5",
+      "bundle_path": "share/chorus-review/schemas/inference-observation-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/inference-process-v2.schema.json",
+      "source_byte_length": 7891,
+      "source_sha256": "234ac507675e505f11bafaa3a5a613913f4f6e818d203e24389576026cd46b1f",
+      "bundle_path": "share/chorus-review/schemas/inference-process-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/interaction-brief-v2.schema.json",
+      "source_byte_length": 3888,
+      "source_sha256": "3ed9aad8c720d3ae3871717aeea9b593eccaa8223d849d368e1b515cc2c60931",
+      "bundle_path": "share/chorus-review/schemas/interaction-brief-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/interaction-outcome-v2.schema.json",
+      "source_byte_length": 1479,
+      "source_sha256": "9f4c3a3535d3f0dc5195d8b8189f2a9c33532351b0f4d9a1f03f43345e748030",
+      "bundle_path": "share/chorus-review/schemas/interaction-outcome-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/listen-result-v2.schema.json",
+      "source_byte_length": 10718,
+      "source_sha256": "132a7465a5ef6c918be20758d949e996faa5a6d2c1b2ce82b57b673f237b79dc",
+      "bundle_path": "share/chorus-review/schemas/listen-result-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/log-entry-v1.schema.json",
+      "source_byte_length": 2126,
+      "source_sha256": "979bf55780c9875100cef17dfaac86cf4c0e2eee25669d6e8be669fa7575b2b8",
+      "bundle_path": "share/chorus-review/schemas/log-entry-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/model-call-admission-v1.schema.json",
+      "source_byte_length": 1806,
+      "source_sha256": "0ad31117c4c6a7635b07977ab2ff25da18bdfc4e7dc2dd4491a04223d5cf4341",
+      "bundle_path": "share/chorus-review/schemas/model-call-admission-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/model-call-context-binding-v1.schema.json",
+      "source_byte_length": 1771,
+      "source_sha256": "0ff1c2704dcdb58c87590c28581bf7220b3a28dc2626373910a3f4a4661656fe",
+      "bundle_path": "share/chorus-review/schemas/model-call-context-binding-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/model-call-context-binding-v2.schema.json",
+      "source_byte_length": 2620,
+      "source_sha256": "ff2690aee510bd7b2e2403c488f18013e6508a932933ffcda5453902dd2805f1",
+      "bundle_path": "share/chorus-review/schemas/model-call-context-binding-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/model-call-context-binding-v3.schema.json",
+      "source_byte_length": 4410,
+      "source_sha256": "3372d8e2f38b1c97d273dce41941461343ba00a89669144cabbdcf713d4175d7",
+      "bundle_path": "share/chorus-review/schemas/model-call-context-binding-v3.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/normalized-findings-v1.schema.json",
+      "source_byte_length": 2166,
+      "source_sha256": "4388c3690328d7ea1ec8bf7e5cd172770038e9a15c04f0ea99846cd967c71500",
+      "bundle_path": "share/chorus-review/schemas/normalized-findings-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/onward-overlap-facts-v1.schema.json",
+      "source_byte_length": 3385,
+      "source_sha256": "181118174b38b8b6c5fbfa9d40560f78fbf254d6e4e03cda4266364af7f59039",
+      "bundle_path": "share/chorus-review/schemas/onward-overlap-facts-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/onward-overlap-facts-v2.schema.json",
+      "source_byte_length": 3449,
+      "source_sha256": "027307a5bdd16fee646645d55d9754f86a31ac58055697cfc78460741dd9110f",
+      "bundle_path": "share/chorus-review/schemas/onward-overlap-facts-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/onward-overlap-response-v1.schema.json",
+      "source_byte_length": 503,
+      "source_sha256": "85ab1b60969f73f8785d711726aa20b00a223b968d6a988507129e6623048be3",
+      "bundle_path": "share/chorus-review/schemas/onward-overlap-response-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/operator-stage-response-v1.schema.json",
+      "source_byte_length": 1625,
+      "source_sha256": "6a492907c1454abb7e127e6b408727e14acff008f54cc8eaa50a536577dc04e7",
+      "bundle_path": "share/chorus-review/schemas/operator-stage-response-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/option-choice-brief-v3.schema.json",
+      "source_byte_length": 2936,
+      "source_sha256": "cbf8d1edafc878abedc9c57329ec717f5261386ea20b0424cb72bd0327b4d724",
+      "bundle_path": "share/chorus-review/schemas/option-choice-brief-v3.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/option-choice-outcome-v3.schema.json",
+      "source_byte_length": 1220,
+      "source_sha256": "920d4ab84ec6b8342b355015447ffa4312378535f4868cff57dda7e92e7ddcf1",
+      "bundle_path": "share/chorus-review/schemas/option-choice-outcome-v3.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/option-choice-outcome-v4.schema.json",
+      "source_byte_length": 1220,
+      "source_sha256": "e749e413415dd47f50eb05c40aee23887ad6551cb00376433db3d9f4f4bff9d3",
+      "bundle_path": "share/chorus-review/schemas/option-choice-outcome-v4.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/option-choice-response-v3.schema.json",
+      "source_byte_length": 2147,
+      "source_sha256": "8a4515fd7b3e28cbf951c27698b657d717ba6c559d3c49d3e6547d8b9c6cc5de",
+      "bundle_path": "share/chorus-review/schemas/option-choice-response-v3.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/options-evaluation-result-v2.schema.json",
+      "source_byte_length": 1258,
+      "source_sha256": "8171cb89ad3c9f1cc7bed2bcd2f79cf02558148a2cdf3673eb524f91cfbb2451",
+      "bundle_path": "share/chorus-review/schemas/options-evaluation-result-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/options-evaluation-wave-v2.schema.json",
+      "source_byte_length": 1048,
+      "source_sha256": "e756c77d14256e945a6df7e198a6247f63402bbcf3e474356bffbec2a83c1471",
+      "bundle_path": "share/chorus-review/schemas/options-evaluation-wave-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/options-frame-v2.schema.json",
+      "source_byte_length": 2571,
+      "source_sha256": "10c46ba50f6de71105418b23d355aa48620d653f53b936c220c8f97b2c68a285",
+      "bundle_path": "share/chorus-review/schemas/options-frame-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/options-generation-result-v2.schema.json",
+      "source_byte_length": 1151,
+      "source_sha256": "fe4f0a285ce212504868de9e3a5bb08a910256880ef3c821b12335c764ee4645",
+      "bundle_path": "share/chorus-review/schemas/options-generation-result-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/options-generation-wave-v2.schema.json",
+      "source_byte_length": 999,
+      "source_sha256": "10b2530e1741d6d7a5254b7d4fb503deaf33391ab3c7b9009a5042dc90776529",
+      "bundle_path": "share/chorus-review/schemas/options-generation-wave-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/parallel-call-plan-v1.schema.json",
+      "source_byte_length": 2871,
+      "source_sha256": "3db9b5055e63a1c7699fa715ac368d83856f08d90a2652699e161b9d3b3b4607",
+      "bundle_path": "share/chorus-review/schemas/parallel-call-plan-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/plan-support-v1.schema.json",
+      "source_byte_length": 2220,
+      "source_sha256": "85c51d186dcfc68d518561056a4f436c4caf23178e3d2c7d31261034dc866e37",
+      "bundle_path": "share/chorus-review/schemas/plan-support-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/process-observation-v1.schema.json",
+      "source_byte_length": 2063,
+      "source_sha256": "65dbe0623280fd663116519249be46c9165a51dafbaa465f4c43af6c488f083a",
+      "bundle_path": "share/chorus-review/schemas/process-observation-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/profile-catalog-v3.schema.json",
+      "source_byte_length": 9051,
+      "source_sha256": "e13b828207d9d8c2a8d261ef9432312970f6f93d04479bd294ad7d482f3fa5dc",
+      "bundle_path": "share/chorus-review/schemas/profile-catalog-v3.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/profile-catalog-v4.schema.json",
+      "source_byte_length": 9195,
+      "source_sha256": "fc96f8950ce08bd912a7762e646f417ebd145f5edf9ed961271f3edb10492b04",
+      "bundle_path": "share/chorus-review/schemas/profile-catalog-v4.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/prompt-catalog-v2.schema.json",
+      "source_byte_length": 613,
+      "source_sha256": "1ccc0321f76fc3de908843c38c8206c3a4ce676e9f3f7057f4a7c73e94edc69f",
+      "bundle_path": "share/chorus-review/schemas/prompt-catalog-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/raw-ballot-wave-v2.schema.json",
+      "source_byte_length": 1446,
+      "source_sha256": "cf53d21103a93660a71270d10c23a81c0604d1e7b382b1f80a53876ba8bfe1d8",
+      "bundle_path": "share/chorus-review/schemas/raw-ballot-wave-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/raw-finding-ballot-response-v2.schema.json",
+      "source_byte_length": 2568,
+      "source_sha256": "5393a5418cb824eb38ae733783fc89db2ba9275c24b5284fe97a5f2f6d343d1b",
+      "bundle_path": "share/chorus-review/schemas/raw-finding-ballot-response-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/raw-finding-ballot-v2.schema.json",
+      "source_byte_length": 1116,
+      "source_sha256": "acda7b245f26d416ac7daf7e2be951524c202157c40863fb8d1694c2a1be44b4",
+      "bundle_path": "share/chorus-review/schemas/raw-finding-ballot-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/review-attempt-v2.schema.json",
+      "source_byte_length": 8851,
+      "source_sha256": "3d9819c2461e2418e8e855c1c270faf69f0b1fcc2fbe801926d4066289d75e65",
+      "bundle_path": "share/chorus-review/schemas/review-attempt-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/review-attempt-v3.schema.json",
+      "source_byte_length": 8675,
+      "source_sha256": "5f60b0e9512166995c355644079c5782f0b6371a67b9d974dcc43f65211a6377",
+      "bundle_path": "share/chorus-review/schemas/review-attempt-v3.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/review-candidate-v1.schema.json",
+      "source_byte_length": 2527,
+      "source_sha256": "1030857c247e376d4d471fc774ee0f6d33207804a4ffb05fc62543c287ca482e",
+      "bundle_path": "share/chorus-review/schemas/review-candidate-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/review-context-v1.schema.json",
+      "source_byte_length": 5244,
+      "source_sha256": "59113e0b5e385a7254458d3bc0acbece4aa2aba427a3f1e944f66193b8d21a77",
+      "bundle_path": "share/chorus-review/schemas/review-context-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/review-control-facts-v2.schema.json",
+      "source_byte_length": 5625,
+      "source_sha256": "52907987cf8455f0aa5a090d304f2f6a2a71b14f04bf189125c176032bd73b4d",
+      "bundle_path": "share/chorus-review/schemas/review-control-facts-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/review-control-facts-v3.schema.json",
+      "source_byte_length": 5527,
+      "source_sha256": "292353cbb3a538d5ee8e9a06e281dee039a4e10efcd8389a375641e1463e08f7",
+      "bundle_path": "share/chorus-review/schemas/review-control-facts-v3.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/review-control-response-v1.schema.json",
+      "source_byte_length": 2295,
+      "source_sha256": "91272fc54f41e04b05327bb64ca51ddefc0b0d9dcc14bd19f2112a463873dd25",
+      "bundle_path": "share/chorus-review/schemas/review-control-response-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/review-control-response-v2.schema.json",
+      "source_byte_length": 2144,
+      "source_sha256": "ca3545e384ec68f90221be78f9163635a3318b9fa15fe21c2cff51856a910c6c",
+      "bundle_path": "share/chorus-review/schemas/review-control-response-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/review-parse-fact-v1.schema.json",
+      "source_byte_length": 686,
+      "source_sha256": "6fdd00ce86d5e2c2596333f7468e45feecdf0cfdc31bfe2a300d80fd2995ab8b",
+      "bundle_path": "share/chorus-review/schemas/review-parse-fact-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/review-record-v1.schema.json",
+      "source_byte_length": 8802,
+      "source_sha256": "7fcdd2d1b8e546520b10be47980544dce6d03b4387108cb67713760674554d20",
+      "bundle_path": "share/chorus-review/schemas/review-record-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/review-record-v2.schema.json",
+      "source_byte_length": 2273,
+      "source_sha256": "b1da40c794191ed1aadde02f93e9c9ea48b168dbcef856002fd5744e18731f8b",
+      "bundle_path": "share/chorus-review/schemas/review-record-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/review-response-v1.schema.json",
+      "source_byte_length": 5738,
+      "source_sha256": "1f4efd85d497e5faa4956d01d7dee3ec85bfea90b0ebb347603511d5686a819f",
+      "bundle_path": "share/chorus-review/schemas/review-response-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/state-v4.schema.json",
+      "source_byte_length": 6996,
+      "source_sha256": "1e8eca34ad5396dfd78b03d9912f57fa449935f3164f12866aab08a1193475c9",
+      "bundle_path": "share/chorus-review/schemas/state-v4.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/state-v5.schema.json",
+      "source_byte_length": 22996,
+      "source_sha256": "c7ffd951a9c38c16cc0645a4b4fc01d08d14754594c7e084ecc024f96a3807aa",
+      "bundle_path": "share/chorus-review/schemas/state-v5.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/target-catalog-v3.schema.json",
+      "source_byte_length": 3457,
+      "source_sha256": "6a994af1c438b919ff9173300c69ec95b9386ee6d5f076252bbec497b28d6cbd",
+      "bundle_path": "share/chorus-review/schemas/target-catalog-v3.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/target-catalog-v4.schema.json",
+      "source_byte_length": 4422,
+      "source_sha256": "4fe3023cb4ff22e938f4ea4037fd35db9cb6ae40e285890d42970ded19270e8b",
+      "bundle_path": "share/chorus-review/schemas/target-catalog-v4.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/terminal-evaluation.schema.json",
+      "source_byte_length": 660,
+      "source_sha256": "19059eb8f0790f8920b7e7f2322503089e90a7bb84f6f777ebc3e14d83316570",
+      "bundle_path": "share/chorus-review/schemas/terminal-evaluation.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/terminal-response-facts-v1.schema.json",
+      "source_byte_length": 3465,
+      "source_sha256": "9720e12ed70214e33b041c265bcadbc0359cdccaf4dc2a12312b88b16f6ae317",
+      "bundle_path": "share/chorus-review/schemas/terminal-response-facts-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/terminal-response-v1.schema.json",
+      "source_byte_length": 2614,
+      "source_sha256": "d5009dc165681e2ef958023933f0c8d5cc6e15b9a0e28533a352e2870eee2df2",
+      "bundle_path": "share/chorus-review/schemas/terminal-response-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/v4-decision-frame-response-v1.schema.json",
+      "source_byte_length": 1707,
+      "source_sha256": "a3cf11f66c8957360b8ff4a6c3901b513860b8ae901f8a69eb79ff4f3e224467",
+      "bundle_path": "share/chorus-review/schemas/v4-decision-frame-response-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/v4-decision-frame-v1.schema.json",
+      "source_byte_length": 805,
+      "source_sha256": "dad692bf2f886f4805d1c495a0fe9d4db9e5d2f31dfe20ff88942e9fc909d6ce",
+      "bundle_path": "share/chorus-review/schemas/v4-decision-frame-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/v4-dimension-brief-v1.schema.json",
+      "source_byte_length": 831,
+      "source_sha256": "36385dffa994b522c274ecb83a841c4d856bc1616dfd7da48e519358e3618652",
+      "bundle_path": "share/chorus-review/schemas/v4-dimension-brief-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/v4-framing-ballot-response-v1.schema.json",
+      "source_byte_length": 3292,
+      "source_sha256": "beefd3aaeb0577cfe8884f50f33e12a33262d25446306281c97c2f1330d29b4c",
+      "bundle_path": "share/chorus-review/schemas/v4-framing-ballot-response-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/v4-framing-interaction-facts-v1.schema.json",
+      "source_byte_length": 2269,
+      "source_sha256": "c93327724dd943cc2ea4725bb2639dc9420f34649ab279ea1db63eaf023e28c8",
+      "bundle_path": "share/chorus-review/schemas/v4-framing-interaction-facts-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/v4-framing-record-v1.schema.json",
+      "source_byte_length": 769,
+      "source_sha256": "30dbce5d8150d422ffb1bf00f7c8c807067233acac1e310e3d7c9fa501f65b30",
+      "bundle_path": "share/chorus-review/schemas/v4-framing-record-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/v4-grouping-response-v1.schema.json",
+      "source_byte_length": 1727,
+      "source_sha256": "2622a684bf2c61098697bcc8f0ca86de35dfb92b84568fe9b47a96208c4d8cb7",
+      "bundle_path": "share/chorus-review/schemas/v4-grouping-response-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/v4-inference-attempt-v2.schema.json",
+      "source_byte_length": 5276,
+      "source_sha256": "4a66b74e06992b5b081eeed639663deb34175bd5f67dd55c0d140a46cf987936",
+      "bundle_path": "share/chorus-review/schemas/v4-inference-attempt-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/v4-option-candidates-response-v1.schema.json",
+      "source_byte_length": 5995,
+      "source_sha256": "e61bf66acdc11ef471bc3a28e006f7905e2cb1ff9f08b23a70d6f777064938d5",
+      "bundle_path": "share/chorus-review/schemas/v4-option-candidates-response-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/v4-option-choice-facts-v1.schema.json",
+      "source_byte_length": 405,
+      "source_sha256": "7c7a124fb2db5e6f41bad08876fb2d4a5dbac20515854f8921dba6cc95f72a97",
+      "bundle_path": "share/chorus-review/schemas/v4-option-choice-facts-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/v4-option-choice-response-v1.schema.json",
+      "source_byte_length": 842,
+      "source_sha256": "93079c52b4b67ebacaabf3275ff5faaabf98e252495bc0047b1dfae168018b9e",
+      "bundle_path": "share/chorus-review/schemas/v4-option-choice-response-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/v4-option-choice-v1.schema.json",
+      "source_byte_length": 867,
+      "source_sha256": "3bcee3864707d39995910414a7cb8cac6a99200fbdea680c83006b65002ce4c3",
+      "bundle_path": "share/chorus-review/schemas/v4-option-choice-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/v4-option-evaluations-response-v1.schema.json",
+      "source_byte_length": 4502,
+      "source_sha256": "e4b565296399a4cffeaf52c7684df8afb178eee6f940b589eeddd83362597c20",
+      "bundle_path": "share/chorus-review/schemas/v4-option-evaluations-response-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/v4-options-policy-v1.schema.json",
+      "source_byte_length": 696,
+      "source_sha256": "6a25c055e1a5dc6003e7b82bd0d1e6e8b0d6b20c0db9db963c06cb2808c40cf2",
+      "bundle_path": "share/chorus-review/schemas/v4-options-policy-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/v4-options-record-v1.schema.json",
+      "source_byte_length": 1375,
+      "source_sha256": "2329f55f33f695b4f62e48d272ca52fef986ddb272138b86e144e2aabde2b131",
+      "bundle_path": "share/chorus-review/schemas/v4-options-record-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/problem-portfolio-v1.schema.json",
+      "source_byte_length": 3263,
+      "source_sha256": "e937b816a922b65c31a4fe0d92d4f657e569dd38a02fb52212af155f7ff123cf",
+      "bundle_path": "share/chorus-review/schemas/problem-portfolio-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/problem-options-input-v1.schema.json",
+      "source_byte_length": 7472,
+      "source_sha256": "c3e6e04c69376f54fe55a63bd8a297d6bcd289055aba09f61ea1111e8938083a",
+      "bundle_path": "share/chorus-review/schemas/problem-options-input-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/problem-portfolio-response-v1.schema.json",
+      "source_byte_length": 10125,
+      "source_sha256": "7a7edf799d62964e28e4e6ef22614fc3a0c504fa84019e137cb8db80bb0a89cf",
+      "bundle_path": "share/chorus-review/schemas/problem-portfolio-response-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/problem-options-input-response-v1.schema.json",
+      "source_byte_length": 15173,
+      "source_sha256": "3c89e3a1ca58458b085b02a46f12d3eb4f93c2e851727b1317fad7f3a2def35c",
+      "bundle_path": "share/chorus-review/schemas/problem-options-input-response-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/problem-options-input-response-v2.schema.json",
+      "source_byte_length": 16414,
+      "source_sha256": "13302d5067a99088febe38f831706afa8c790d211acc458b55c8ffc1ff932c35",
+      "bundle_path": "share/chorus-review/schemas/problem-options-input-response-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/problem-counsel-v1.schema.json",
+      "source_byte_length": 5859,
+      "source_sha256": "9a4b7393360c35867b2f0d55bf57996f06108e8e76457ef3b329351da04fcbba",
+      "bundle_path": "share/chorus-review/schemas/problem-counsel-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/generation/problem-counsel-v1.shared.schema.json",
+      "source_byte_length": 5877,
+      "source_sha256": "bc12cda131367d00cf81471245601c2e4b07454876067204a1754996857808b4",
+      "bundle_path": "share/chorus-review/schemas/generation/problem-counsel-v1.shared.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/problem-counsel-v2.schema.json",
+      "source_byte_length": 7917,
+      "source_sha256": "1ce73ec220c25005432f22346a980afe1c85f079ceb324b816f1d0d86fb3ec4c",
+      "bundle_path": "share/chorus-review/schemas/problem-counsel-v2.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/generation/problem-counsel-v2.shared.schema.json",
+      "source_byte_length": 9383,
+      "source_sha256": "e86fbbea27b85e19901e829461e0b15eedbeda14e26c8f1502524b1fb0da9246",
+      "bundle_path": "share/chorus-review/schemas/generation/problem-counsel-v2.shared.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/user-config-seed/prompts/framing-question-generation-v1.md",
+      "source_byte_length": 2596,
+      "source_sha256": "9749839b6982e50fb60428aa222fc7dff90be0332dbfaa54ac9a907f7e6afa18",
+      "bundle_path": "share/chorus-review/prompts/user-config-seed/framing-question-generation-v1.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/user-config-seed/prompts/framing-semantic-questions-display-v1.md",
+      "source_byte_length": 997,
+      "source_sha256": "75c3fac41225661f0b48205fca6c78945cbe8df3f35d9640252eae15e415a96a",
+      "bundle_path": "share/chorus-review/prompts/user-config-seed/framing-semantic-questions-display-v1.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture/prompts/framing-question-generation-v1.md",
+      "source_byte_length": 2596,
+      "source_sha256": "9749839b6982e50fb60428aa222fc7dff90be0332dbfaa54ac9a907f7e6afa18",
+      "bundle_path": "share/chorus-review/prompts/managed-fixture/framing-question-generation-v1.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "packaging/assets/managed-fixture/prompts/framing-semantic-questions-display-v1.md",
+      "source_byte_length": 997,
+      "source_sha256": "75c3fac41225661f0b48205fca6c78945cbe8df3f35d9640252eae15e415a96a",
+      "bundle_path": "share/chorus-review/prompts/managed-fixture/framing-semantic-questions-display-v1.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/semantic-framing-questions-v1.schema.json",
+      "source_byte_length": 5646,
+      "source_sha256": "d9754cd5f78caeed12294595a65f1051f7374370e8388e8b2128cc83160939f4",
+      "bundle_path": "share/chorus-review/schemas/semantic-framing-questions-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/generation/semantic-framing-questions-v1.shared.schema.json",
+      "source_byte_length": 5664,
+      "source_sha256": "b5c1360b1ceb2517260d3062b42c0a5d7bf9d8c9a06359b460ed3e501f76ee3a",
+      "bundle_path": "share/chorus-review/schemas/generation/semantic-framing-questions-v1.shared.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    },
+    {
+      "source_path": "schemas/framing-text-answers-v1.schema.json",
+      "source_byte_length": 2188,
+      "source_sha256": "d10b184cc825e554aa654b61a9b3d0d663d9c48e155a58dd74b5fdc1229c7366",
+      "bundle_path": "share/chorus-review/schemas/framing-text-answers-v1.schema.json",
+      "kind": "schema",
+      "mode": "0644"
+    }
+  ]
+}

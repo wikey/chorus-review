@@ -1,0 +1,16 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://chorus-review.local/schemas/options-generation-wave-v2.schema.json",
+  "type":"object","additionalProperties":false,
+  "required":["schema","options_frame_ref","options_input_outcome_ref","assignment_wave_ref","unit_refs","result_refs","status"],
+  "properties":{
+    "schema":{"const":"chorus-review.options-generation-wave.v2"},
+    "options_frame_ref":{"$ref":"#/$defs/ref"},
+    "options_input_outcome_ref":{"$ref":"#/$defs/ref"},
+    "assignment_wave_ref":{"$ref":"#/$defs/ref"},
+    "unit_refs":{"type":"array","minItems":1,"items":{"type":"string","minLength":1}},
+    "result_refs":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/ref"}},
+    "status":{"const":"completed"}
+  },
+  "$defs":{"ref":{"type":"object","additionalProperties":false,"required":["blob_ref","byte_length"],"properties":{"blob_ref":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},"byte_length":{"type":"integer","minimum":0}}}}
+}

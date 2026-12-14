@@ -1,0 +1,3 @@
+Usage: chorus-review verify-bundle [--bundle-root ABSOLUTE]
+
+Verification is read-only. An omitted root uses the physical executable bundle.

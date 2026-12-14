@@ -1,0 +1,1 @@
+{"findings":[{"concern":"Fixture concern.","evidence":[{"quote":"plan","source_ref":"plan"}],"finding_type":"defect","rationale":"Fixture rationale.","severity":"low","suggested_action":"Inspect the fixture.","title":"Fixture finding for qa_contracts_engineer"}]}

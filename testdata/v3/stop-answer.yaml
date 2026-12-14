@@ -1,0 +1,4 @@
+cue_schema: chorus-review.cue-response.v1
+interaction_ref: interaction-000001
+response:
+  action: stop

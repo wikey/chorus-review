@@ -1,0 +1,460 @@
+{
+ "$defs": {
+  "contentRef": {
+   "additionalProperties": false,
+   "properties": {
+    "blob_ref": {
+     "pattern": "^sha256:[0-9a-f]{64}$",
+     "type": "string"
+    },
+    "byte_length": {
+     "minimum": 0,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "blob_ref",
+    "byte_length"
+   ],
+   "type": "object"
+  },
+  "generationTransformation": {
+   "additionalProperties": false,
+   "properties": {
+    "name": {
+     "const": "none"
+    },
+    "observability": {
+     "const": "submission_record"
+    }
+   },
+   "required": [
+    "name",
+    "observability"
+   ],
+   "type": "object"
+  },
+  "projectionRef": {
+   "enum": [
+    "review-response-v1-shared-v2",
+    "grouping-response-v1-shared",
+    "framing-ballot-response-v1-shared",
+    "option-candidates-response-v1-shared",
+    "option-candidates-implicit-shared.v1",
+    "option-candidates-framed-general-shared.v1",
+    "option-candidates-framed-assigned-shared.v1",
+    "option-evaluations-response-v1-shared"
+   ]
+  }
+ },
+ "$id": "https://chorus-review.local/review-attempt-v2.schema.json",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "allOf": [
+  {
+   "if": {
+    "required": [
+     "executor_kind"
+    ]
+   },
+   "then": {
+    "required": [
+     "projection_ref",
+     "generation_schema_sha256",
+     "generation_contract_ref",
+     "generation_enforcement",
+     "generation_transformation",
+     "schema_sha256"
+    ]
+   }
+  },
+  {
+   "if": {
+    "required": [
+     "admission_fact_ref"
+    ]
+   },
+   "then": {
+    "required": [
+     "binding_ref",
+     "context_ref",
+     "semantic_prompt_ref",
+     "canonical_decoder_ref",
+     "semantic_validator_ref",
+     "semantic_policy_ref",
+     "semantic_policy_content_ref"
+    ]
+   }
+  }
+ ],
+ "properties": {
+  "actual_start": {
+   "format": "date-time",
+   "type": "string"
+  },
+  "assignment_decision_ref": {
+   "$ref": "#/$defs/contentRef"
+  },
+  "assignment_ref": {
+   "$ref": "#/$defs/contentRef"
+  },
+  "assignment_wave_ref": {
+   "$ref": "#/$defs/contentRef"
+  },
+  "attempt_ref": {
+   "minLength": 1,
+   "type": "string"
+  },
+  "attempt_schema": {
+   "const": "chorus-review.review-attempt.v2"
+  },
+  "availability": {
+   "enum": [
+    "provider_content",
+    "other_failure"
+   ]
+  },
+  "cache_publication": {
+   "enum": [
+    "published",
+    "existing",
+    "failed"
+   ]
+  },
+  "cache_record_ref": {
+   "$ref": "#/$defs/contentRef"
+  },
+  "execution_source": {
+   "enum": [
+    "fresh",
+    "cache"
+   ]
+  },
+  "executor_generation_contract_ref": {
+   "$ref": "#/$defs/contentRef"
+  },
+  "executor_generation_schema_sha256": {
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "type": "string"
+  },
+  "executor_kind": {
+   "enum": [
+    "mcp_stdio",
+    "pi_extension",
+    "in_process_fixture"
+   ]
+  },
+  "finding_count": {
+   "minimum": 0,
+   "type": "integer"
+  },
+  "generation_contract_ref": {
+   "$ref": "#/$defs/contentRef"
+  },
+  "generation_enforcement": {
+   "const": "submission_tool_v1"
+  },
+  "generation_schema_sha256": {
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "type": "string"
+  },
+  "generation_transformation": {
+   "$ref": "#/$defs/generationTransformation"
+  },
+  "leader_call_ref": {
+   "minLength": 1,
+   "type": "string"
+  },
+  "observed_offset_from_leader_ms": {
+   "type": "integer"
+  },
+  "parse_fact_ref": {
+   "$ref": "#/$defs/contentRef"
+  },
+  "parse_status": {
+   "enum": [
+    "parsed",
+    "malformed",
+    "absent"
+   ]
+  },
+  "planned_start": {
+   "format": "date-time",
+   "type": "string"
+  },
+  "process_observation_ref": {
+   "$ref": "#/$defs/contentRef"
+  },
+  "projection_ref": {
+   "$ref": "#/$defs/projectionRef"
+  },
+  "provider_content_ref": {
+   "$ref": "#/$defs/contentRef"
+  },
+  "recovery_interaction_ref": {
+   "pattern": "^interaction-[0-9]{6}$",
+   "type": "string"
+  },
+  "request_ref": {
+   "$ref": "#/$defs/contentRef"
+  },
+  "resolved_target": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "target_ref",
+    "client_ref",
+    "wiring_kind",
+    "client",
+    "client_profile_sha256",
+    "model",
+    "supported_projection_refs",
+    "model_options",
+    "dispatch_options"
+   ],
+   "properties": {
+    "target_ref": {
+     "type": "string",
+     "minLength": 1
+    },
+    "client_ref": {
+     "type": "string",
+     "minLength": 1
+    },
+    "wiring_kind": {
+     "enum": [
+      "mcp_stdio",
+      "pi_extension",
+      "in_process_fixture"
+     ]
+    },
+    "client": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "client_ref",
+      "wiring_kind",
+      "environment",
+      "hermetic_controls",
+      "submission_wiring",
+      "limits",
+      "client_options"
+     ],
+     "properties": {
+      "client_ref": {
+       "type": "string",
+       "minLength": 1
+      },
+      "wiring_kind": {
+       "enum": [
+        "mcp_stdio",
+        "pi_extension",
+        "in_process_fixture"
+       ]
+      },
+      "client_executable_path": {
+       "type": "string",
+       "pattern": "^/"
+      },
+      "environment": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "pattern": "^[^=]+=.*$"
+       }
+      },
+      "hermetic_controls": {
+       "type": "object"
+      },
+      "submission_wiring": {
+       "type": "object"
+      },
+      "limits": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "timeout_ms",
+        "term_grace_ms",
+        "max_stdout_bytes",
+        "max_stderr_bytes"
+       ],
+       "properties": {
+        "timeout_ms": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "term_grace_ms": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "max_stdout_bytes": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "max_stderr_bytes": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "client_options": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "client_profile_sha256": {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "provider": {
+     "type": "string"
+    },
+    "model": {
+     "type": "string",
+     "minLength": 1
+    },
+    "api": {
+     "type": "string"
+    },
+    "supported_projection_refs": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "model_options": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "temperature": {
+       "type": "number"
+      },
+      "max_output_tokens": {
+       "type": "integer"
+      },
+      "reasoning_effort": {
+       "type": "string"
+      }
+     }
+    },
+    "dispatch_options": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "same_prefix_follower_offset_ms": {
+       "type": "integer",
+       "minimum": 0
+      }
+     }
+    }
+   }
+  },
+  "response_contract_ref": {
+   "$ref": "#/$defs/contentRef"
+  },
+  "role": {
+   "minLength": 1,
+   "type": "string"
+  },
+  "routing_source": {
+   "enum": [
+    "profile_order",
+    "review_remap",
+    "recovery_remap"
+   ]
+  },
+  "same_prefix_group_ref": {
+   "minLength": 1,
+   "type": "string"
+  },
+  "schema_sha256": {
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "type": "string"
+  },
+  "semantic_cache_key_ref": {
+   "$ref": "#/$defs/contentRef"
+  },
+  "strict_applied": {
+   "type": "boolean"
+  },
+  "structured_value_ref": {
+   "$ref": "#/$defs/contentRef"
+  },
+  "target_position": {
+   "minimum": 0,
+   "type": "integer"
+  },
+  "target_ref": {
+   "minLength": 1,
+   "type": "string"
+  },
+  "wrapper_observation_ref": {
+   "$ref": "#/$defs/contentRef"
+  },
+  "binding_ref": {
+   "minLength": 1,
+   "type": "string"
+  },
+  "context_ref": {
+   "minLength": 1,
+   "type": "string"
+  },
+  "semantic_prompt_ref": {
+   "minLength": 1,
+   "type": "string"
+  },
+  "canonical_decoder_ref": {
+   "minLength": 1,
+   "type": "string"
+  },
+  "semantic_validator_ref": {
+   "minLength": 1,
+   "type": "string"
+  },
+  "semantic_policy_ref": {
+   "minLength": 1,
+   "type": "string"
+  },
+  "semantic_policy_content_ref": {
+   "$ref": "#/$defs/contentRef"
+  },
+  "admission_fact_ref": {
+   "$ref": "#/$defs/contentRef"
+  },
+  "pre_inference_failure": {
+   "enum": [
+    "launch_refused",
+    "wiring_failure"
+   ]
+  }
+ },
+ "required": [
+  "attempt_schema",
+  "attempt_ref",
+  "role",
+  "target_ref",
+  "target_position",
+  "resolved_target",
+  "request_ref",
+  "response_contract_ref",
+  "planned_start",
+  "actual_start",
+  "execution_source",
+  "routing_source",
+  "availability",
+  "parse_status",
+  "parse_fact_ref",
+  "finding_count",
+  "assignment_ref",
+  "assignment_decision_ref",
+  "assignment_wave_ref",
+  "semantic_cache_key_ref"
+ ],
+ "type": "object",
+ "title": "chorus-review.review-attempt.v2"
+}

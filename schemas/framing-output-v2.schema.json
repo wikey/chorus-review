@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chorus-review.local/schemas/framing-output-v2.schema.json",
+  "title": "Completed Framing production; selection for Options is a separate operator decision",
+  "$defs": {
+    "ref": {
+      "type": "object", "additionalProperties": false, "required": ["blob_ref", "byte_length"],
+      "properties": {"blob_ref": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}, "byte_length": {"type": "integer", "minimum": 0}}
+    }
+  },
+  "type": "object", "additionalProperties": false,
+  "required": ["output_schema", "framing_input_ref", "selection_ref", "configuration_ref", "framing_strategy", "portfolio_ref"],
+  "properties": {
+    "output_schema": {"const": "chorus-review.framing-output.v2"},
+    "framing_input_ref": {"$ref": "#/$defs/ref"},
+    "selection_ref": {"$ref": "#/$defs/ref"},
+    "configuration_ref": {"$ref": "#/$defs/ref"},
+    "framing_strategy": {"const": "component_preserving_chorus"},
+    "portfolio_ref": {"$ref": "#/$defs/ref"}
+  }
+}

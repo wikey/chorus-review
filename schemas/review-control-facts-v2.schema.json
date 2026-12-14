@@ -1,0 +1,293 @@
+{
+ "$defs": {
+  "contentRef": {
+   "additionalProperties": false,
+   "properties": {
+    "blob_ref": {
+     "pattern": "^sha256:[0-9a-f]{64}$",
+     "type": "string"
+    },
+    "byte_length": {
+     "minimum": 0,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "blob_ref",
+    "byte_length"
+   ],
+   "type": "object"
+  }
+ },
+ "$id": "https://chorus-review.local/review-control-facts-v2.schema.json",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "properties": {
+  "approval_available": {
+   "type": "boolean"
+  },
+  "available_actions": {
+   "items": {
+    "enum": [
+     "adjust_roles",
+     "approve_review",
+     "stop"
+    ]
+   },
+   "minItems": 2,
+   "type": "array",
+   "uniqueItems": true
+  },
+  "candidate_revision": {
+   "minimum": 1,
+   "type": "integer"
+  },
+  "composition": {
+   "additionalProperties": false,
+   "properties": {
+    "approval_ready": {
+     "type": "boolean"
+    },
+    "coherent": {
+     "type": "boolean"
+    },
+    "min_successful_roles": {
+     "minimum": 1,
+     "type": "integer"
+    },
+    "omitted_count": {
+     "minimum": 0,
+     "type": "integer"
+    },
+    "required_roles": {
+     "items": {
+      "minLength": 1,
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "selected_count": {
+     "minimum": 0,
+     "type": "integer"
+    },
+    "unresolved_count": {
+     "minimum": 0,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "required_roles",
+    "min_successful_roles",
+    "selected_count",
+    "unresolved_count",
+    "omitted_count",
+    "coherent",
+    "approval_ready"
+   ],
+   "type": "object"
+  },
+  "configuration_resolution_ref": {
+   "$ref": "#/$defs/contentRef"
+  },
+  "current_candidate_ref": {
+   "$ref": "#/$defs/contentRef"
+  },
+  "facts_schema": {
+   "const": "chorus-review.review-control-facts.v2"
+  },
+  "interaction_ref": {
+   "minLength": 1,
+   "type": "string"
+  },
+  "role_facts": {
+   "items": {
+    "additionalProperties": false,
+    "properties": {
+     "assignment_refs": {
+      "items": {
+       "$ref": "#/$defs/contentRef"
+      },
+      "type": "array"
+     },
+     "attempt_refs": {
+      "items": {
+       "$ref": "#/$defs/contentRef"
+      },
+      "type": "array"
+     },
+     "automatic_target_aliases": {
+      "items": {
+       "minLength": 1,
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "automatic_target_refs": {
+      "items": {
+       "minLength": 1,
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "available_actions": {
+      "items": {
+       "enum": [
+        "dispatch_target",
+        "operator_supply_response",
+        "omit_role"
+       ]
+      },
+      "type": "array",
+      "uniqueItems": true
+     },
+     "compatible_target_refs": {
+      "items": {
+       "minLength": 1,
+       "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+     },
+     "required": {
+      "type": "boolean"
+     },
+     "required_downstream_projection_refs": {
+      "items": {
+       "minLength": 1,
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "role_id": {
+      "minLength": 1,
+      "type": "string"
+     },
+     "selected_target_ref": {
+      "type": "string"
+     },
+     "selected_value_ref": {
+      "anyOf": [
+       {
+        "$ref": "#/$defs/contentRef"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "source": {
+      "enum": [
+       "provider_attempt",
+       "operator_response",
+       "unresolved",
+       "omitted"
+      ]
+     }
+    },
+    "required": [
+     "role_id",
+     "required",
+     "automatic_target_aliases",
+     "automatic_target_refs",
+     "assignment_refs",
+     "attempt_refs",
+     "source",
+     "selected_value_ref",
+     "selected_target_ref",
+     "compatible_target_refs",
+     "required_downstream_projection_refs",
+     "available_actions"
+    ],
+    "type": "object"
+   },
+   "minItems": 1,
+   "type": "array"
+  },
+  "target_summaries": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "target_ref",
+     "client_ref",
+     "wiring_kind",
+     "provider",
+     "model",
+     "api",
+     "supported_projection_refs",
+     "resolved_target_ref",
+     "resolved_target_sha256"
+    ],
+    "properties": {
+     "target_ref": {
+      "type": "string",
+      "minLength": 1
+     },
+     "client_ref": {
+      "type": "string",
+      "minLength": 1
+     },
+     "wiring_kind": {
+      "type": "string",
+      "minLength": 1
+     },
+     "provider": {
+      "type": "string"
+     },
+     "model": {
+      "type": "string"
+     },
+     "api": {
+      "type": "string"
+     },
+     "reasoning_effort": {
+      "type": "string"
+     },
+     "supported_projection_refs": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "resolved_target_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "blob_ref",
+       "byte_length"
+      ],
+      "properties": {
+       "blob_ref": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+       },
+       "byte_length": {
+        "type": "integer",
+        "minimum": 0
+       }
+      }
+     },
+     "resolved_target_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     }
+    }
+   }
+  }
+ },
+ "required": [
+  "facts_schema",
+  "interaction_ref",
+  "current_candidate_ref",
+  "target_summaries",
+  "role_facts",
+  "available_actions",
+  "candidate_revision",
+  "configuration_resolution_ref",
+  "composition",
+  "approval_available"
+ ],
+ "type": "object",
+ "title": "chorus-review.review-control-facts.v2"
+}

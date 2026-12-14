@@ -1,0 +1,110 @@
+{
+  "$id": "https://chorus-review.local/schemas/model-call-context-binding-v2.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "binding_ref": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "binding_schema": {
+      "const": "chorus-review.model-call-context-binding.v2"
+    },
+    "canonical_decoder_ref": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "canonical_schema_ref": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "context_ref": {
+      "enum": [
+        "review.v1",
+        "grouping.v1",
+        "framing_ballot.v1",
+        "option_candidates.implicit.v1",
+        "option_candidates.framed_general.v1",
+        "option_candidates.framed_assigned.v1",
+        "option_evaluations.v1"
+      ]
+    },
+    "generation_projection_ref": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "semantic_policy": {
+      "contentEncoding": "base64",
+      "type": "string"
+    },
+    "semantic_policy_ref": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "semantic_policy_sha256": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "semantic_prompt_parts": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "identity": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "persona",
+              "focus",
+              "role-instruction",
+              "profile-review",
+              "stage-prompt",
+              "response-authority"
+            ]
+          },
+          "sha256": {
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "identity",
+          "sha256"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "semantic_prompt_ref": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "semantic_prompt_sha256": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "semantic_validator_ref": {
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "binding_schema",
+    "binding_ref",
+    "context_ref",
+    "semantic_prompt_ref",
+    "semantic_prompt_sha256",
+    "semantic_prompt_parts",
+    "canonical_schema_ref",
+    "canonical_decoder_ref",
+    "generation_projection_ref",
+    "semantic_validator_ref",
+    "semantic_policy_ref",
+    "semantic_policy_sha256",
+    "semantic_policy"
+  ],
+  "type": "object"
+}

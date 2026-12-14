@@ -1,0 +1,11 @@
+{
+  "positions": [
+    {
+      "unit_ref": "unit-000001",
+      "disposition": "build",
+      "rationale": "The bounded correction is ready to build.",
+      "major_effort": false
+    }
+  ],
+  "boundary_amendments": []
+}

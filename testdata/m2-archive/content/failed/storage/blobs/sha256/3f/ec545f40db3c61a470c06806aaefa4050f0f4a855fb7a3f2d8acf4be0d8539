@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chorus-review.dev/schemas/implementation-disposition-facts-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["facts_schema", "implementation_brief_ref", "implementation_brief", "expected_count"],
+  "properties": {
+    "facts_schema": {"const": "chorus-review.implementation-disposition-facts.v1"},
+    "implementation_brief_ref": {"const": "implementation-brief-000001"},
+    "implementation_brief": {"$ref": "#/$defs/contentRef"},
+    "expected_count": {"type": "integer", "minimum": 0}
+  },
+  "$defs": {
+    "contentRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["blob_ref", "byte_length"],
+      "properties": {
+        "blob_ref": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "byte_length": {"type": "integer", "minimum": 0}
+      }
+    }
+  }
+}

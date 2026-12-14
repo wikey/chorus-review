@@ -1,0 +1,10 @@
+# T003 Ode selects both required plan-support inputs explicitly. The journey
+# substitutes the source and guidance placeholders with absolute fixture paths.
+review_bundle_version: 1
+source_base_dir: __ODE_SOURCE_DIR__
+sources:
+  - {source_ref: feature-spec, artifact_role: spec, file: spec.md}
+  - {source_ref: plan, artifact_role: plan, file: plan.md}
+  - {source_ref: constitution, artifact_role: constitution, file: __ODE_CONSTITUTION__}
+goal_contract: {type: speckit, source_ref: feature-spec}
+project_guidance: {type: speckit, source_ref: constitution}

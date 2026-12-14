@@ -1,0 +1,106 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "evaluations"
+  ],
+  "properties": {
+    "evaluations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "candidate_ref",
+          "classifications",
+          "rationale"
+        ],
+        "properties": {
+          "candidate_ref": {
+            "type": "string",
+            "description": "The exact advertised candidate alias being evaluated."
+          },
+          "classifications": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "not_supported_by_source_materials",
+              "addresses_group_concern",
+              "plan_specific_implementation_path",
+              "respects_operator_alignment",
+              "verification_can_prove_closure",
+              "residual_risk_is_post_resolution",
+              "materially_distinct_from_peer_options"
+            ],
+            "properties": {
+              "not_supported_by_source_materials": {
+                "enum": [
+                  "yes",
+                  "no",
+                  "unclear"
+                ],
+                "description": "Required yes, no, or unclear judgment of whether the source materials fail to support this candidate."
+              },
+              "addresses_group_concern": {
+                "enum": [
+                  "yes",
+                  "no",
+                  "unclear"
+                ],
+                "description": "Required yes, no, or unclear judgment of whether this candidate addresses the group’s concern."
+              },
+              "plan_specific_implementation_path": {
+                "enum": [
+                  "yes",
+                  "no",
+                  "unclear"
+                ],
+                "description": "Required yes, no, or unclear judgment of whether this candidate provides a plan-specific implementation path."
+              },
+              "respects_operator_alignment": {
+                "enum": [
+                  "yes",
+                  "no",
+                  "unclear"
+                ],
+                "description": "Required yes, no, or unclear judgment of whether this candidate respects the applicable Decision Frame constraints and the recorded operator alignment they express."
+              },
+              "verification_can_prove_closure": {
+                "enum": [
+                  "yes",
+                  "no",
+                  "unclear"
+                ],
+                "description": "Required yes, no, or unclear judgment of whether the proposed verification can establish completion."
+              },
+              "residual_risk_is_post_resolution": {
+                "enum": [
+                  "yes",
+                  "no",
+                  "unclear"
+                ],
+                "description": "Required yes, no, or unclear judgment of whether residual risk remains only after the proposed resolution."
+              },
+              "materially_distinct_from_peer_options": {
+                "enum": [
+                  "yes",
+                  "no",
+                  "unclear"
+                ],
+                "description": "Required yes, no, or unclear judgment of whether this candidate is materially distinct from peer options."
+              }
+            },
+            "description": "The complete rubric classification set containing only the declared criteria."
+          },
+          "rationale": {
+            "type": "string",
+            "description": "The complete explanation and every note about this candidate; no separate note property belongs in the closed evaluation object."
+          }
+        },
+        "description": "One candidate evaluation containing only its reference, complete classifications, and rationale."
+      },
+      "description": "One evaluation for every advertised peer candidate, excluding the evaluator's own candidates; each evaluation contains only its candidate reference, complete classifications, and rationale, and the response contains only its declared evaluation field."
+    }
+  },
+  "description": "A complete Options evaluation response containing only candidate evaluations."
+}

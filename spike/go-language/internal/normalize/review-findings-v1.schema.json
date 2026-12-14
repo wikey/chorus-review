@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chorus-review.local/review-findings-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["findings"],
+  "properties": {
+    "findings": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {"$ref": "#/$defs/defect"},
+          {"$ref": "#/$defs/misalignment"}
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "nonblank": {"type": "string", "pattern": ".*\\S.*"},
+    "line_range": {
+      "type": "array",
+      "prefixItems": [
+        {"type": "integer", "minimum": 1},
+        {"type": "integer", "minimum": 1}
+      ],
+      "items": false
+    },
+    "evidence_marker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["quote"],
+      "properties": {
+        "quote": {"$ref": "#/$defs/nonblank"},
+        "role": {"$ref": "#/$defs/nonblank"},
+        "line_range": {"$ref": "#/$defs/line_range"}
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          {"$ref": "#/$defs/nonblank"},
+          {"$ref": "#/$defs/evidence_marker"}
+        ]
+      }
+    },
+    "common": {
+      "type": "object",
+      "required": [
+        "finding_type",
+        "title",
+        "concise_concern",
+        "rationale",
+        "evidence",
+        "suggested_action"
+      ],
+      "properties": {
+        "finding_type": {"enum": ["defect", "misalignment"]},
+        "title": {"$ref": "#/$defs/nonblank"},
+        "concise_concern": {
+          "$ref": "#/$defs/nonblank",
+          "maxLength": 280
+        },
+        "rationale": {"$ref": "#/$defs/nonblank"},
+        "evidence": {"$ref": "#/$defs/evidence"},
+        "suggested_action": {"$ref": "#/$defs/nonblank"}
+      }
+    },
+    "constitutional_alignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["clause_ref", "contradiction", "planning_evidence_indexes"],
+      "properties": {
+        "clause_ref": {"type": "string", "pattern": "^C[0-9]{2,}$"},
+        "contradiction": {"$ref": "#/$defs/nonblank"},
+        "planning_evidence_indexes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"type": "integer", "minimum": 0}
+        }
+      }
+    },
+    "defect": {
+      "allOf": [
+        {"$ref": "#/$defs/common"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "finding_type",
+            "title",
+            "concise_concern",
+            "rationale",
+            "evidence",
+            "suggested_action",
+            "severity"
+          ],
+          "properties": {
+            "finding_type": {"const": "defect"},
+            "title": {"$ref": "#/$defs/nonblank"},
+            "concise_concern": {"$ref": "#/$defs/nonblank", "maxLength": 280},
+            "rationale": {"$ref": "#/$defs/nonblank"},
+            "evidence": {"$ref": "#/$defs/evidence"},
+            "suggested_action": {"$ref": "#/$defs/nonblank"},
+            "severity": {"enum": ["critical", "high", "medium", "low", "info", "warning"]},
+            "constitutional_alignment": {"$ref": "#/$defs/constitutional_alignment"}
+          }
+        }
+      ]
+    },
+    "misalignment": {
+      "allOf": [
+        {"$ref": "#/$defs/common"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "finding_type",
+            "title",
+            "concise_concern",
+            "rationale",
+            "evidence",
+            "suggested_action",
+            "context_anchor",
+            "straining_property"
+          ],
+          "properties": {
+            "finding_type": {"const": "misalignment"},
+            "title": {"$ref": "#/$defs/nonblank"},
+            "concise_concern": {"$ref": "#/$defs/nonblank", "maxLength": 280},
+            "rationale": {"$ref": "#/$defs/nonblank"},
+            "evidence": {"$ref": "#/$defs/evidence"},
+            "suggested_action": {"$ref": "#/$defs/nonblank"},
+            "context_anchor": {"type": "string", "pattern": "^A[0-9]{2,}$"},
+            "straining_property": {"$ref": "#/$defs/nonblank"}
+          }
+        }
+      ]
+    }
+  }
+}

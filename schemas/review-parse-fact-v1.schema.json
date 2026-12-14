@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chorus-review.dev/schemas/review-parse-fact-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "parsed", "parsed_empty", "finding_count"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "parsed": {"type": "boolean"},
+    "parsed_empty": {"type": "boolean"},
+    "finding_count": {"type": "integer", "minimum": 0},
+    "error": {"type": "string", "minLength": 1}
+  },
+  "allOf": [
+    {"if": {"properties": {"parsed": {"const": false}}, "required": ["parsed"]}, "then": {"required": ["error"]}, "else": {"not": {"required": ["error"]}}}
+  ]
+}

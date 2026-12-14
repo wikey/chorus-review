@@ -1,0 +1,1 @@
+{"contract_schema":"chorus-review.goal-contract.v1","goals":[{"ref":"US1","statement":"Review a plan","priority":"1","source_anchors":[{"source_ref":"feature-spec","line_start":5,"line_end":5}]}],"requirements":[],"success_criteria":[],"non_goals":[],"presented_context":[]}

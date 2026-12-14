@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chorus-review.local/schemas/counsel-wave-v1.schema.json",
+  "title": "Admitted independent counsel wave",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["wave_schema", "questions_facts_ref", "approved_roster_ref", "assignment_wave_ref", "roles"],
+  "properties": {
+    "wave_schema": {"const": "chorus-review.counsel-wave.v1"},
+    "questions_facts_ref": {"$ref": "#/$defs/ref"},
+    "answer_packet_ref": {"$ref": "#/$defs/ref"},
+    "approved_roster_ref": {"$ref": "#/$defs/ref"},
+    "assignment_wave_ref": {"$ref": "#/$defs/ref"},
+    "roles": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/role"}}
+  },
+  "$defs": {
+    "ref": {"type": "object", "additionalProperties": false, "required": ["blob_ref", "byte_length"], "properties": {"blob_ref": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}, "byte_length": {"type": "integer", "minimum": 0}}},
+    "role": {"type": "object", "additionalProperties": false, "required": ["role_id", "assignment_ref", "request_ref", "attempt_ref", "admission_ref", "response_ref"], "properties": {"role_id": {"type": "string", "minLength": 1}, "assignment_ref": {"$ref": "#/$defs/ref"}, "request_ref": {"$ref": "#/$defs/ref"}, "attempt_ref": {"$ref": "#/$defs/ref"}, "admission_ref": {"$ref": "#/$defs/ref"}, "response_ref": {"$ref": "#/$defs/ref"}}}
+  }
+}

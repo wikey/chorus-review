@@ -1,0 +1,89 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://chorus-review.local/client-launch-profile-v2.schema.json",
+  "title": "chorus-review.client-launch-profile.v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "registration_schema",
+    "profiles"
+  ],
+  "properties": {
+    "registration_schema": {
+      "const": "chorus-review.client-launch-profile.v2"
+    },
+    "profiles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "client_ref",
+          "wiring_kind",
+          "submission_wiring",
+          "limits",
+          "client_options",
+          "client_declared_controls"
+        ],
+        "properties": {
+          "client_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "wiring_kind": {
+            "enum": [
+              "mcp_stdio",
+              "pi_extension",
+              "in_process_fixture"
+            ]
+          },
+          "client_executable_path": {
+            "type": "string",
+            "pattern": "^/"
+          },
+          "submission_wiring": {
+            "type": "object"
+          },
+          "limits": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "timeout_ms",
+              "term_grace_ms",
+              "max_stdout_bytes",
+              "max_stderr_bytes"
+            ],
+            "properties": {
+              "timeout_ms": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "term_grace_ms": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "max_stdout_bytes": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "max_stderr_bytes": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          },
+          "client_options": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "client_declared_controls": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  }
+}

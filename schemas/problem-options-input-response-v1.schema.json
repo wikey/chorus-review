@@ -1,0 +1,553 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chorus-review.local/schemas/problem-options-input-response-v1.schema.json",
+  "title": "Operator Options-input response v1",
+  "description": "The operator answer to the retained options_input interaction. `inputs` holds one ordered complete submitted Options input for each resulting build Problem; explicit work edits are materialized at this ingress, never inferred from selected guidance.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "response_schema",
+    "framing_output_ref",
+    "action"
+  ],
+  "properties": {
+    "response_schema": {
+      "const": "chorus-review.problem-options-input-response.v1"
+    },
+    "framing_output_ref": {
+      "$ref": "#/$defs/ref"
+    },
+    "action": {
+      "enum": [
+        "authorize_selected_refinement",
+        "authorize_complete_options_input",
+        "stop"
+      ]
+    },
+    "base_ref": {
+      "$ref": "#/$defs/ref"
+    },
+    "portfolio": {
+      "$ref": "#/$defs/portfolio"
+    },
+    "portfolio_patch": {
+      "type": "object",
+      "description": "Ordinary portfolio field changes. An omitted field retains the admitted base value.",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "strategy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "problem_count_rationale": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "problem_patches": {
+      "type": "array",
+      "description": "Ordinary field changes to base Problems. Identity and membership changes use regions, not patches.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 2,
+        "required": [
+          "problem_ref"
+        ],
+        "properties": {
+          "problem_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 1
+          },
+          "outcome": {
+            "type": "string",
+            "minLength": 1
+          },
+          "boundaries": {
+            "type": "string",
+            "minLength": 1
+          },
+          "instructions": {
+            "type": "string",
+            "minLength": 1
+          },
+          "disposition": {
+            "enum": [
+              "build",
+              "defer",
+              "reject"
+            ]
+          },
+          "disposition_rationale": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "replacements": {
+      "type": "array",
+      "description": "Region replacements conserving their finding membership.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "base_problem_refs",
+          "problems"
+        ],
+        "properties": {
+          "base_problem_refs": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "description": "The base Problems replaced by this region.",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "problems": {
+            "type": "array",
+            "minItems": 1,
+            "description": "The complete replacement Problems, each an exact new value or an exact source copy.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "problem": {
+                  "$ref": "#/$defs/problem"
+                },
+                "copy_from": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "portfolio_ref",
+                    "problem_ref"
+                  ],
+                  "properties": {
+                    "portfolio_ref": {
+                      "$ref": "#/$defs/ref"
+                    },
+                    "problem_ref": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              },
+              "oneOf": [
+                {
+                  "required": [
+                    "problem"
+                  ],
+                  "not": {
+                    "required": [
+                      "copy_from"
+                    ]
+                  }
+                },
+                {
+                  "required": [
+                    "copy_from"
+                  ],
+                  "not": {
+                    "required": [
+                      "problem"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "final_order": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "The resulting Problems in their intended order, each named once.",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "inputs": {
+      "type": "array",
+      "description": "One ordered complete submitted Options input for each resulting build Problem. Empty when no Problem is selected for build.",
+      "items": {
+        "$ref": "#/$defs/input"
+      }
+    },
+    "preparation": {
+      "enum": [
+        "manual",
+        "local_agent_assisted"
+      ]
+    }
+  },
+  "$defs": {
+    "ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "blob_ref",
+        "byte_length"
+      ],
+      "properties": {
+        "blob_ref": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "byte_length": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "portfolio": {
+      "type": "object",
+      "description": "Complete operator-authored work. Explicit complete work excludes every patch field.",
+      "additionalProperties": false,
+      "required": [
+        "strategy",
+        "problem_count_rationale",
+        "problems"
+      ],
+      "properties": {
+        "strategy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "problem_count_rationale": {
+          "type": "string",
+          "minLength": 1
+        },
+        "problems": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Ordered complete Problems covering the selected findings exactly once.",
+          "items": {
+            "$ref": "#/$defs/problem"
+          }
+        }
+      }
+    },
+    "input": {
+      "type": "object",
+      "description": "The complete submitted Options input for one build Problem.",
+      "additionalProperties": false,
+      "required": [
+        "problem",
+        "guidance"
+      ],
+      "properties": {
+        "problem": {
+          "$ref": "#/$defs/problem"
+        },
+        "guidance": {
+          "type": "array",
+          "description": "Explicit selected guidance in supplied order. An explicit empty list selects nothing, not every related advice item.",
+          "items": {
+            "$ref": "#/$defs/guidance"
+          }
+        },
+        "exclusions": {
+          "type": "array",
+          "description": "Optional explicit scoped exclusions. Omitted advice generates no exclusion record and no completeness claim.",
+          "items": {
+            "$ref": "#/$defs/exclusion"
+          }
+        }
+      }
+    },
+    "guidance": {
+      "type": "object",
+      "description": "One explicitly selected guidance item. Its wording may qualify or combine Counsel views and remains distinguishable from the original contributions.",
+      "additionalProperties": false,
+      "required": [
+        "guidance_ref",
+        "problem_ref",
+        "text",
+        "qualifications",
+        "use"
+      ],
+      "properties": {
+        "guidance_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "An unambiguous selection identity. Exploration identities are the direction references used by assigned Options."
+        },
+        "problem_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The submitted Problem this selection applies to. Scope is local to that Problem."
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The complete substantive selected wording."
+        },
+        "qualifications": {
+          "type": "array",
+          "description": "Retained qualifications in supplied order.",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "description": "One complete retained qualification."
+          }
+        },
+        "use": {
+          "type": "string",
+          "enum": [
+            "exploration",
+            "restriction"
+          ],
+          "description": "Whether this selection guides exploration or states a boundary solutions must respect."
+        },
+        "counsel_refs": {
+          "type": "array",
+          "uniqueItems": true,
+          "description": "Provenance when this selection draws on Counsel. Supplied pairs bind to presented Counsel items; absence is allowed for wholly operator-authored meaning and discovers no hidden influence.",
+          "items": {
+            "$ref": "#/$defs/counsel_item_ref"
+          }
+        }
+      }
+    },
+    "exclusion": {
+      "type": "object",
+      "description": "One explicit scoped exclusion of meaning. It does not repeal a source requirement and does not apply to other Problems sharing findings or Counsel references.",
+      "additionalProperties": false,
+      "required": [
+        "exclusion_ref",
+        "problem_ref",
+        "excluded_meaning"
+      ],
+      "properties": {
+        "exclusion_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "An unambiguous exclusion identity within this input."
+        },
+        "problem_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The submitted Problem where this exclusion applies."
+        },
+        "excluded_meaning": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The complete substantive decision stating what is ruled out."
+        },
+        "counsel_refs": {
+          "type": "array",
+          "uniqueItems": true,
+          "description": "Provenance when this exclusion addresses Counsel advice. Supplied pairs bind to presented Counsel items.",
+          "items": {
+            "$ref": "#/$defs/counsel_item_ref"
+          }
+        }
+      }
+    },
+    "counsel_item_ref": {
+      "type": "object",
+      "description": "One presented Counsel item pair. The contribution's recorded role supplies attribution; equal text from two roles does not merge identity.",
+      "additionalProperties": false,
+      "required": [
+        "contribution_ref",
+        "item_ref"
+      ],
+      "properties": {
+        "contribution_ref": {
+          "$ref": "#/$defs/ref"
+        },
+        "item_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The item identity local to that contribution."
+        }
+      }
+    },
+    "problem": {
+      "type": "object",
+      "description": "The complete admitted operator Problem, including its stable identity and additional instructions. No Counsel rating is authored on this work.",
+      "additionalProperties": false,
+      "required": [
+        "problem_ref",
+        "purpose",
+        "outcome",
+        "boundaries",
+        "finding_refs",
+        "disposition",
+        "disposition_rationale"
+      ],
+      "properties": {
+        "problem_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A unique operator Problem identity within this portfolio."
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The complete work worth resolving."
+        },
+        "outcome": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The complete desired outcome."
+        },
+        "boundaries": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The complete governing boundaries."
+        },
+        "instructions": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional additional binding operator direction. Absence means none was supplied."
+        },
+        "finding_refs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "The exact nonempty selected-finding membership of this Problem.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "disposition": {
+          "type": "string",
+          "enum": [
+            "build",
+            "defer",
+            "reject"
+          ],
+          "description": "The whole-Problem disposition. reject is displayed as won't do."
+        },
+        "disposition_rationale": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The complete operator rationale for this disposition."
+        }
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "action": {
+          "const": "authorize_selected_refinement"
+        }
+      },
+      "required": [
+        "base_ref",
+        "inputs"
+      ],
+      "not": {
+        "required": [
+          "portfolio"
+        ]
+      }
+    },
+    {
+      "properties": {
+        "action": {
+          "const": "authorize_complete_options_input"
+        }
+      },
+      "required": [
+        "portfolio",
+        "inputs"
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "base_ref"
+            ]
+          },
+          {
+            "required": [
+              "portfolio_patch"
+            ]
+          },
+          {
+            "required": [
+              "problem_patches"
+            ]
+          },
+          {
+            "required": [
+              "replacements"
+            ]
+          },
+          {
+            "required": [
+              "final_order"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "properties": {
+        "action": {
+          "const": "stop"
+        }
+      },
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "base_ref"
+            ]
+          },
+          {
+            "required": [
+              "portfolio"
+            ]
+          },
+          {
+            "required": [
+              "portfolio_patch"
+            ]
+          },
+          {
+            "required": [
+              "problem_patches"
+            ]
+          },
+          {
+            "required": [
+              "replacements"
+            ]
+          },
+          {
+            "required": [
+              "final_order"
+            ]
+          },
+          {
+            "required": [
+              "inputs"
+            ]
+          },
+          {
+            "required": [
+              "preparation"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

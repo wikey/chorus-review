@@ -1,0 +1,16 @@
+# T000 committed offline inference catalog: binds packaged Contrasto's six
+# target refs to the offline fixture executor. The generator substitutes
+# /tmp/TestJourneyFixtures2912851031/001/fixture with the built helper path at generation time; the
+# substituted absolute path is a C1 volatile field under the FR-006 oracle
+# comparison basis.
+catalog_version: 1
+defaults:
+  execution_options: {timeout_ms: 2000, term_grace_ms: 10, max_stdout_bytes: 65536, max_stderr_bytes: 8192}
+  dispatch_options: {same_prefix_follower_offset_ms: 5}
+executors:
+  - {executor_ref: fixture-exec, execution_options: {argv: ["/tmp/TestJourneyFixtures2912851031/001/fixture", role-review]}}
+targets:
+  - {target_ref: pi-codex-gpt-5.6-sol-high, executor_ref: fixture-exec, model: fixture-v2}
+  - {target_ref: pi-opencode-go-deepseek-v4-flash-high, executor_ref: fixture-exec, model: fixture-v2}
+  - {target_ref: pi-opencode-go-hy3-high, executor_ref: fixture-exec, model: fixture-v2}
+  - {target_ref: pi-opencode-go-glm-5.3-high, executor_ref: fixture-exec, model: fixture-v2}

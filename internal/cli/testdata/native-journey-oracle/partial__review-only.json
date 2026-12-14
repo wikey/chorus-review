@@ -1,0 +1,35 @@
+[
+  {
+    "result": {
+      "schema_version": "chorus-review.command-result.v2",
+      "command": "sing",
+      "status": "terminal",
+      "outcome": "succeeded",
+      "failure_code": null
+    },
+    "family": "",
+    "actions": [],
+    "outputs": [
+      "+review/chorus-review.normalized-findings.v1",
+      "+review/chorus-review.review-candidate.v1",
+      "+review_completion/chorus-review.review-completion.v1"
+    ],
+    "semantic": [
+      "+review/chorus-review.normalized-findings.v1=c64a09ff1ecbe2461db22426ae418fa84b9661dd4f29ba34dfc0848d97976e03"
+    ],
+    "sections": [
+      "## 1. Identity and status=complete",
+      "## 2. Inputs and configuration=complete",
+      "## 3. Execution summary=complete",
+      "## 4. Findings=complete",
+      "## 5. Selected Framing input=not_run",
+      "## 6. Framing work and selected output=not_run",
+      "## 7. Plan support=complete",
+      "## 8. Options and selected implementation=not_run",
+      "## 9. Implementation disposition=not_run",
+      "## 10. Terminal response=complete",
+      "## 11. Unresolved and unavailable facts=complete",
+      "## 12. Evidence index=complete"
+    ]
+  }
+]

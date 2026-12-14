@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chorus-review.local/schemas/interaction-outcome-v2.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "chorus-review.interaction-outcome.v2"},
+    "interaction_ref": {"type": "string", "pattern": "^interaction-[0-9]{6,}$"},
+    "answer_ref": {"$ref": "#/$defs/contentRef"},
+    "action": {"enum": ["use_presented", "submit_alternate", "stop"]},
+    "result_refs": {"type": "array", "items": {"$ref": "#/$defs/artifactRef"}},
+    "result": {"enum": ["selected", "stopped"]}
+  },
+  "required": ["schema", "interaction_ref", "answer_ref", "action", "result_refs", "result"],
+  "allOf": [
+    {"if": {"properties": {"action": {"const": "stop"}}}, "then": {"properties": {"result": {"const": "stopped"}}}},
+    {"if": {"properties": {"action": {"enum": ["use_presented", "submit_alternate"]}}}, "then": {"properties": {"result": {"const": "selected"}}}}
+  ],
+  "$defs": {
+    "contentRef": {"type": "object", "additionalProperties": false, "properties": {"blob_ref": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}, "byte_length": {"type": "integer", "minimum": 0}}, "required": ["blob_ref", "byte_length"]},
+    "artifactRef": {"type": "object", "additionalProperties": false, "properties": {"artifact_type": {"type": "string", "minLength": 1}, "content": {"$ref": "#/$defs/contentRef"}}, "required": ["artifact_type", "content"]}
+  }
+}

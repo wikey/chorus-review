@@ -1,0 +1,407 @@
+{
+  "schema_version": 1,
+  "scope": "go-composition-decision-spike",
+  "active_engineer_hours": 0.42,
+  "elapsed_engineer_days": 0.0525,
+  "active_time_by_slice": {
+    "foundation": 0.0525
+  },
+  "measured_loc": {
+    "composition": 267,
+    "executor": 0,
+    "normalization": 0,
+    "store": 0,
+    "total": 267
+  },
+  "asset_loc": {
+    "frozen_assets_and_evidence": 845,
+    "tests": 233
+  },
+  "direct_dependencies": [
+    "github.com/santhosh-tekuri/jsonschema/v6@v6.0.3",
+    "go.yaml.in/yaml/v3@v3.0.5",
+    "golang.org/x/sys@v0.47.0"
+  ],
+  "structured_output": {
+    "attempts": 0,
+    "strict_successes": 0
+  },
+  "checks": [
+    {
+      "id": "strict_yaml",
+      "status": "not_run",
+      "evidence": [],
+      "detail": "Cancelled after immediate projection rejection."
+    },
+    {
+      "id": "polymorphic_schema",
+      "status": "not_run",
+      "evidence": [],
+      "detail": "Cancelled after immediate projection rejection."
+    },
+    {
+      "id": "canonical_envelope",
+      "status": "not_run",
+      "evidence": [],
+      "detail": "Cancelled after immediate projection rejection."
+    },
+    {
+      "id": "executor_failure_matrix",
+      "status": "not_run",
+      "evidence": [],
+      "detail": "Cancelled before T003."
+    },
+    {
+      "id": "live_claude_journey",
+      "status": "not_run",
+      "evidence": [],
+      "detail": "Cancelled before live execution."
+    },
+    {
+      "id": "structured_output_matrix",
+      "status": "not_run",
+      "evidence": [],
+      "detail": "Cancelled before live execution."
+    },
+    {
+      "id": "normalization_vectors",
+      "status": "not_run",
+      "evidence": [],
+      "detail": "Vectors frozen but Go normalization cancelled."
+    },
+    {
+      "id": "atomic_failure_matrix",
+      "status": "not_run",
+      "evidence": [],
+      "detail": "Cancelled before store implementation."
+    },
+    {
+      "id": "cache_byte_equality",
+      "status": "not_run",
+      "evidence": [],
+      "detail": "Cancelled before store implementation."
+    },
+    {
+      "id": "cli_transcripts",
+      "status": "not_run",
+      "evidence": [],
+      "detail": "Decision verb only; representative CLI cancelled."
+    },
+    {
+      "id": "listen_read_only",
+      "status": "not_run",
+      "evidence": [],
+      "detail": "Cancelled before representative CLI."
+    },
+    {
+      "id": "fork_source_unchanged",
+      "status": "not_run",
+      "evidence": [],
+      "detail": "Cancelled before representative CLI."
+    },
+    {
+      "id": "go_test",
+      "status": "pass",
+      "evidence": [
+        "evidence/checkpoints/decision-foundation.json"
+      ],
+      "detail": "T001-T002 tests passed before rejection."
+    },
+    {
+      "id": "go_race",
+      "status": "pass",
+      "evidence": [
+        "evidence/checkpoints/decision-foundation.json"
+      ],
+      "detail": "T001-T002 race tests passed before rejection."
+    },
+    {
+      "id": "go_vet",
+      "status": "pass",
+      "evidence": [
+        "evidence/checkpoints/decision-foundation.json"
+      ],
+      "detail": "T001-T002 vet passed before rejection."
+    },
+    {
+      "id": "linux_amd64_cgo0",
+      "status": "not_run",
+      "evidence": [],
+      "detail": "Cancelled before build stage."
+    },
+    {
+      "id": "linux_arm64_cgo0",
+      "status": "not_run",
+      "evidence": [],
+      "detail": "Cancelled before build stage."
+    },
+    {
+      "id": "carbon_state_cli_smoke",
+      "status": "not_run",
+      "evidence": [],
+      "detail": "Cancelled before platform stage."
+    },
+    {
+      "id": "spike_loc",
+      "status": "pass",
+      "evidence": [
+        "evidence/checkpoints/decision-foundation.json"
+      ],
+      "detail": "267 total production lines at rejection."
+    },
+    {
+      "id": "slice_loc",
+      "status": "pass",
+      "evidence": [
+        "evidence/checkpoints/decision-foundation.json"
+      ],
+      "detail": "No hard 225/270/300/405 slice ceiling crossed."
+    },
+    {
+      "id": "dependency_ceiling",
+      "status": "pass",
+      "evidence": [
+        "evidence/checkpoints/foundation.json"
+      ],
+      "detail": "Exactly three frozen direct modules."
+    },
+    {
+      "id": "active_time",
+      "status": "pass",
+      "evidence": [
+        "evidence/checkpoints/foundation.json",
+        "evidence/checkpoints/decision-foundation.json"
+      ],
+      "detail": "0.42 active engineer hours at rejection."
+    },
+    {
+      "id": "full_projection",
+      "status": "fail",
+      "evidence": [
+        "evidence/reviews/ifr-001.json"
+      ],
+      "detail": "Frozen formula projects at least 8,040 lines, above 6,800."
+    },
+    {
+      "id": "component_projection",
+      "status": "fail",
+      "evidence": [
+        "evidence/reviews/ifr-001.json"
+      ],
+      "detail": "Evaluation-gate code projects to 1,728 lines and operator-loop code to 898, above 850."
+    },
+    {
+      "id": "documentation_ratio",
+      "status": "not_run",
+      "evidence": [],
+      "detail": "Final tracked ratio not required after earlier hard rejection."
+    },
+    {
+      "id": "spike_scope",
+      "status": "not_run",
+      "evidence": [],
+      "detail": "IFR-006 cancelled after earlier hard rejection."
+    },
+    {
+      "id": "no_production_hybrid",
+      "status": "pass",
+      "evidence": [
+        "evidence/reviews/ifr-001.json"
+      ],
+      "detail": "No production sidecar or non-Go helper exists."
+    },
+    {
+      "id": "refusal_rule_scan",
+      "status": "not_run",
+      "evidence": [],
+      "detail": "Final scan cancelled after earlier hard rejection."
+    },
+    {
+      "id": "economics",
+      "status": "pass",
+      "evidence": [
+        "testdata/decision/economics.json",
+        "testdata/decision/economics.sha256"
+      ],
+      "detail": "Frozen 5-year/9-day input and digest unchanged."
+    }
+  ],
+  "documentation_ratio": {
+    "planning_tracked_text_lines": 0,
+    "rewrite_tracked_text_lines": 0
+  },
+  "full_projection": {
+    "total": 8040,
+    "components": {
+      "blob_cache_spine_log_store": {
+        "baseline": 660,
+        "proxy_targets": {
+          "internal/store": 270
+        },
+        "measured": {},
+        "ratio": 1,
+        "projected_lines": 660
+      },
+      "cli_plumbing": {
+        "baseline": 260,
+        "proxy_targets": {
+          "cmd/chorus-review-spike": 25
+        },
+        "measured": {
+          "cmd/chorus-review-spike": 33
+        },
+        "ratio": 1.32,
+        "projected_lines": 344
+      },
+      "config_and_catalogs": {
+        "baseline": 360,
+        "proxy_targets": {
+          "internal/config": 100
+        },
+        "measured": {},
+        "ratio": 1,
+        "projected_lines": 360
+      },
+      "evaluation_gate_specific_code": {
+        "baseline": 480,
+        "proxy_targets": {
+          "internal/decision": 65
+        },
+        "measured": {
+          "internal/decision": 234
+        },
+        "ratio": 3.6,
+        "projected_lines": 1728
+      },
+      "executor_and_process_protocol": {
+        "baseline": 520,
+        "proxy_targets": {
+          "internal/executor": 225
+        },
+        "measured": {},
+        "ratio": 1,
+        "projected_lines": 520
+      },
+      "framing_ballot_and_deterministic_diff": {
+        "baseline": 380,
+        "proxy_targets": {},
+        "measured": {},
+        "ratio": 1,
+        "projected_lines": 380
+      },
+      "goal_contract_and_adapters": {
+        "baseline": 300,
+        "proxy_targets": {},
+        "measured": {},
+        "ratio": 1,
+        "projected_lines": 300
+      },
+      "normalization_grounding_anchoring_atomizer": {
+        "baseline": 700,
+        "proxy_targets": {
+          "internal/normalize": 300
+        },
+        "measured": {},
+        "ratio": 1,
+        "projected_lines": 700
+      },
+      "operator_loop": {
+        "baseline": 680,
+        "proxy_targets": {
+          "cmd/chorus-review-spike": 25,
+          "internal/render": 65,
+          "internal/store": 270
+        },
+        "measured": {
+          "cmd/chorus-review-spike": 33
+        },
+        "ratio": 1.32,
+        "projected_lines": 898
+      },
+      "progress_report_presentation": {
+        "baseline": 520,
+        "proxy_targets": {
+          "internal/render": 65
+        },
+        "measured": {},
+        "ratio": 1,
+        "projected_lines": 520
+      },
+      "runner_and_review_fanout": {
+        "baseline": 610,
+        "proxy_targets": {
+          "internal/probe": 90
+        },
+        "measured": {},
+        "ratio": 1,
+        "projected_lines": 610
+      },
+      "steelman_generation_and_cross_evaluation": {
+        "baseline": 820,
+        "proxy_targets": {},
+        "measured": {},
+        "ratio": 1,
+        "projected_lines": 820
+      },
+      "terminal_and_disposition_matrix": {
+        "baseline": 200,
+        "proxy_targets": {},
+        "measured": {},
+        "ratio": 1,
+        "projected_lines": 200
+      }
+    }
+  },
+  "environment": {
+    "claude_code": "2.1.229",
+    "go": "go1.26.2 linux/amd64",
+    "implementation_branch": "implementation/go-language-spike"
+  },
+  "economics_input_sha256": "sha256:dea724865b797b9e86511b5a773a2728f0105ff87977d0d86f9b1adb52757a0d",
+  "economics": {
+    "maintenance_horizon_years": 5,
+    "expected_savings_engineer_days_per_year": 9
+  },
+  "decision": "python_fallback",
+  "rejection_reasons": [
+    "check strict_yaml: not_run",
+    "check polymorphic_schema: not_run",
+    "check canonical_envelope: not_run",
+    "check executor_failure_matrix: not_run",
+    "check live_claude_journey: not_run",
+    "check structured_output_matrix: not_run",
+    "check normalization_vectors: not_run",
+    "check atomic_failure_matrix: not_run",
+    "check cache_byte_equality: not_run",
+    "check cli_transcripts: not_run",
+    "check listen_read_only: not_run",
+    "check fork_source_unchanged: not_run",
+    "check linux_amd64_cgo0: not_run",
+    "check linux_arm64_cgo0: not_run",
+    "check carbon_state_cli_smoke: not_run",
+    "check full_projection: fail",
+    "check component_projection: fail",
+    "check documentation_ratio: not_run",
+    "check spike_scope: not_run",
+    "check refusal_rule_scan: not_run",
+    "executor LoC 0 outside 1..225",
+    "store LoC 0 outside 1..270",
+    "normalization LoC 0 outside 1..300",
+    "projection total 8040 outside 1..6800",
+    "structured output requires 20 attempts and 19-20 strict successes",
+    "documentation ratio is missing or planning exceeds rewrite",
+    "component operator_loop is missing or outside its frozen bounds",
+    "component evaluation_gate_specific_code is missing or outside its frozen bounds"
+  ],
+  "python_fallback": {
+    "constraints": [
+      "CPython 3.13 or 3.14; standard library first; one process/file-native application",
+      "No LangGraph, Pydantic, Click/Typer, ORM, provider SDK, DI/plugin framework, or runtime Go/TypeScript sidecar",
+      "Only PyYAML and jsonschema direct dependencies; no JSON salvage; any later repair-library proposal requires separate evidence-backed planning",
+      "Frozen dataclasses, TypedDict, Literal, and strict mypy or Pyright",
+      "Direct argv subprocess groups with bounded TERM/KILL and exact observations",
+      "Same-directory write, file sync, rename, and directory sync; numbered events; exact-byte cache; one OS writer lock",
+      "The 6,800 source, 850 component, refusal, keep-list, corpus, and usage gates remain"
+    ]
+  }
+}

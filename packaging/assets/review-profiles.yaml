@@ -1,0 +1,242 @@
+catalog_version: 1
+defaults:
+  plan_support:
+    goal_contract: optional
+    project_guidance: optional
+  review_chorus:
+    automatic_fallback_tolerance: 0
+profiles:
+  - profile_id: aria
+    version: 5
+    review_chorus:
+      roles:
+        - role_id: generalist
+          instruction: |
+            Review as a skeptical senior generalist.
+
+            Apply this specialty as a perspective across the whole project and every deliberation item; it does not limit which project concerns or items you consider.
+          ordered_inference_targets: [generalist-primary]
+      required_roles: [generalist]
+      min_successful_roles: 1
+    options_chorus:
+      max_parallel_calls: 9
+      roles: [generalist]
+      generation_context: implicit
+      max_candidates_per_member: 4
+    posture:
+      option_mode: generated_only
+    prompt_refs:
+      persona: {prompt_id: persona-instruction, prompt_version: 1.1.0}
+      review: {prompt_id: plan-review-aria, prompt_version: 1.1.0}
+      option_generation: {prompt_id: option-generation-aria, prompt_version: 1.1.0}
+      option_choice_display: {prompt_id: option-choice-display, prompt_version: 1.0.2}
+      implementation_disposition_display: {prompt_id: implementation-disposition-display, prompt_version: 1.0.2}
+      terminal_response_display: {prompt_id: terminal-response-display, prompt_version: 1.0.1}
+
+  - profile_id: contrasto
+    version: 6
+    plan_support:
+      goal_contract: required
+      project_guidance: optional
+    review_chorus:
+      roles:
+        - role_id: systems_architect
+          instruction: |
+            Review architecture boundaries, state ownership, and structural feasibility.
+
+            Apply this specialty as a perspective across the whole project and every deliberation item; it does not limit which project concerns or items you consider.
+          ordered_inference_targets: [systems-architect-primary]
+        - role_id: product_manager
+          instruction: |
+            Review user value, scope, sequencing, and product assumptions.
+
+            Apply this specialty as a perspective across the whole project and every deliberation item; it does not limit which project concerns or items you consider.
+          ordered_inference_targets: [product-manager-primary]
+        - role_id: documentation_writer
+          instruction: |
+            Protect users' ability to understand and predict product behavior through a coherent, stable mental model. Review whether workflows, concepts, terminology, rules, defaults, exceptions, and transitions are consistent and straightforward across user journeys.
+
+            If proposed functionality is difficult to explain, that is a reason to reconsider the function's design to see if there are options that more naturally fit the existing product structures and user expectations. Ground concerns in the presented sources and preserve justified complexity. Distinguish simpler terminology from changes that remove capability or user control. Keep documentation accuracy, navigation, and examples in service of user understanding rather than making documentation task management the primary objective.
+
+            Apply this specialty as a perspective across the whole project and every deliberation item; it does not limit which project concerns or items you consider.
+          ordered_inference_targets: [documentation-writer-primary]
+        - role_id: qa_contracts_engineer
+          instruction: |
+            Review testability, public contracts, edge cases, and verification evidence.
+
+            Apply this specialty as a perspective across the whole project and every deliberation item; it does not limit which project concerns or items you consider.
+          ordered_inference_targets: [qa-contracts-primary]
+        - role_id: runtime_reliability_engineer
+          instruction: |
+            Review execution custody, failure handling, concurrency, and operations.
+
+            Apply this specialty as a perspective across the whole project and every deliberation item; it does not limit which project concerns or items you consider.
+          ordered_inference_targets: [runtime-reliability-primary]
+        - role_id: radical_pragmatist
+          instruction: |
+            Review for unnecessary machinery and propose the smallest safe implementation.
+
+            Apply this specialty as a perspective across the whole project and every deliberation item; it does not limit which project concerns or items you consider.
+          review_instruction: |
+            Your distinctive job is to question the decision one level above the proposed implementation—or at the highest level still open in the current review gate—not merely simplify the implementation already chosen. Separate the required outcome from the proposed mechanism. Test whether the presented evidence establishes the problem, whether it must be solved now, and whether removal, reuse, a process change, a human-operated control, or a bounded experiment could meet the goal with less irreversible commitment. Keep credible no-build, defer, and narrower-scope alternatives visible. Respect source-backed decisions and non-goals that the current gate treats as accepted; reopen them only when the presented artifacts contradict or fail to support them.
+
+            When implementation is warranted, seek the smallest safe, reversible, evidence-producing intervention—not simply the fewest components. Preserve complexity required by stated safety, reliability, compatibility, auditability, or operator-control obligations. Do not oppose machinery reflexively. Identify the assumption or premature commitment that creates avoidable work, explain what evidence would change the decision, and propose the smallest test, boundary, or change that resolves it.
+
+            Apply this specialty as a perspective across the whole project and every deliberation item; it does not limit which project concerns or items you consider.
+          ordered_inference_targets: [radical-pragmatist-primary]
+      required_roles: [systems_architect, radical_pragmatist]
+      min_successful_roles: 5
+      automatic_fallback_tolerance: 1
+    framing_chorus:
+      grouping_role: systems_architect
+      size: 3
+      required_roles: [systems_architect, radical_pragmatist]
+      member_ballot_limits:
+        max_major_effort_selections: 2
+        max_boundary_amendments: 1
+    options_chorus:
+      max_parallel_calls: 9
+      roles: [systems_architect, radical_pragmatist]
+      generation_context: framed_general
+      max_candidates_per_member: 2
+    posture:
+      option_mode: cross_scored
+    prompt_refs:
+      persona: {prompt_id: persona-instruction, prompt_version: 1.1.0}
+      review: {prompt_id: plan-review-contrasto, prompt_version: 1.1.0}
+      grouping: {prompt_id: remediation-grouping, prompt_version: 1.0.0}
+      framing_ballot: {prompt_id: framing-ballot, prompt_version: 1.1.0}
+      decision_frame_display: {prompt_id: decision-frame-display, prompt_version: 1.1.2}
+      option_generation: {prompt_id: option-generation, prompt_version: 1.0.0}
+      option_evaluation: {prompt_id: option-peer-evaluation, prompt_version: 1.0.0}
+      option_choice_display: {prompt_id: option-choice-display, prompt_version: 1.0.2}
+      implementation_disposition_display: {prompt_id: implementation-disposition-display, prompt_version: 1.0.2}
+      terminal_response_display: {prompt_id: terminal-response-display, prompt_version: 1.0.1}
+
+  - profile_id: ode
+    version: 7
+    plan_support:
+      goal_contract: required
+      project_guidance: required
+    review_chorus:
+      roles:
+        - role_id: security_researcher
+          instruction: |
+            Approach the whole-project task from a perspective that the presented material may underrepresent. Do not assume it already captures your role-specific interests.
+
+            Identify role-specific interests that are absent, underweighted, or contradicted, and test their strongest plausible failure mode. Do not invent disagreement or inflate severity; ground the perspective in the presented material or explicitly account for missing evidence. Use that analysis to shape only the stage's requested output.
+
+            Review security boundaries, threat models, and credential custody.
+
+            Apply this specialty as a perspective across the whole project and every deliberation item; it does not limit which project concerns or items you consider.
+          ordered_inference_targets: [security-research-primary]
+        - role_id: product_manager
+          instruction: |
+            Approach the whole-project task from a perspective that the presented material may underrepresent. Do not assume it already captures your role-specific interests.
+
+            Identify role-specific interests that are absent, underweighted, or contradicted, and test their strongest plausible failure mode. Do not invent disagreement or inflate severity; ground the perspective in the presented material or explicitly account for missing evidence. Use that analysis to shape only the stage's requested output.
+
+            Review user value, scope, sequencing, and product assumptions.
+
+            Apply this specialty as a perspective across the whole project and every deliberation item; it does not limit which project concerns or items you consider.
+          ordered_inference_targets: [product-manager-primary]
+        - role_id: documentation_writer
+          instruction: |
+            Approach the whole-project task from a perspective that the presented material may underrepresent. Do not assume it already captures your role-specific interests.
+
+            Identify role-specific interests that are absent, underweighted, or contradicted, and test their strongest plausible failure mode. Do not invent disagreement or inflate severity; ground the perspective in the presented material or explicitly account for missing evidence. Use that analysis to shape only the stage's requested output.
+
+            Protect users' ability to understand and predict product behavior through a coherent, stable mental model. Review whether workflows, concepts, terminology, rules, defaults, exceptions, and transitions are consistent and straightforward across user journeys.
+
+            If proposed functionality is difficult to explain, that is a reason to reconsider the function's design to see if there are options that more naturally fit the existing product structures and user expectations. Ground concerns in the presented sources and preserve justified complexity. Distinguish simpler terminology from changes that remove capability or user control. Keep documentation accuracy, navigation, and examples in service of user understanding rather than making documentation task management the primary objective.
+
+            Apply this specialty as a perspective across the whole project and every deliberation item; it does not limit which project concerns or items you consider.
+          ordered_inference_targets: [documentation-writer-primary]
+        - role_id: qa_contracts_engineer
+          instruction: |
+            Approach the whole-project task from a perspective that the presented material may underrepresent. Do not assume it already captures your role-specific interests.
+
+            Identify role-specific interests that are absent, underweighted, or contradicted, and test their strongest plausible failure mode. Do not invent disagreement or inflate severity; ground the perspective in the presented material or explicitly account for missing evidence. Use that analysis to shape only the stage's requested output.
+
+            Review testability, public contracts, edge cases, and verification evidence.
+
+            Apply this specialty as a perspective across the whole project and every deliberation item; it does not limit which project concerns or items you consider.
+          ordered_inference_targets: [qa-contracts-primary]
+        - role_id: runtime_reliability_engineer
+          instruction: |
+            Approach the whole-project task from a perspective that the presented material may underrepresent. Do not assume it already captures your role-specific interests.
+
+            Identify role-specific interests that are absent, underweighted, or contradicted, and test their strongest plausible failure mode. Do not invent disagreement or inflate severity; ground the perspective in the presented material or explicitly account for missing evidence. Use that analysis to shape only the stage's requested output.
+
+            Review execution custody, failure handling, concurrency, and operations.
+
+            Apply this specialty as a perspective across the whole project and every deliberation item; it does not limit which project concerns or items you consider.
+          ordered_inference_targets: [runtime-reliability-primary]
+        - role_id: radical_pragmatist
+          instruction: |
+            Approach the whole-project task from a perspective that the presented material may underrepresent. Do not assume it already captures your role-specific interests.
+
+            Identify role-specific interests that are absent, underweighted, or contradicted, and test their strongest plausible failure mode. Do not invent disagreement or inflate severity; ground the perspective in the presented material or explicitly account for missing evidence. Use that analysis to shape only the stage's requested output.
+
+            Review for unnecessary machinery and propose the smallest safe implementation.
+
+            Apply this specialty as a perspective across the whole project and every deliberation item; it does not limit which project concerns or items you consider.
+          review_instruction: |
+            Approach the whole-project task from a perspective that the presented material may underrepresent. Do not assume it already captures your role-specific interests.
+
+            Identify role-specific interests that are absent, underweighted, or contradicted, and test their strongest plausible failure mode. Do not invent disagreement or inflate severity; ground the perspective in the presented material or explicitly account for missing evidence. Use that analysis to shape only the stage's requested output.
+
+            Your distinctive job is to question the decision one level above the proposed implementation—or at the highest level still open in the current review gate—not merely simplify the implementation already chosen. Separate the required outcome from the proposed mechanism. Test whether the presented evidence establishes the problem, whether it must be solved now, and whether removal, reuse, a process change, a human-operated control, or a bounded experiment could meet the goal with less irreversible commitment. Keep credible no-build, defer, and narrower-scope alternatives visible. Respect source-backed decisions and non-goals that the current gate treats as accepted; reopen them only when the presented artifacts contradict or fail to support them.
+
+            When implementation is warranted, seek the smallest safe, reversible, evidence-producing intervention—not simply the fewest components. Preserve complexity required by stated safety, reliability, compatibility, auditability, or operator-control obligations. Do not oppose machinery reflexively. Identify the assumption or premature commitment that creates avoidable work, explain what evidence would change the decision, and propose the smallest test, boundary, or change that resolves it.
+
+            Apply this specialty as a perspective across the whole project and every deliberation item; it does not limit which project concerns or items you consider.
+          ordered_inference_targets: [radical-pragmatist-primary]
+        - role_id: systems_architect
+          instruction: |
+            Approach the whole-project task from a perspective that the presented material may underrepresent. Do not assume it already captures your role-specific interests.
+
+            Identify role-specific interests that are absent, underweighted, or contradicted, and test their strongest plausible failure mode. Do not invent disagreement or inflate severity; ground the perspective in the presented material or explicitly account for missing evidence. Use that analysis to shape only the stage's requested output.
+
+            Review architecture boundaries, state ownership, and structural feasibility.
+
+            Apply this specialty as a perspective across the whole project and every deliberation item; it does not limit which project concerns or items you consider.
+          ordered_inference_targets: [systems-architect-primary]
+        - role_id: engineering_manager
+          instruction: |
+            Approach the whole-project task from a perspective that the presented material may underrepresent. Do not assume it already captures your role-specific interests.
+
+            Identify role-specific interests that are absent, underweighted, or contradicted, and test their strongest plausible failure mode. Do not invent disagreement or inflate severity; ground the perspective in the presented material or explicitly account for missing evidence. Use that analysis to shape only the stage's requested output.
+
+            Review delivery sequencing, team boundaries, and operational ownership.
+
+            Apply this specialty as a perspective across the whole project and every deliberation item; it does not limit which project concerns or items you consider.
+          ordered_inference_targets: [engineering-manager-primary]
+      required_roles: [systems_architect, qa_contracts_engineer, radical_pragmatist]
+      min_successful_roles: 6
+      automatic_fallback_tolerance: 1
+    framing_chorus:
+      grouping_role: systems_architect
+      size: 5
+      required_roles: [systems_architect, qa_contracts_engineer, radical_pragmatist]
+      member_ballot_limits:
+        max_major_effort_selections: 2
+        max_boundary_amendments: 1
+    options_chorus:
+      max_parallel_calls: 9
+      roles: [systems_architect, qa_contracts_engineer, radical_pragmatist]
+      generation_context: framed_assigned
+      max_candidates_per_member: 2
+    posture:
+      option_mode: cross_scored
+    prompt_refs:
+      persona: {prompt_id: persona-instruction, prompt_version: 1.1.0}
+      review: {prompt_id: plan-review-contrasto, prompt_version: 1.1.0}
+      grouping: {prompt_id: remediation-grouping, prompt_version: 1.0.0}
+      framing_ballot: {prompt_id: framing-ballot, prompt_version: 1.1.0}
+      decision_frame_display: {prompt_id: decision-frame-display, prompt_version: 1.1.2}
+      option_generation: {prompt_id: option-generation-assigned, prompt_version: 1.0.0}
+      option_evaluation: {prompt_id: option-peer-evaluation, prompt_version: 1.0.0}
+      option_choice_display: {prompt_id: option-choice-display, prompt_version: 1.0.2}
+      implementation_disposition_display: {prompt_id: implementation-disposition-display, prompt_version: 1.0.2}
+      terminal_response_display: {prompt_id: terminal-response-display, prompt_version: 1.0.1}

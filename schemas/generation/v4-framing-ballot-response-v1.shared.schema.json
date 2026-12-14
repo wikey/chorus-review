@@ -1,0 +1,86 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "positions",
+    "boundary_amendments"
+  ],
+  "properties": {
+    "positions": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "unit_ref",
+          "disposition",
+          "rationale",
+          "major_effort"
+        ],
+        "properties": {
+          "unit_ref": {
+            "type": "string",
+            "description": "The exact advertised remediation-unit reference being dispositioned."
+          },
+          "disposition": {
+            "enum": [
+              "build",
+              "defer",
+              "reject"
+            ],
+            "description": "Whether the unit should be built now, deferred, or rejected on whole-project merits."
+          },
+          "rationale": {
+            "type": "string",
+            "description": "The complete reason for this unit disposition."
+          },
+          "major_effort": {
+            "type": "boolean",
+            "description": "Whether this unit receives one of the ballot's limited major-effort marks because implementation requires major effort under the presented project boundary."
+          }
+        },
+        "description": "One unit position containing only its disposition, rationale, and effort classification."
+      },
+      "description": "One disposition for every presented remediation unit."
+    },
+    "boundary_amendments": {
+      "type": "array",
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "amendment_ref",
+          "statement",
+          "rationale",
+          "motivating_unit_refs"
+        ],
+        "properties": {
+          "amendment_ref": {
+            "type": "string",
+            "description": "A concise identifier for this proposed boundary amendment."
+          },
+          "statement": {
+            "type": "string",
+            "description": "The exact project-boundary change being proposed."
+          },
+          "rationale": {
+            "type": "string",
+            "description": "The complete reason for proposing this boundary amendment."
+          },
+          "motivating_unit_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Every advertised unit reference that motivates this boundary amendment."
+          }
+        },
+        "description": "One boundary amendment containing only its statement, rationale, and motivating units."
+      },
+      "description": "Proposed project-boundary amendments motivated by presented units; use an empty array when none is needed."
+    }
+  },
+  "description": "A complete Framing ballot containing only unit positions and boundary amendments."
+}

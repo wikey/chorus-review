@@ -1,0 +1,506 @@
+{
+  "manifest_schema": "chorus-review.response-contract-behavior-manifest.v1",
+  "live_activity": {
+    "host_processes": 0,
+    "provider_calls": 0,
+    "credential_reads": 0,
+    "network_requests": 0
+  },
+  "contexts": [
+    {
+      "context_ref": "review.v1",
+      "binding_ref": "review-binding.v1",
+      "prompt_selector": "review-composition",
+      "canonical_schema_ref": "chorus-review.review-response.v1",
+      "canonical_sha256": "sha256:1f4efd85d497e5faa4956d01d7dee3ec85bfea90b0ebb347603511d5686a819f",
+      "canonical_decoder_ref": "review-canonical-decoder.v2",
+      "projection_ref": "review-response-v1-shared-v2",
+      "generation_schema_sha256": "sha256:1884372e476792e26c613cad94af37165a849fcdad9fc7780cf72f8a16454f01",
+      "semantic_validator_ref": "none.v1",
+      "semantic_policy_ref": "review-postcanonical-none.v1",
+      "semantic_policy_sha256": "sha256:29d26979d1067cc5016669ea9a3230f76af4a8be0ccad5325988306d46ea4ba9",
+      "fixtures": [
+        {
+          "id": "review-canonical-accept-empty",
+          "outcome": "accepted"
+        },
+        {
+          "id": "review-canonical-reject-unknown",
+          "outcome": "rejected"
+        }
+      ]
+    },
+    {
+      "context_ref": "grouping.v1",
+      "binding_ref": "grouping-binding.v1",
+      "prompt_selector": "profile.grouping",
+      "canonical_schema_ref": "chorus-review.grouping-response.v1",
+      "canonical_sha256": "sha256:2622a684bf2c61098697bcc8f0ca86de35dfb92b84568fe9b47a96208c4d8cb7",
+      "canonical_decoder_ref": "grouping-canonical-decoder.v1",
+      "projection_ref": "grouping-response-v1-shared",
+      "generation_schema_sha256": "sha256:3ea515638c38267cc843cdb42c91b21c07d9dcf433bd7bc1b251b58930e343e6",
+      "semantic_validator_ref": "grouping-semantic-validator.v1",
+      "semantic_policy_ref": "grouping-semantic-policy.v1",
+      "semantic_policy_sha256": "sha256:5a94ad3dd7c50baf4aa3c890223ffc4c1e8c9bd41e8a87a1e0d43eb2158acb47",
+      "fixtures": [
+        {
+          "id": "grouping-accept-partition",
+          "outcome": "accepted"
+        },
+        {
+          "id": "grouping-reject-unknown-alias",
+          "outcome": "rejected"
+        },
+        {
+          "id": "grouping-reject-partial",
+          "outcome": "rejected"
+        }
+      ]
+    },
+    {
+      "context_ref": "framing_ballot.v1",
+      "binding_ref": "framing-ballot-binding.v1",
+      "prompt_selector": "profile.framing_ballot",
+      "canonical_schema_ref": "chorus-review.framing-ballot-response.v1",
+      "canonical_sha256": "sha256:beefd3aaeb0577cfe8884f50f33e12a33262d25446306281c97c2f1330d29b4c",
+      "canonical_decoder_ref": "framing-ballot-canonical-decoder.v1",
+      "projection_ref": "framing-ballot-response-v1-shared",
+      "generation_schema_sha256": "sha256:4d7cc92df1bb8ae3964b08a3e32f2e8724284e8918a834e7e307bc629a17e46d",
+      "semantic_validator_ref": "framing-ballot-semantic-validator.v1",
+      "semantic_policy_ref": "framing-ballot-semantic-policy.v1",
+      "semantic_policy_sha256": "sha256:5c9298f5ff061ebf590664e9b1288d16fa5db5b4a94d5a21c899deba276d2be8",
+      "fixtures": [
+        {
+          "id": "ballot-accept-complete",
+          "outcome": "accepted"
+        },
+        {
+          "id": "ballot-reject-unknown-unit",
+          "outcome": "rejected"
+        },
+        {
+          "id": "ballot-reject-major-effort-limit",
+          "outcome": "rejected"
+        }
+      ]
+    },
+    {
+      "context_ref": "option_candidates.implicit.v1",
+      "binding_ref": "option-candidates-implicit-binding.v1",
+      "prompt_selector": "profile.option_generation",
+      "canonical_schema_ref": "chorus-review.option-candidates-response.v1",
+      "canonical_sha256": "sha256:e61bf66acdc11ef471bc3a28e006f7905e2cb1ff9f08b23a70d6f777064938d5",
+      "canonical_decoder_ref": "option-candidates-canonical-decoder.v1",
+      "projection_ref": "option-candidates-implicit-shared.v1",
+      "generation_schema_sha256": "sha256:3d768bd821700f7c8f12604107428ee78426ec5fdf2e454ebd6307aadc521223",
+      "semantic_validator_ref": "option-candidates-semantic-validator.v2",
+      "semantic_policy_ref": "option-candidates-implicit-policy.v1",
+      "semantic_policy_sha256": "sha256:b8f784260c5fde02b5829744bc0039267d8b36b6e32915b1be92cc1496e4471b",
+      "fixtures": [
+        {
+          "id": "implicit-accept-open",
+          "outcome": "accepted"
+        },
+        {
+          "id": "implicit-reject-arbitrary-emphasis",
+          "outcome": "rejected"
+        },
+        {
+          "id": "implicit-reject-duplicate-dimension-ref",
+          "outcome": "rejected"
+        }
+      ]
+    },
+    {
+      "context_ref": "option_candidates.framed_general.v1",
+      "binding_ref": "option-candidates-framed-general-binding.v1",
+      "prompt_selector": "profile.option_generation",
+      "canonical_schema_ref": "chorus-review.option-candidates-response.v1",
+      "canonical_sha256": "sha256:e61bf66acdc11ef471bc3a28e006f7905e2cb1ff9f08b23a70d6f777064938d5",
+      "canonical_decoder_ref": "option-candidates-canonical-decoder.v1",
+      "projection_ref": "option-candidates-framed-general-shared.v1",
+      "generation_schema_sha256": "sha256:f3e004aafff5f295e13e715f2ae6349109120c4a9f8bb473a2731d2ef893fe3e",
+      "semantic_validator_ref": "option-candidates-semantic-validator.v2",
+      "semantic_policy_ref": "option-candidates-framed-general-policy.v1",
+      "semantic_policy_sha256": "sha256:7a6d8adbbf415152365e11d1e8bec5399079a49e3dc2393d003c6b9d8ff6b59a",
+      "fixtures": [
+        {
+          "id": "general-accept-arbitrary-emphasis",
+          "outcome": "accepted"
+        },
+        {
+          "id": "general-reject-three-candidates",
+          "outcome": "rejected"
+        },
+        {
+          "id": "general-reject-unknown-dimension",
+          "outcome": "rejected"
+        }
+      ]
+    },
+    {
+      "context_ref": "option_candidates.framed_assigned.v1",
+      "binding_ref": "option-candidates-framed-assigned-binding.v1",
+      "prompt_selector": "profile.option_generation_assigned",
+      "canonical_schema_ref": "chorus-review.option-candidates-response.v1",
+      "canonical_sha256": "sha256:e61bf66acdc11ef471bc3a28e006f7905e2cb1ff9f08b23a70d6f777064938d5",
+      "canonical_decoder_ref": "option-candidates-canonical-decoder.v1",
+      "projection_ref": "option-candidates-framed-assigned-shared.v1",
+      "generation_schema_sha256": "sha256:eae3443c113540ef82ed29547796bd73ad4f4ab72f012d5b719264d89d52662d",
+      "semantic_validator_ref": "option-candidates-semantic-validator.v2",
+      "semantic_policy_ref": "option-candidates-framed-assigned-policy.v1",
+      "semantic_policy_sha256": "sha256:8e6720225f2716f1d00688e97ef1ea4f07dc399ef08558f1fa82121b62179bcd",
+      "fixtures": [
+        {
+          "id": "assigned-accept-focused-integrated",
+          "outcome": "accepted"
+        },
+        {
+          "id": "assigned-reject-two-focused",
+          "outcome": "rejected"
+        },
+        {
+          "id": "assigned-reject-partial-integrated-coverage",
+          "outcome": "rejected"
+        }
+      ]
+    },
+    {
+      "context_ref": "option_evaluations.v1",
+      "binding_ref": "option-evaluations-binding.v1",
+      "prompt_selector": "profile.option_evaluation",
+      "canonical_schema_ref": "chorus-review.option-evaluations-response.v1",
+      "canonical_sha256": "sha256:e4b565296399a4cffeaf52c7684df8afb178eee6f940b589eeddd83362597c20",
+      "canonical_decoder_ref": "option-evaluations-canonical-decoder.v1",
+      "projection_ref": "option-evaluations-response-v1-shared",
+      "generation_schema_sha256": "sha256:23b94523ade54478f5f140bb2950431cddd5821596ee02de811700fae0b98058",
+      "semantic_validator_ref": "option-evaluations-semantic-validator.v1",
+      "semantic_policy_ref": "option-evaluations-semantic-policy.v1",
+      "semantic_policy_sha256": "sha256:21f60fc30874d9ce7f1b24fc042e6667fe96c9c48bb2faf3d5268a7b17232690",
+      "fixtures": [
+        {
+          "id": "evaluation-accept-complete",
+          "outcome": "accepted"
+        },
+        {
+          "id": "evaluation-reject-partial",
+          "outcome": "rejected"
+        },
+        {
+          "id": "evaluation-reject-unknown-candidate",
+          "outcome": "rejected"
+        }
+      ]
+    }
+  ],
+  "weaker_projection_exceptions": [
+    {
+      "id": "candidate-title-empty",
+      "keyword": "minLength",
+      "path": "candidates[].title",
+      "contexts": [
+        "implicit",
+        "framed_general",
+        "framed_assigned"
+      ]
+    },
+    {
+      "id": "candidate-summary-empty",
+      "keyword": "minLength",
+      "path": "candidates[].implementation_path_summary",
+      "contexts": [
+        "implicit",
+        "framed_general",
+        "framed_assigned"
+      ]
+    },
+    {
+      "id": "candidate-dimensions-empty",
+      "keyword": "minItems",
+      "path": "candidates[].stress_dimension_refs",
+      "contexts": [
+        "implicit",
+        "framed_assigned"
+      ]
+    },
+    {
+      "id": "candidate-dimension-ref-empty",
+      "keyword": "minLength",
+      "path": "candidates[].stress_dimension_refs[]",
+      "contexts": [
+        "implicit",
+        "framed_general",
+        "framed_assigned"
+      ]
+    },
+    {
+      "id": "candidate-dimension-refs-duplicate",
+      "keyword": "uniqueItems",
+      "path": "candidates[].stress_dimension_refs",
+      "contexts": [
+        "implicit",
+        "framed_general",
+        "framed_assigned"
+      ]
+    },
+    {
+      "id": "candidate-tradeoffs-empty",
+      "keyword": "minItems",
+      "path": "candidates[].tradeoffs",
+      "contexts": [
+        "implicit",
+        "framed_general",
+        "framed_assigned"
+      ]
+    },
+    {
+      "id": "candidate-tradeoff-empty",
+      "keyword": "minLength",
+      "path": "candidates[].tradeoffs[]",
+      "contexts": [
+        "implicit",
+        "framed_general",
+        "framed_assigned"
+      ]
+    },
+    {
+      "id": "candidate-change-empty",
+      "keyword": "minLength",
+      "path": "candidates[].expected_changes[]",
+      "contexts": [
+        "implicit",
+        "framed_general",
+        "framed_assigned"
+      ]
+    },
+    {
+      "id": "candidate-verification-empty",
+      "keyword": "minLength",
+      "path": "candidates[].verification_expectations[]",
+      "contexts": [
+        "implicit",
+        "framed_general",
+        "framed_assigned"
+      ]
+    },
+    {
+      "id": "candidate-risk-empty",
+      "keyword": "minLength",
+      "path": "candidates[].residual_risks[]",
+      "contexts": [
+        "implicit",
+        "framed_general",
+        "framed_assigned"
+      ]
+    },
+    {
+      "id": "candidate-source-ref-empty",
+      "keyword": "minLength",
+      "path": "candidates[].source_refs[]",
+      "contexts": [
+        "implicit",
+        "framed_general",
+        "framed_assigned"
+      ]
+    },
+    {
+      "id": "candidate-source-refs-duplicate",
+      "keyword": "uniqueItems",
+      "path": "candidates[].source_refs",
+      "contexts": [
+        "implicit",
+        "framed_general",
+        "framed_assigned"
+      ]
+    },
+    {
+      "id": "dimension-ref-empty",
+      "keyword": "minLength",
+      "path": "stress_dimensions[].dimension_ref",
+      "contexts": [
+        "implicit",
+        "framed_general",
+        "framed_assigned"
+      ]
+    },
+    {
+      "id": "dimension-group-ref-empty",
+      "keyword": "minLength",
+      "path": "stress_dimensions[].group_ref",
+      "contexts": [
+        "implicit",
+        "framed_general",
+        "framed_assigned"
+      ]
+    },
+    {
+      "id": "dimension-statement-empty",
+      "keyword": "minLength",
+      "path": "stress_dimensions[].statement",
+      "contexts": [
+        "implicit",
+        "framed_general",
+        "framed_assigned"
+      ]
+    },
+    {
+      "id": "dimension-evidence-empty",
+      "keyword": "minItems",
+      "path": "stress_dimensions[].evidence_refs",
+      "contexts": [
+        "implicit",
+        "framed_general",
+        "framed_assigned"
+      ]
+    },
+    {
+      "id": "dimension-evidence-ref-empty",
+      "keyword": "minLength",
+      "path": "stress_dimensions[].evidence_refs[]",
+      "contexts": [
+        "implicit",
+        "framed_general",
+        "framed_assigned"
+      ]
+    },
+    {
+      "id": "dimension-evidence-refs-duplicate",
+      "keyword": "uniqueItems",
+      "path": "stress_dimensions[].evidence_refs",
+      "contexts": [
+        "implicit",
+        "framed_general",
+        "framed_assigned"
+      ]
+    },
+    {
+      "id": "ballot-unit-ref-pattern",
+      "keyword": "pattern",
+      "path": "positions[].unit_ref",
+      "contexts": [
+        "framing_ballot"
+      ]
+    },
+    {
+      "id": "ballot-rationale-empty",
+      "keyword": "minLength",
+      "path": "positions[].rationale",
+      "contexts": [
+        "framing_ballot"
+      ]
+    },
+    {
+      "id": "ballot-amendment-ref-empty",
+      "keyword": "minLength",
+      "path": "boundary_amendments[].amendment_ref",
+      "contexts": [
+        "framing_ballot"
+      ]
+    },
+    {
+      "id": "ballot-amendment-statement-empty",
+      "keyword": "minLength",
+      "path": "boundary_amendments[].statement",
+      "contexts": [
+        "framing_ballot"
+      ]
+    },
+    {
+      "id": "ballot-amendment-rationale-empty",
+      "keyword": "minLength",
+      "path": "boundary_amendments[].rationale",
+      "contexts": [
+        "framing_ballot"
+      ]
+    },
+    {
+      "id": "ballot-motivating-units-empty",
+      "keyword": "minItems",
+      "path": "boundary_amendments[].motivating_unit_refs",
+      "contexts": [
+        "framing_ballot"
+      ]
+    },
+    {
+      "id": "ballot-motivating-units-duplicate",
+      "keyword": "uniqueItems",
+      "path": "boundary_amendments[].motivating_unit_refs",
+      "contexts": [
+        "framing_ballot"
+      ]
+    },
+    {
+      "id": "ballot-motivating-unit-pattern",
+      "keyword": "pattern",
+      "path": "boundary_amendments[].motivating_unit_refs[]",
+      "contexts": [
+        "framing_ballot"
+      ]
+    }
+  ],
+  "structural_owners": [
+    {
+      "context": "implicit",
+      "path": "candidates",
+      "keywords": [
+        "minItems=0",
+        "maxItems=4"
+      ],
+      "owner": "generation_projection"
+    },
+    {
+      "context": "framed_general",
+      "path": "candidates",
+      "keywords": [
+        "minItems=0",
+        "maxItems=2"
+      ],
+      "owner": "generation_projection"
+    },
+    {
+      "context": "framed_assigned",
+      "path": "candidates",
+      "keywords": [
+        "minItems=2",
+        "maxItems=2"
+      ],
+      "owner": "generation_projection"
+    },
+    {
+      "context": "framing_ballot",
+      "path": "positions",
+      "keywords": [
+        "maxItems=1000"
+      ],
+      "owner": "generation_projection_and_canonical_schema"
+    },
+    {
+      "context": "framing_ballot",
+      "path": "boundary_amendments",
+      "keywords": [
+        "maxItems=1"
+      ],
+      "owner": "generation_projection_canonical_schema_and_profile_admission"
+    },
+    {
+      "context": "framing_ballot",
+      "path": "major_effort",
+      "keywords": [
+        "max_selected=request.limits.max_major_effort_selections"
+      ],
+      "owner": "exact_stage_input_and_semantic_policy"
+    }
+  ],
+  "malformed_json": [
+    {
+      "authorship": "provider",
+      "expected_layer": "generation",
+      "expected_outcome": "projection_invalid"
+    },
+    {
+      "authorship": "operator",
+      "expected_layer": "canonical",
+      "expected_outcome": "canonical_invalid"
+    }
+  ]
+}

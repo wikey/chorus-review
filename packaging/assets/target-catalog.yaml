@@ -1,0 +1,36 @@
+catalog_version: 4
+clients:
+  - client_ref: controlled-fixture-client
+    wiring_kind: mcp_stdio
+    client_executable_path: /tmp/chorus-review-controlled-executor
+    client_declared_controls:
+      fixture_protocol: executor_request
+    submission_wiring:
+      stdin_source: executor_request
+      argv: ["{client_executable}", "{mcp_config}"]
+      mcp_config:
+        mcpServers:
+          chorus:
+            command: "{server_binary}"
+            args: ["mcp-submit", "{evidence_dir}", "{nonce}", "{schema_sha256}", "{lifetime_ms}"]
+    limits: {timeout_ms: 120000, term_grace_ms: 1000, max_stdout_bytes: 4194304, max_stderr_bytes: 4194304}
+    client_options: {}
+aliases:
+  - alias: generalist-primary
+    realization: {client_ref: controlled-fixture-client, model: controlled-generalist-v1, supported_projection_refs: [review-response-v1-shared-v2, grouping-response-v1-shared, framing-ballot-response-v1-shared, option-candidates-response-v1-shared, option-candidates-implicit-shared.v1, option-candidates-framed-general-shared.v1, option-candidates-framed-assigned-shared.v1, option-evaluations-response-v1-shared], dispatch_options: {same_prefix_follower_offset_ms: 5}}
+  - alias: systems-architect-primary
+    realization: {client_ref: controlled-fixture-client, model: controlled-architect-v1, supported_projection_refs: [review-response-v1-shared-v2, grouping-response-v1-shared, framing-ballot-response-v1-shared, option-candidates-response-v1-shared, option-candidates-implicit-shared.v1, option-candidates-framed-general-shared.v1, option-candidates-framed-assigned-shared.v1, option-evaluations-response-v1-shared], dispatch_options: {same_prefix_follower_offset_ms: 5}}
+  - alias: product-manager-primary
+    realization: {client_ref: controlled-fixture-client, model: controlled-product-v1, supported_projection_refs: [review-response-v1-shared-v2, grouping-response-v1-shared, framing-ballot-response-v1-shared, option-candidates-response-v1-shared, option-candidates-implicit-shared.v1, option-candidates-framed-general-shared.v1, option-candidates-framed-assigned-shared.v1, option-evaluations-response-v1-shared], dispatch_options: {same_prefix_follower_offset_ms: 5}}
+  - alias: documentation-writer-primary
+    realization: {client_ref: controlled-fixture-client, model: controlled-documentation-v1, supported_projection_refs: [review-response-v1-shared-v2, grouping-response-v1-shared, framing-ballot-response-v1-shared, option-candidates-response-v1-shared, option-candidates-implicit-shared.v1, option-candidates-framed-general-shared.v1, option-candidates-framed-assigned-shared.v1, option-evaluations-response-v1-shared], dispatch_options: {same_prefix_follower_offset_ms: 5}}
+  - alias: qa-contracts-primary
+    realization: {client_ref: controlled-fixture-client, model: controlled-qa-v1, supported_projection_refs: [review-response-v1-shared-v2, grouping-response-v1-shared, framing-ballot-response-v1-shared, option-candidates-response-v1-shared, option-candidates-implicit-shared.v1, option-candidates-framed-general-shared.v1, option-candidates-framed-assigned-shared.v1, option-evaluations-response-v1-shared], dispatch_options: {same_prefix_follower_offset_ms: 5}}
+  - alias: runtime-reliability-primary
+    realization: {client_ref: controlled-fixture-client, model: controlled-runtime-v1, supported_projection_refs: [review-response-v1-shared-v2, grouping-response-v1-shared, framing-ballot-response-v1-shared, option-candidates-response-v1-shared, option-candidates-implicit-shared.v1, option-candidates-framed-general-shared.v1, option-candidates-framed-assigned-shared.v1, option-evaluations-response-v1-shared], dispatch_options: {same_prefix_follower_offset_ms: 5}}
+  - alias: radical-pragmatist-primary
+    realization: {client_ref: controlled-fixture-client, model: controlled-pragmatist-v1, supported_projection_refs: [review-response-v1-shared-v2, grouping-response-v1-shared, framing-ballot-response-v1-shared, option-candidates-response-v1-shared, option-candidates-implicit-shared.v1, option-candidates-framed-general-shared.v1, option-candidates-framed-assigned-shared.v1, option-evaluations-response-v1-shared], dispatch_options: {same_prefix_follower_offset_ms: 5}}
+  - alias: security-research-primary
+    realization: {client_ref: controlled-fixture-client, model: controlled-runtime-v1, supported_projection_refs: [review-response-v1-shared-v2, grouping-response-v1-shared, framing-ballot-response-v1-shared, option-candidates-response-v1-shared, option-candidates-implicit-shared.v1, option-candidates-framed-general-shared.v1, option-candidates-framed-assigned-shared.v1, option-evaluations-response-v1-shared], dispatch_options: {same_prefix_follower_offset_ms: 5}}
+  - alias: engineering-manager-primary
+    realization: {client_ref: controlled-fixture-client, model: controlled-runtime-v1, supported_projection_refs: [review-response-v1-shared-v2, grouping-response-v1-shared, framing-ballot-response-v1-shared, option-candidates-response-v1-shared, option-candidates-implicit-shared.v1, option-candidates-framed-general-shared.v1, option-candidates-framed-assigned-shared.v1, option-evaluations-response-v1-shared], dispatch_options: {same_prefix_follower_offset_ms: 5}}

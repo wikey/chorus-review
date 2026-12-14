@@ -1,0 +1,1 @@
+{"call_plan_schema":"chorus-review.stage-call-plan.v1","ordered_calls":[{"follower_offset_ms":0,"leader_task_ref":"options-generate-001-systems_architect","task_ref":"options-generate-001-systems_architect"},{"follower_offset_ms":5,"leader_task_ref":"options-generate-001-systems_architect","task_ref":"options-generate-001-radical_pragmatist"}]}

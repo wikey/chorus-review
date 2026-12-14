@@ -1,0 +1,26 @@
+{
+  "$id": "contracts/chorus_review/terminal-evaluation.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "properties": {
+    "terminal_status": {
+      "title": "Terminal Status",
+      "type": "string"
+    },
+    "required_outputs_satisfied": {
+      "title": "Required Outputs Satisfied",
+      "type": "boolean"
+    },
+    "operator_visible_summary": {
+      "title": "Operator Visible Summary",
+      "type": "string"
+    }
+  },
+  "required": [
+    "terminal_status",
+    "required_outputs_satisfied",
+    "operator_visible_summary"
+  ],
+  "title": "TerminalEvaluationBody",
+  "type": "object"
+}

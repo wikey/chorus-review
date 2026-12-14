@@ -1,0 +1,58 @@
+# Example inference-client launch-profile registration
+# (chorus-review.client-launch-profile.v2; schema:
+# schemas/client-launch-profile-v2.schema.json).
+#
+# The profile pins the registered executable path, never a client digest or
+# version bound; per-attempt observed identity is evidence, not a gate.
+# Limits are process-custody bounds only: Chorus enforces no cost, token, or
+# spend budget.
+registration_schema: chorus-review.client-launch-profile.v2
+profiles:
+  - client_ref: controlled-fixture
+    wiring_kind: in_process_fixture
+    client_declared_controls: {}
+    submission_wiring: {}
+    limits: {timeout_ms: 120000, term_grace_ms: 1000, max_stdout_bytes: 4194304, max_stderr_bytes: 4194304}
+    client_options: {}
+  - client_ref: operator-claude
+    wiring_kind: mcp_stdio
+    client_executable_path: /home/operator/.local/share/claude/versions/current
+    client_declared_controls:
+      print_mode: true
+      output_format: json
+      permission_mode: dontAsk
+      built_in_tools: disabled
+      strict_mcp_config: true
+      setting_sources: ""
+      disable_slash_commands: true
+      session_persistence: false
+      allowed_tools: [mcp__chorus__submit_chorus_result]
+    submission_wiring:
+      # Rendered per attempt into the client's MCP configuration; the server
+      # binary path is the packaged product executable, and argv carries the
+      # attempt evidence directory, nonce, schema digest, and lifetime.
+      argv: ["{client_executable}", "-p", "--output-format", "json", "--permission-mode", "dontAsk", "--setting-sources", "", "--disable-slash-commands", "--no-session-persistence", "--strict-mcp-config", "--mcp-config", "{mcp_config}", "--tools", "", "--allowedTools", "mcp__chorus__submit_chorus_result"]
+      mcp_config:
+        mcpServers:
+          chorus:
+            command: "{server_binary}"
+            args: ["mcp-submit", "{evidence_dir}", "{nonce}", "{schema_sha256}", "{lifetime_ms}"]
+    limits: {timeout_ms: 900000, term_grace_ms: 2000, max_stdout_bytes: 16777216, max_stderr_bytes: 1048576}
+    client_options:
+      max_turns: "8"
+  - client_ref: operator-pi
+    wiring_kind: pi_extension
+    client_executable_path: /home/operator/.local/bin/pi
+    client_declared_controls:
+      no_session: true
+      no_extensions_except_forwarder: true
+      no_builtin_tools: true
+    submission_wiring:
+      argv: ["{client_executable}", "--no-extensions", "--extension", "{forwarder_shim}", "--no-builtin-tools", "--tools", "submit_chorus_result", "--no-session", "-p", "@{prompt_file}"]
+      mcp_config:
+        mcpServers:
+          chorus:
+            command: "{server_binary}"
+            args: ["mcp-submit", "{evidence_dir}", "{nonce}", "{schema_sha256}", "{lifetime_ms}"]
+    limits: {timeout_ms: 900000, term_grace_ms: 2000, max_stdout_bytes: 16777216, max_stderr_bytes: 1048576}
+    client_options: {}

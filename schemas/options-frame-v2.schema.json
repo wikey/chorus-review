@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chorus-review.local/schemas/options-frame-v2.schema.json",
+  "title": "Selected Options input authority",
+  "description": "The native authoring frame published from the one accepted Options answer: one unit per submitted complete Problem input, with no compiler package or factor wave.",
+  "$defs": {
+    "ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["blob_ref", "byte_length"],
+      "properties": {
+        "blob_ref": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "byte_length": {"type": "integer", "minimum": 0}
+      }
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "options_frame_schema",
+    "portfolio_ref",
+    "framing_output_ref",
+    "framing_input_ref",
+    "selection_ref",
+    "configuration_ref",
+    "framing_strategy",
+    "units",
+    "accepted_answer_ref",
+    "accepted_response_ref"
+  ],
+  "properties": {
+    "options_frame_schema": {"const": "chorus-review.options-frame.v2"},
+    "portfolio_ref": {"$ref": "#/$defs/ref"},
+    "framing_output_ref": {"$ref": "#/$defs/ref"},
+    "framing_input_ref": {"$ref": "#/$defs/ref"},
+    "selection_ref": {"$ref": "#/$defs/ref"},
+    "configuration_ref": {"$ref": "#/$defs/ref"},
+    "framing_strategy": {"const": "component_preserving_chorus"},
+    "accepted_response_ref": {"$ref": "#/$defs/ref"},
+    "units": {
+      "type": "array",
+      "minItems": 0,
+      "description": "One unit per submitted complete Problem input, in submitted order.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["unit_ref", "content_ref", "origin", "changes"],
+        "properties": {
+          "unit_ref": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The operator Problem identity of this unit."
+          },
+          "content_ref": {
+            "$ref": "#/$defs/ref",
+            "description": "The complete submitted problem-options-input-v1 value for that Problem."
+          },
+          "source_ref": {"$ref": "#/$defs/ref"},
+          "origin": {
+            "const": "operator_authored",
+            "description": "Every unit is admitted as operator-authored work."
+          },
+          "changes": {
+            "type": "array",
+            "maxItems": 0,
+            "description": "No compiler change operations exist on this frame."
+          }
+        }
+      }
+    },
+    "accepted_answer_ref": {"$ref": "#/$defs/ref"}
+  }
+}

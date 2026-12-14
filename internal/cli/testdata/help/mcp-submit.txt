@@ -1,0 +1,3 @@
+Usage: chorus-review mcp-submit EVIDENCE_DIR NONCE SCHEMA_SHA256 LIFETIME_MS
+
+Serves one MCP submission tool over standard input and output for one attempt. The inference client starts it according to the selected launch profile.

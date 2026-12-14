@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chorus-review.local/schemas/generation/semantic-framing-questions-v1.shared.schema.json",
+  "title": "Semantic Framing Questions",
+  "description": "Consequential unresolved judgment questions in authored order, with offered outcomes, attributed role positions and dependencies. An empty question list is valid. The presentation cap selects a prefix later and is not a result quota.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["questions"],
+  "properties": {
+    "questions": {"type": "array", "items": {"$ref": "#/$defs/question"}, "description": "The generated questions in authored order. A finding may receive no question, and distinct questions may concern the same finding."}
+  },
+  "$defs": {
+    "text": {"type": "string", "minLength": 1, "description": "Complete nonblank text, preserved as supplied."},
+    "finding_refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/text"},
+      "description": "Selected findings this question concerns. Distinct questions may name the same finding, and a finding may receive no question."
+    },
+    "support_refs": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/text"},
+      "description": "Supplied support aliases locating captured material for this statement. They express support, not finding coverage or proof. Empty is permitted."
+    },
+    "outcome": {
+      "description": "One offered outcome with its free-form stance, consequences, conditions and uncertainty.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["outcome_ref", "stance", "consequences", "conditions", "uncertainty"],
+      "properties": {
+        "outcome_ref": {"$ref": "#/$defs/text", "description": "Identity in the questionnaire's shared local namespace."},
+        "stance": {"$ref": "#/$defs/text", "description": "The offered position in plain text. No direction key or decisiveness classification exists."},
+        "consequences": {"type": "array", "items": {"$ref": "#/$defs/text"}, "description": "What following this outcome would produce, in authored order. Empty is permitted."},
+        "conditions": {"type": "array", "items": {"$ref": "#/$defs/text"}, "description": "Circumstances under which the consequences hold, in authored order. Empty is permitted."},
+        "uncertainty": {"$ref": "#/$defs/text", "description": "What remains unresolved or unknown in this outcome."}
+      }
+    },
+    "role_position": {
+      "description": "The generator's account of a named role's position, attributed to that role's captured ballots.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role_ref", "ballot_refs", "position", "qualifications"],
+      "properties": {
+        "role_ref": {"$ref": "#/$defs/text", "description": "The attributed role, named from the supplied ballot operands."},
+        "ballot_refs": {"type": "array", "items": {"$ref": "#/$defs/text"}, "description": "Supplied aliases for original ballots owned by the named role. They locate attribution and do not verify the generated restatement. Empty is permitted."},
+        "position": {"$ref": "#/$defs/text", "description": "The role's position in that role's own perspective."},
+        "qualifications": {"type": "array", "items": {"$ref": "#/$defs/text"}, "description": "Caveats retained with the position in authored order. Empty is permitted."}
+      }
+    },
+    "dependency": {
+      "description": "A different submitted question whose answer can affect this judgment under the stated condition.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["question_ref", "condition"],
+      "properties": {
+        "question_ref": {"$ref": "#/$defs/text", "description": "The other submitted question this question relates to."},
+        "condition": {"$ref": "#/$defs/text", "description": "Why or when the related question affects this judgment."}
+      }
+    },
+    "question": {
+      "description": "One consequential unresolved judgment the operator is asked to resolve.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["question_ref", "text", "premise", "asking_now_reason", "finding_refs", "support_refs", "offered_outcomes", "role_positions", "dependencies"],
+      "properties": {
+        "question_ref": {"$ref": "#/$defs/text", "description": "Identity in the questionnaire's shared local namespace."},
+        "text": {"$ref": "#/$defs/text", "description": "The question as presented to the operator."},
+        "premise": {"$ref": "#/$defs/text", "description": "The situation or assumptions the question asks the operator to consider. The operator may correct them."},
+        "asking_now_reason": {"$ref": "#/$defs/text", "description": "Why this judgment is consequential and unresolved now."},
+        "finding_refs": {"$ref": "#/$defs/finding_refs"},
+        "support_refs": {"$ref": "#/$defs/support_refs"},
+        "offered_outcomes": {"type": "array", "items": {"$ref": "#/$defs/outcome"}, "description": "Offered outcomes for this judgment, not an exhaustive or ranked menu. Empty is permitted."},
+        "role_positions": {"type": "array", "items": {"$ref": "#/$defs/role_position"}, "description": "Generated restatements of attributed role positions for this question. Empty is permitted."},
+        "dependencies": {"type": "array", "items": {"$ref": "#/$defs/dependency"}, "description": "Relationships to other submitted questions, in authored order. Cycles between questions are permitted. Empty is permitted."}
+      }
+    }
+  }
+}

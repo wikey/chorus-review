@@ -1,0 +1,74 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://chorus-review.local/schemas/inference-observation-v2.schema.json",
+  "title": "chorus-review.inference-observation.v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "wrapper_schema_version",
+    "wrapper_schema",
+    "executor_kind",
+    "parsed",
+    "availability",
+    "operation_outcome",
+    "model",
+    "schema_sha256",
+    "canonical_schema_sha256",
+    "projection_ref",
+    "generation_schema_sha256",
+    "generation_enforcement",
+    "generation_transformation",
+    "generation_enforcement_observability",
+    "designated_content_provenance"
+  ],
+  "properties": {
+    "schema_version": {"const": 2},
+    "wrapper_schema_version": {"const": 2},
+    "wrapper_schema": {"const": "chorus-review.inference-observation.v2"},
+    "executor_kind": {"enum": ["mcp_stdio", "pi_extension", "in_process_fixture"]},
+    "parsed": {"const": true},
+    "availability": {"enum": ["provider_content", "other_failure"]},
+    "operation_outcome": {"enum": ["succeeded", "failed"]},
+    "pre_inference_failure": {"enum": ["launch_refused", "wiring_failure"]},
+    "provider": {"type": "string", "minLength": 1},
+    "model": {"type": "string", "minLength": 1},
+    "api": {"type": "string", "minLength": 1},
+    "schema_sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "canonical_schema_sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "projection_ref": {"type": "string", "minLength": 1},
+    "generation_schema_sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "generation_enforcement": {"const": "submission_tool_v1"},
+    "generation_transformation": {"const": "none"},
+    "generation_enforcement_observability": {"const": "submission_record"},
+    "designated_content_provenance": {"const": "submission_record_arguments"},
+    "error_code": {"type": "string", "minLength": 1},
+    "provider_content": {"$ref": "#/definitions/content_ref"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"availability": {"const": "provider_content"}}},
+      "then": {
+        "properties": {"operation_outcome": {"const": "succeeded"}},
+        "required": ["provider_content"],
+        "not": {"anyOf": [{"required": ["error_code"]}, {"required": ["pre_inference_failure"]}]}
+      },
+      "else": {
+        "properties": {"operation_outcome": {"const": "failed"}},
+        "required": ["error_code"],
+        "not": {"required": ["provider_content"]}
+      }
+    }
+  ],
+  "definitions": {
+    "content_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["blob_ref", "byte_length"],
+      "properties": {
+        "blob_ref": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "byte_length": {"type": "integer", "minimum": 0}
+      }
+    }
+  }
+}

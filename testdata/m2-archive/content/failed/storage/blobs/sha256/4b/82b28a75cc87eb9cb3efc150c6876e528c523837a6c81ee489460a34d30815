@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chorus-review.dev/schemas/disposition-matrix-response-v1.schema.json",
+  "title": "Chorus Review disposition matrix response v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "disposition_response_schema",
+    "implementation_brief_ref",
+    "elements",
+    "revised_artifact_refs",
+    "diff_refs"
+  ],
+  "properties": {
+    "disposition_response_schema": {"const": "chorus-review.disposition-response.v1"},
+    "implementation_brief_ref": {
+      "const": "implementation-brief-000001"
+    },
+    "elements": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/row"}
+    },
+    "revised_artifact_refs": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/citation"}
+    },
+    "diff_refs": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/citation"}
+    }
+  },
+  "$defs": {
+    "citation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "value"],
+      "properties": {
+        "kind": {"enum": ["code", "commit", "issue", "owner", "decision"]},
+        "value": {"type": "string", "minLength": 1}
+      }
+    },
+    "risk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["risk_ref", "statement", "citations"],
+      "properties": {
+        "risk_ref": {
+          "type": "string",
+          "pattern": "^risk-[0-9]{6}$"
+        },
+        "statement": {"type": "string", "minLength": 1},
+        "citations": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/citation"}
+        }
+      }
+    },
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "element_ref",
+        "disposition",
+        "citations",
+        "remaining_risks",
+        "introduced_risks"
+      ],
+      "properties": {
+        "element_ref": {
+          "type": "string",
+          "pattern": "^element-[0-9]{6}$"
+        },
+        "disposition": {
+          "enum": [
+            "implemented",
+            "partially_implemented",
+            "not_implemented",
+            "skipped",
+            "deferred"
+          ]
+        },
+        "citations": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/citation"}
+        },
+        "remaining_risks": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/risk"}
+        },
+        "introduced_risks": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/risk"}
+        }
+      }
+    }
+  }
+}

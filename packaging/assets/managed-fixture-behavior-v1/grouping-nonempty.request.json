@@ -1,0 +1,171 @@
+{
+  "schema_version": 7,
+  "request_schema": "chorus-review.executor-request.v7",
+  "profile_id": "contrasto-fixture",
+  "focus_id": "design-review-fixture",
+  "role_id": "systems_architect",
+  "assignment_ref": {
+    "blob_ref": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "byte_length": 1
+  },
+  "assignment_decision_ref": {
+    "blob_ref": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "byte_length": 1
+  },
+  "construction_input_refs": [
+    {
+      "artifact_type": "chorus-review.fixture-vector-input.v1",
+      "content": {
+        "blob_ref": "sha256:b2a450c228293d6634b45a1476b6fd4245b717f31f585ef2cb7e5256b5e89618",
+        "byte_length": 36
+      }
+    }
+  ],
+  "target": {
+    "target_ref": "systems-architect-primary",
+    "client_ref": "managed-fixture-client",
+    "wiring_kind": "in_process_fixture",
+    "client": {
+      "client_ref": "managed-fixture-client",
+      "wiring_kind": "in_process_fixture",
+      "client_declared_controls": {},
+      "submission_wiring": {
+        "kind": "fixture"
+      },
+      "limits": {
+        "timeout_ms": 120000,
+        "term_grace_ms": 1000,
+        "max_stdout_bytes": 4194304,
+        "max_stderr_bytes": 4194304
+      },
+      "client_options": {}
+    },
+    "client_profile_sha256": "sha256:88e768ca495c7e85bb9daf7fca00f1bf28da69fba6ab689eac25a856e1f6ebf3",
+    "model": "managed-systems-architect-v1",
+    "supported_projection_refs": [
+      "review-response-v1-shared-v2",
+      "grouping-response-v1-shared",
+      "framing-ballot-response-v1-shared",
+      "option-candidates-response-v1-shared",
+      "option-candidates-implicit-shared.v1",
+      "option-candidates-framed-general-shared.v1",
+      "option-candidates-framed-assigned-shared.v1",
+      "option-evaluations-response-v1-shared"
+    ],
+    "model_options": {},
+    "dispatch_options": {
+      "same_prefix_follower_offset_ms": 5
+    }
+  },
+  "resolved_target_ref": {
+    "blob_ref": "sha256:e3ae269b48f6530e43adf5934e6febc3db4edbffccdda84f94d9d19fb01477b4",
+    "byte_length": 942
+  },
+  "response_contract": {
+    "artifact_type": "chorus-review.grouping-response.v1",
+    "sha256": "sha256:2622a684bf2c61098697bcc8f0ca86de35dfb92b84568fe9b47a96208c4d8cb7",
+    "tool_name": "submit_chorus_result",
+    "canonical_schema": "ewogICIkc2NoZW1hIjogImh0dHBzOi8vanNvbi1zY2hlbWEub3JnL2RyYWZ0LzIwMjAtMTIvc2NoZW1hIiwKICAiJGlkIjogImh0dHBzOi8vY2hvcnVzLXJldmlldy5kZXYvc2NoZW1hcy92NC1ncm91cGluZy1yZXNwb25zZS12MS5zY2hlbWEuanNvbiIsCiAgInR5cGUiOiAib2JqZWN0IiwKICAiYWRkaXRpb25hbFByb3BlcnRpZXMiOiBmYWxzZSwKICAicmVxdWlyZWQiOiBbCiAgICAidW5pdHMiCiAgXSwKICAicHJvcGVydGllcyI6IHsKICAgICJ1bml0cyI6IHsKICAgICAgInR5cGUiOiAiYXJyYXkiLAogICAgICAibWF4SXRlbXMiOiAxMDAwLAogICAgICAiaXRlbXMiOiB7CiAgICAgICAgInR5cGUiOiAib2JqZWN0IiwKICAgICAgICAiYWRkaXRpb25hbFByb3BlcnRpZXMiOiBmYWxzZSwKICAgICAgICAicmVxdWlyZWQiOiBbCiAgICAgICAgICAiZmluZGluZ19hbGlhc2VzIiwKICAgICAgICAgICJjYW5vbmljYWxfY29uY2VybiIsCiAgICAgICAgICAiZ3JvdXBpbmdfYmFzaXMiCiAgICAgICAgXSwKICAgICAgICAicHJvcGVydGllcyI6IHsKICAgICAgICAgICJmaW5kaW5nX2FsaWFzZXMiOiB7CiAgICAgICAgICAgICJ0eXBlIjogImFycmF5IiwKICAgICAgICAgICAgIm1pbkl0ZW1zIjogMSwKICAgICAgICAgICAgInVuaXF1ZUl0ZW1zIjogdHJ1ZSwKICAgICAgICAgICAgIml0ZW1zIjogewogICAgICAgICAgICAgICJ0eXBlIjogInN0cmluZyIsCiAgICAgICAgICAgICAgInBhdHRlcm4iOiAiXkYtWzAtOV17Nn0kIgogICAgICAgICAgICB9LAogICAgICAgICAgICAiZGVzY3JpcHRpb24iOiAiRXZlcnkgYWR2ZXJ0aXNlZCBmaW5kaW5nIGFsaWFzIGFzc2lnbmVkIHRvIHRoaXMgcmVtZWRpYXRpb24gdW5pdCwgZWFjaCBhcHBlYXJpbmcgaW4gZXhhY3RseSBvbmUgdW5pdC4iCiAgICAgICAgICB9LAogICAgICAgICAgImNhbm9uaWNhbF9jb25jZXJuIjogewogICAgICAgICAgICAidHlwZSI6ICJzdHJpbmciLAogICAgICAgICAgICAibWluTGVuZ3RoIjogMSwKICAgICAgICAgICAgImRlc2NyaXB0aW9uIjogIlRoZSBzaW5nbGUgc2hhcmVkIGNvbmNlcm4gdGhhdCBtYWtlcyB0aGUgYXNzaWduZWQgZmluZGluZ3Mgb25lIHJlbWVkaWF0aW9uIHVuaXQuIgogICAgICAgICAgfSwKICAgICAgICAgICJncm91cGluZ19iYXNpcyI6IHsKICAgICAgICAgICAgInR5cGUiOiAic3RyaW5nIiwKICAgICAgICAgICAgIm1pbkxlbmd0aCI6IDEsCiAgICAgICAgICAgICJkZXNjcmlwdGlvbiI6ICJXaHkgdGhlIGFzc2lnbmVkIGZpbmRpbmdzIHNob3VsZCBiZSBhZGRyZXNzZWQgdG9nZXRoZXIgcmF0aGVyIHRoYW4gYXMgc2VwYXJhdGUgdW5pdHMuIgogICAgICAgICAgfQogICAgICAgIH0sCiAgICAgICAgImRlc2NyaXB0aW9uIjogIk9uZSByZW1lZGlhdGlvbiB1bml0IGNvbnRhaW5pbmcgb25seSBpdHMgZmluZGluZyBhbGlhc2VzLCBjYW5vbmljYWwgY29uY2VybiwgYW5kIGdyb3VwaW5nIGJhc2lzLiIKICAgICAgfSwKICAgICAgImRlc2NyaXB0aW9uIjogIlRoZSBjb21wbGV0ZSBwYXJ0aXRpb24gb2YgcHJlc2VudGVkIGZpbmRpbmdzIGludG8gcmVtZWRpYXRpb24gdW5pdHM7IHVzZSBhbiBlbXB0eSBhcnJheSBvbmx5IHdoZW4gbm8gZmluZGluZ3Mgd2VyZSBwcmVzZW50ZWQuIgogICAgfQogIH0sCiAgImRlc2NyaXB0aW9uIjogIkEgY29tcGxldGUgZ3JvdXBpbmcgcmVzcG9uc2UgY29udGFpbmluZyBvbmx5IHJlbWVkaWF0aW9uIHVuaXRzLiIKfQo=",
+    "generation_projection": {
+      "projection_ref": "grouping-response-v1-shared",
+      "canonical_sha256": "sha256:2622a684bf2c61098697bcc8f0ca86de35dfb92b84568fe9b47a96208c4d8cb7",
+      "generation_schema_sha256": "sha256:3ea515638c38267cc843cdb42c91b21c07d9dcf433bd7bc1b251b58930e343e6",
+      "generation_schema": "ewogICJ0eXBlIjogIm9iamVjdCIsCiAgImFkZGl0aW9uYWxQcm9wZXJ0aWVzIjogZmFsc2UsCiAgInJlcXVpcmVkIjogWwogICAgInVuaXRzIgogIF0sCiAgInByb3BlcnRpZXMiOiB7CiAgICAidW5pdHMiOiB7CiAgICAgICJ0eXBlIjogImFycmF5IiwKICAgICAgIml0ZW1zIjogewogICAgICAgICJ0eXBlIjogIm9iamVjdCIsCiAgICAgICAgImFkZGl0aW9uYWxQcm9wZXJ0aWVzIjogZmFsc2UsCiAgICAgICAgInJlcXVpcmVkIjogWwogICAgICAgICAgImZpbmRpbmdfYWxpYXNlcyIsCiAgICAgICAgICAiY2Fub25pY2FsX2NvbmNlcm4iLAogICAgICAgICAgImdyb3VwaW5nX2Jhc2lzIgogICAgICAgIF0sCiAgICAgICAgInByb3BlcnRpZXMiOiB7CiAgICAgICAgICAiZmluZGluZ19hbGlhc2VzIjogewogICAgICAgICAgICAidHlwZSI6ICJhcnJheSIsCiAgICAgICAgICAgICJpdGVtcyI6IHsKICAgICAgICAgICAgICAidHlwZSI6ICJzdHJpbmciCiAgICAgICAgICAgIH0sCiAgICAgICAgICAgICJkZXNjcmlwdGlvbiI6ICJFdmVyeSBhZHZlcnRpc2VkIGZpbmRpbmcgYWxpYXMgYXNzaWduZWQgdG8gdGhpcyByZW1lZGlhdGlvbiB1bml0LCBlYWNoIGFwcGVhcmluZyBpbiBleGFjdGx5IG9uZSB1bml0LiIKICAgICAgICAgIH0sCiAgICAgICAgICAiY2Fub25pY2FsX2NvbmNlcm4iOiB7CiAgICAgICAgICAgICJ0eXBlIjogInN0cmluZyIsCiAgICAgICAgICAgICJkZXNjcmlwdGlvbiI6ICJUaGUgc2luZ2xlIHNoYXJlZCBjb25jZXJuIHRoYXQgbWFrZXMgdGhlIGFzc2lnbmVkIGZpbmRpbmdzIG9uZSByZW1lZGlhdGlvbiB1bml0LiIKICAgICAgICAgIH0sCiAgICAgICAgICAiZ3JvdXBpbmdfYmFzaXMiOiB7CiAgICAgICAgICAgICJ0eXBlIjogInN0cmluZyIsCiAgICAgICAgICAgICJkZXNjcmlwdGlvbiI6ICJXaHkgdGhlIGFzc2lnbmVkIGZpbmRpbmdzIHNob3VsZCBiZSBhZGRyZXNzZWQgdG9nZXRoZXIgcmF0aGVyIHRoYW4gYXMgc2VwYXJhdGUgdW5pdHMuIgogICAgICAgICAgfQogICAgICAgIH0sCiAgICAgICAgImRlc2NyaXB0aW9uIjogIk9uZSByZW1lZGlhdGlvbiB1bml0IGNvbnRhaW5pbmcgb25seSBpdHMgZmluZGluZyBhbGlhc2VzLCBjYW5vbmljYWwgY29uY2VybiwgYW5kIGdyb3VwaW5nIGJhc2lzLiIKICAgICAgfSwKICAgICAgImRlc2NyaXB0aW9uIjogIlRoZSBjb21wbGV0ZSBwYXJ0aXRpb24gb2YgcHJlc2VudGVkIGZpbmRpbmdzIGludG8gcmVtZWRpYXRpb24gdW5pdHM7IHVzZSBhbiBlbXB0eSBhcnJheSBvbmx5IHdoZW4gbm8gZmluZGluZ3Mgd2VyZSBwcmVzZW50ZWQuIgogICAgfQogIH0sCiAgImRlc2NyaXB0aW9uIjogIkEgY29tcGxldGUgZ3JvdXBpbmcgcmVzcG9uc2UgY29udGFpbmluZyBvbmx5IHJlbWVkaWF0aW9uIHVuaXRzLiIKfQo=",
+      "enforcement": "submission_tool_v1"
+    },
+    "model_call_binding": {
+      "binding_schema": "chorus-review.model-call-context-binding.v2",
+      "binding_ref": "grouping-binding.v1",
+      "context_ref": "grouping.v1",
+      "semantic_prompt_ref": "sha256:05c0c0398047ac77ab26982e1b2070ff815c341082f9ae028e9bf0d0b52c4eef",
+      "semantic_prompt_sha256": "sha256:568591d9aa568c8da07f712692218e9e47f58b9b30519e0133da386c214452ad",
+      "semantic_prompt_parts": [
+        {
+          "kind": "stage-prompt",
+          "identity": "[\"remediation-grouping-fixture\",\"1.0.0\"]",
+          "sha256": "sha256:720190e3e12995f4c9441ba7c51fd951c16c6a4afd5040cad11ae03994c73c80"
+        },
+        {
+          "kind": "response-authority",
+          "identity": "submit-chorus-result-authority.v1",
+          "sha256": "sha256:e0cb12c14fd69f67375b020c824338a143989cb3b4e06100309d37e591928a15"
+        }
+      ],
+      "canonical_schema_ref": "chorus-review.grouping-response.v1",
+      "canonical_decoder_ref": "grouping-canonical-decoder.v1",
+      "generation_projection_ref": "grouping-response-v1-shared",
+      "semantic_validator_ref": "grouping-semantic-validator.v1",
+      "semantic_policy_ref": "grouping-semantic-policy.v1",
+      "semantic_policy_sha256": "sha256:5a94ad3dd7c50baf4aa3c890223ffc4c1e8c9bd41e8a87a1e0d43eb2158acb47",
+      "semantic_policy": "eyJwb2xpY3lfc2NoZW1hIjoiY2hvcnVzLXJldmlldy5zZW1hbnRpYy1wb2xpY3kudjEiLCJwb2xpY3lfcmVmIjoiZ3JvdXBpbmctc2VtYW50aWMtcG9saWN5LnYxIiwiY29udGV4dF9yZWYiOiJncm91cGluZy52MSIsInZhbGlkYXRvcl9yZWYiOiJncm91cGluZy1zZW1hbnRpYy12YWxpZGF0b3IudjEiLCJydWxlX2NsYXNzZXMiOlsiY29tcGxldGVfZmluZGluZ19wYXJ0aXRpb24iLCJrbm93bl91bmlxdWVfYWxpYXNlcyIsInNhbWVfZmluZGluZ190eXBlIl19"
+    }
+  },
+  "configuration_resolution_ref": {
+    "blob_ref": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+    "byte_length": 1
+  },
+  "canonical_response_contract_ref": {
+    "blob_ref": "sha256:2622a684bf2c61098697bcc8f0ca86de35dfb92b84568fe9b47a96208c4d8cb7",
+    "byte_length": 1727
+  },
+  "generation_projection_ref": {
+    "blob_ref": "sha256:3ea515638c38267cc843cdb42c91b21c07d9dcf433bd7bc1b251b58930e343e6",
+    "byte_length": 1403
+  },
+  "response_authority_ref": {
+    "blob_ref": "sha256:e0cb12c14fd69f67375b020c824338a143989cb3b4e06100309d37e591928a15",
+    "byte_length": 273
+  },
+  "reusable_prefix_parts": [
+    {
+      "kind": "review",
+      "part_ref": "stage-prompt",
+      "semantic_identity": "[\"remediation-grouping-fixture\",\"1.0.0\"]",
+      "content": "UGFydGl0aW9uIGV2ZXJ5IGFkdmVydGlzZWQgZmluZGluZyBleGFjdGx5IG9uY2UgaW50byBzYW1lLXR5cGUgcmVtZWRpYXRpb24gdW5pdHMuIFVzZSBzdWdnZXN0ZWQgYWN0aW9uIGFzIHRoZSBzdHJvbmdlc3QgZ3JvdXBpbmcgc2lnbmFsIGFuZCByYXRpb25hbGUgdG8gc2VwYXJhdGUgc3VwZXJmaWNpYWxseSBzaW1pbGFyIGFjdGlvbnMuIERvIG5vdCBpbmZlciByb2xlLCBzZXZlcml0eSwgYXV0aG9yaXR5LCBvciBpbXBsZW1lbnRhdGlvbiBhcHByb3ZhbC4K"
+    }
+  ],
+  "request_suffix_parts": [
+    {
+      "kind": "section-boundary",
+      "part_ref": "stage-role-boundary",
+      "content": "CgpSb2xlIGxlbnM6Cg=="
+    },
+    {
+      "kind": "role-instruction",
+      "part_ref": "stage-role-instruction",
+      "content": "UmV2aWV3IGFyY2hpdGVjdHVyZSBib3VuZGFyaWVzLCBzdGF0ZSBvd25lcnNoaXAsIGFuZCBzdHJ1Y3R1cmFsIGZlYXNpYmlsaXR5Lgo="
+    },
+    {
+      "kind": "section-boundary",
+      "part_ref": "stage-input-boundary",
+      "content": "CgpTdGFnZSBpbnB1dDoK"
+    },
+    {
+      "kind": "source-content",
+      "part_ref": "stage-input:fixture-vector",
+      "content": "eyJmaXh0dXJlX2Nhc2UiOiJncm91cGluZy1ub25lbXB0eSJ9"
+    },
+    {
+      "kind": "response-authority",
+      "part_ref": "stage-response-authority",
+      "semantic_identity": "submit-chorus-result-authority.v1",
+      "content": "CgpJbnZva2UgYHN1Ym1pdF9jaG9ydXNfcmVzdWx0YCBleGFjdGx5IG9uY2UgYW5kIGZvbGxvdyBpdHMgcGFyYW1ldGVyIHNjaGVtYSBleGFjdGx5LiBSZXR1cm4gb25seSB0aGF0IHRvb2wgY2FsbCwgd2l0aCBubyBhc3Npc3RhbnQgcHJvc2UuIFByZXNlcnZlIEpTT04gdHlwZXM6IGFycmF5cyBjb250YWluIGRpcmVjdCBzY2hlbWEgdmFsdWVzLCBub3QgSlNPTi1lbmNvZGVkIHN0cmluZ3MuIERvIG5vdCBhZGQgYW5vdGhlciB3cmFwcGVyIGFyb3VuZCB0aGUgc2NoZW1hIHJvb3Qu"
+    }
+  ],
+  "source_aliases": [],
+  "sources": [],
+  "rendered_reusable_prefix": "UGFydGl0aW9uIGV2ZXJ5IGFkdmVydGlzZWQgZmluZGluZyBleGFjdGx5IG9uY2UgaW50byBzYW1lLXR5cGUgcmVtZWRpYXRpb24gdW5pdHMuIFVzZSBzdWdnZXN0ZWQgYWN0aW9uIGFzIHRoZSBzdHJvbmdlc3QgZ3JvdXBpbmcgc2lnbmFsIGFuZCByYXRpb25hbGUgdG8gc2VwYXJhdGUgc3VwZXJmaWNpYWxseSBzaW1pbGFyIGFjdGlvbnMuIERvIG5vdCBpbmZlciByb2xlLCBzZXZlcml0eSwgYXV0aG9yaXR5LCBvciBpbXBsZW1lbnRhdGlvbiBhcHByb3ZhbC4K",
+  "rendered_request": "UGFydGl0aW9uIGV2ZXJ5IGFkdmVydGlzZWQgZmluZGluZyBleGFjdGx5IG9uY2UgaW50byBzYW1lLXR5cGUgcmVtZWRpYXRpb24gdW5pdHMuIFVzZSBzdWdnZXN0ZWQgYWN0aW9uIGFzIHRoZSBzdHJvbmdlc3QgZ3JvdXBpbmcgc2lnbmFsIGFuZCByYXRpb25hbGUgdG8gc2VwYXJhdGUgc3VwZXJmaWNpYWxseSBzaW1pbGFyIGFjdGlvbnMuIERvIG5vdCBpbmZlciByb2xlLCBzZXZlcml0eSwgYXV0aG9yaXR5LCBvciBpbXBsZW1lbnRhdGlvbiBhcHByb3ZhbC4KCgpSb2xlIGxlbnM6ClJldmlldyBhcmNoaXRlY3R1cmUgYm91bmRhcmllcywgc3RhdGUgb3duZXJzaGlwLCBhbmQgc3RydWN0dXJhbCBmZWFzaWJpbGl0eS4KCgpTdGFnZSBpbnB1dDoKeyJmaXh0dXJlX2Nhc2UiOiJncm91cGluZy1ub25lbXB0eSJ9CgpJbnZva2UgYHN1Ym1pdF9jaG9ydXNfcmVzdWx0YCBleGFjdGx5IG9uY2UgYW5kIGZvbGxvdyBpdHMgcGFyYW1ldGVyIHNjaGVtYSBleGFjdGx5LiBSZXR1cm4gb25seSB0aGF0IHRvb2wgY2FsbCwgd2l0aCBubyBhc3Npc3RhbnQgcHJvc2UuIFByZXNlcnZlIEpTT04gdHlwZXM6IGFycmF5cyBjb250YWluIGRpcmVjdCBzY2hlbWEgdmFsdWVzLCBub3QgSlNPTi1lbmNvZGVkIHN0cmluZ3MuIERvIG5vdCBhZGQgYW5vdGhlciB3cmFwcGVyIGFyb3VuZCB0aGUgc2NoZW1hIHJvb3Qu",
+  "fixture_execution_binding": {
+    "target_catalog_source": "verified_fixture",
+    "target_catalog_ref": {
+      "blob_ref": "sha256:378598d857dcde7cfe50661669103849b77714e5d3397a83da185efd76e71cb0",
+      "byte_length": 5996
+    },
+    "manifest_ref": {
+      "blob_ref": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "byte_length": 1
+    },
+    "behavior_identity": "chorus-review.managed-fixture-behavior.v1"
+  }
+}

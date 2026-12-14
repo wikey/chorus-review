@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "scope": "go-composition-decision-spike",
+  "active_engineer_hours": 0,
+  "elapsed_engineer_days": 0,
+  "active_time_by_slice": {},
+  "measured_loc": {
+    "executor": 0,
+    "store": 0,
+    "normalization": 0,
+    "composition": 0,
+    "total": 0
+  },
+  "asset_loc": {},
+  "direct_dependencies": [
+    "github.com/santhosh-tekuri/jsonschema/v6@v6.0.3",
+    "go.yaml.in/yaml/v3@v3.0.5",
+    "golang.org/x/sys@v0.47.0"
+  ],
+  "structured_output": {
+    "attempts": 0,
+    "strict_successes": 0
+  },
+  "checks": [
+    {"id": "strict_yaml", "status": "not_run", "evidence": [], "detail": ""},
+    {"id": "polymorphic_schema", "status": "not_run", "evidence": [], "detail": ""},
+    {"id": "canonical_envelope", "status": "not_run", "evidence": [], "detail": ""},
+    {"id": "executor_failure_matrix", "status": "not_run", "evidence": [], "detail": ""},
+    {"id": "live_claude_journey", "status": "not_run", "evidence": [], "detail": ""},
+    {"id": "structured_output_matrix", "status": "not_run", "evidence": [], "detail": ""},
+    {"id": "normalization_vectors", "status": "not_run", "evidence": [], "detail": ""},
+    {"id": "atomic_failure_matrix", "status": "not_run", "evidence": [], "detail": ""},
+    {"id": "cache_byte_equality", "status": "not_run", "evidence": [], "detail": ""},
+    {"id": "cli_transcripts", "status": "not_run", "evidence": [], "detail": ""},
+    {"id": "listen_read_only", "status": "not_run", "evidence": [], "detail": ""},
+    {"id": "fork_source_unchanged", "status": "not_run", "evidence": [], "detail": ""},
+    {"id": "go_test", "status": "not_run", "evidence": [], "detail": ""},
+    {"id": "go_race", "status": "not_run", "evidence": [], "detail": ""},
+    {"id": "go_vet", "status": "not_run", "evidence": [], "detail": ""},
+    {"id": "linux_amd64_cgo0", "status": "not_run", "evidence": [], "detail": ""},
+    {"id": "linux_arm64_cgo0", "status": "not_run", "evidence": [], "detail": ""},
+    {"id": "carbon_state_cli_smoke", "status": "not_run", "evidence": [], "detail": ""},
+    {"id": "spike_loc", "status": "not_run", "evidence": [], "detail": ""},
+    {"id": "slice_loc", "status": "not_run", "evidence": [], "detail": ""},
+    {"id": "dependency_ceiling", "status": "not_run", "evidence": [], "detail": ""},
+    {"id": "active_time", "status": "not_run", "evidence": [], "detail": ""},
+    {"id": "full_projection", "status": "not_run", "evidence": [], "detail": ""},
+    {"id": "component_projection", "status": "not_run", "evidence": [], "detail": ""},
+    {"id": "documentation_ratio", "status": "not_run", "evidence": [], "detail": ""},
+    {"id": "spike_scope", "status": "not_run", "evidence": [], "detail": ""},
+    {"id": "no_production_hybrid", "status": "not_run", "evidence": [], "detail": ""},
+    {"id": "refusal_rule_scan", "status": "not_run", "evidence": [], "detail": ""},
+    {"id": "economics", "status": "not_run", "evidence": [], "detail": ""}
+  ],
+  "documentation_ratio": {
+    "planning_tracked_text_lines": 0,
+    "rewrite_tracked_text_lines": 0
+  },
+  "full_projection": {
+    "total": 6490,
+    "components": {
+      "config_and_catalogs": {"baseline": 360, "proxy_targets": {"internal/config": 100}, "measured": {}, "ratio": 1, "projected_lines": 360},
+      "executor_and_process_protocol": {"baseline": 520, "proxy_targets": {"internal/executor": 225}, "measured": {}, "ratio": 1, "projected_lines": 520},
+      "blob_cache_spine_log_store": {"baseline": 660, "proxy_targets": {"internal/store": 270}, "measured": {}, "ratio": 1, "projected_lines": 660},
+      "runner_and_review_fanout": {"baseline": 610, "proxy_targets": {"internal/probe": 90}, "measured": {}, "ratio": 1, "projected_lines": 610},
+      "normalization_grounding_anchoring_atomizer": {"baseline": 700, "proxy_targets": {"internal/normalize": 300}, "measured": {}, "ratio": 1, "projected_lines": 700},
+      "framing_ballot_and_deterministic_diff": {"baseline": 380, "proxy_targets": {}, "measured": {}, "ratio": 1, "projected_lines": 380},
+      "steelman_generation_and_cross_evaluation": {"baseline": 820, "proxy_targets": {}, "measured": {}, "ratio": 1, "projected_lines": 820},
+      "goal_contract_and_adapters": {"baseline": 300, "proxy_targets": {}, "measured": {}, "ratio": 1, "projected_lines": 300},
+      "operator_loop": {"baseline": 680, "proxy_targets": {"internal/store": 270, "internal/render": 65, "cmd/chorus-review-spike": 25}, "measured": {}, "ratio": 1, "projected_lines": 680},
+      "cli_plumbing": {"baseline": 260, "proxy_targets": {"cmd/chorus-review-spike": 25}, "measured": {}, "ratio": 1, "projected_lines": 260},
+      "progress_report_presentation": {"baseline": 520, "proxy_targets": {"internal/render": 65}, "measured": {}, "ratio": 1, "projected_lines": 520},
+      "terminal_and_disposition_matrix": {"baseline": 200, "proxy_targets": {}, "measured": {}, "ratio": 1, "projected_lines": 200},
+      "evaluation_gate_specific_code": {"baseline": 480, "proxy_targets": {"internal/decision": 65}, "measured": {}, "ratio": 1, "projected_lines": 480}
+    }
+  },
+  "environment": {},
+  "economics_input_sha256": "sha256:dea724865b797b9e86511b5a773a2728f0105ff87977d0d86f9b1adb52757a0d",
+  "economics": {
+    "maintenance_horizon_years": 5,
+    "expected_savings_engineer_days_per_year": 9
+  }
+}

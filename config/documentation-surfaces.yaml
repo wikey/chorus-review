@@ -1,0 +1,39 @@
+version: 1
+aggregate_max_lines: 3500
+current_baseline_paths:
+  - README.md
+  - docs/README.md
+  - docs/agent-operating-instructions.md
+  - docs/operator-guide.md
+  - docs/review-workflow.md
+  - docs/configuration-reference.md
+  - docs/inference-clients.md
+  - docs/recovery-and-evidence.md
+  - docs/developer-guide.md
+  - docs/architecture.md
+  - docs/documentation-workflow.md
+surfaces:
+  - path: README.md
+    max_lines: 300
+  - path: docs/README.md
+    max_lines: 180
+  - path: docs/agent-operating-instructions.md
+    max_lines: 110
+  - path: docs/operator-guide.md
+    max_lines: 390
+  - path: docs/review-workflow.md
+    max_lines: 450
+  - path: docs/configuration-reference.md
+    max_lines: 350
+  - path: docs/inference-clients.md
+    max_lines: 300
+  - path: docs/recovery-and-evidence.md
+    max_lines: 350
+  - path: docs/developer-guide.md
+    max_lines: 450
+  - path: docs/architecture.md
+    max_lines: 350
+  - path: docs/documentation-workflow.md
+    max_lines: 220
+  - path: docs/quickstart.md
+    max_lines: 50

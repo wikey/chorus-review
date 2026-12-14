@@ -1,0 +1,2528 @@
+registry_version: 1
+contracts:
+  - response_contract_id: canonical-review-findings
+    response_contract_version: 1.0.0
+    response_contract_sha256: 25d2d58cea207697b06f276b82c906ec8d147ad1e6a6b47ef460aa3ef86c8c49
+    stage_key: review
+    parser_policy: repairable_json_object
+    repair_policy: review_normalization_ladder
+    deterministic_validator_ref: review/review_finding_grounding@1.0.0
+    validation_owner: review
+    normalization_constraints:
+      no_fabrication_required: true
+      source_supported_fields: ["findings[].evidence[].quote"]
+      forbidden_fabricated_fields: ["findings[].evidence", "findings[].source_refs"]
+      support_reference_fields: ["findings[].evidence[].artifact_id"]
+      unsupported_value_path: schema_validation_failed
+    instruction_block: |-
+      Return exactly one JSON object with a findings array.
+      Each finding must include title, rationale, evidence, and suggested_action. Defects must include severity; misalignments must omit severity.
+      Each finding must classify finding_type as defect or misalignment and include anchor, straining_property, and no_concrete_defect.
+      A defect has no_concrete_defect=false and straining_property=null; its anchor may be null for deferred mapping.
+      A misalignment has one supplied operating-context A# anchor, a non-empty straining_property, and no_concrete_defect=true.
+      Misalignments are supplementary: do not replace, merge, or suppress concrete defects.
+    shape:
+      type: object
+      required: [findings]
+      properties:
+        findings:
+          type: array
+          items:
+            type: object
+            required: [title, rationale, evidence, suggested_action, finding_type, straining_property, no_concrete_defect]
+            properties:
+              severity: {type: string, enum: [critical, high, medium, low, info, warning]}
+              title: {type: string, minLength: 1}
+              rationale: {type: string, minLength: 1}
+              evidence: {type: array, minItems: 1}
+              suggested_action: {type: string, minLength: 1}
+              finding_type: {type: string, enum: [defect, misalignment]}
+              anchor:
+                anyOf:
+                  - {type: string, pattern: '^A[1-9][0-9]*$'}
+                  - {type: "null"}
+              straining_property:
+                anyOf:
+                  - {type: string, minLength: 1}
+                  - {type: "null"}
+              no_concrete_defect: {type: boolean}
+            allOf:
+              - if: {properties: {finding_type: {const: defect}}}
+                then: {required: [severity]}
+              - if: {properties: {finding_type: {const: misalignment}}}
+                then: {required: [anchor], not: {required: [severity]}}
+    provider_hint_policy:
+      structured_output_allowed: true
+      hidden_reask_allowed: false
+  - response_contract_id: canonical-review-findings
+    response_contract_version: 1.1.0
+    response_contract_sha256: 09af9b4b137b8a149d93a1c03cb4019374db0ab006b648b3724e4ba54277e77a
+    stage_key: review
+    parser_policy: repairable_json_object
+    repair_policy: review_normalization_ladder
+    deterministic_validator_ref: review/review_finding_grounding@1.0.0
+    validation_owner: review
+    normalization_constraints:
+      no_fabrication_required: true
+      source_supported_fields: ["findings[].evidence[].quote"]
+      forbidden_fabricated_fields: ["findings[].evidence", "findings[].source_refs"]
+      support_reference_fields: ["findings[].evidence[].artifact_id"]
+      unsupported_value_path: schema_validation_failed
+    instruction_block: |-
+      Return exactly one JSON object with a findings array.
+      Each finding must include title, rationale, evidence, and suggested_action. Defects must include severity; misalignments must omit severity.
+      Each finding must classify finding_type as defect or misalignment and include anchor, straining_property, and no_concrete_defect.
+      A defect has no_concrete_defect=false and straining_property=null; its anchor may be null for deferred mapping.
+      A misalignment has one supplied operating-context A# anchor, a non-empty straining_property, and no_concrete_defect=true.
+      Misalignments are supplementary: do not replace, merge, or suppress concrete defects.
+      The optional constitutional_alignment block is allowed only when the supplied catalog contains its exact clause_ref; omit the block when the catalog is absent or empty.
+      A constitutional_alignment block must cite non-constitution planning evidence by index. It is an allegation, not adjudication.
+    shape:
+      type: object
+      required: [findings]
+      properties:
+        findings:
+          type: array
+          items:
+            type: object
+            required: [title, rationale, evidence, suggested_action, finding_type, straining_property, no_concrete_defect]
+            properties:
+              severity: {type: string, enum: [critical, high, medium, low, info, warning]}
+              title: {type: string, minLength: 1}
+              rationale: {type: string, minLength: 1}
+              evidence: {type: array, minItems: 1}
+              suggested_action: {type: string, minLength: 1}
+              finding_type: {type: string, enum: [defect, misalignment]}
+              anchor:
+                anyOf:
+                  - {type: string, pattern: '^A[1-9][0-9]*$'}
+                  - {type: "null"}
+              straining_property:
+                anyOf:
+                  - {type: string, minLength: 1}
+                  - {type: "null"}
+              no_concrete_defect: {type: boolean}
+              constitutional_alignment:
+                type: object
+                additionalProperties: false
+                required: [clause_ref, contradiction, planning_evidence_indexes]
+                properties:
+                  clause_ref: {type: string, pattern: '^constitution-clause-[0-9a-f]{64}$'}
+                  contradiction: {type: string, minLength: 1}
+                  planning_evidence_indexes:
+                    type: array
+                    minItems: 1
+                    uniqueItems: true
+                    items: {type: integer, minimum: 0}
+            allOf:
+              - if: {properties: {finding_type: {const: defect}}}
+                then: {required: [severity]}
+              - if: {properties: {finding_type: {const: misalignment}}}
+                then: {required: [anchor], not: {required: [severity]}}
+              - if: {properties: {finding_type: {const: misalignment}}}
+                then: {not: {required: [constitutional_alignment]}}
+    provider_hint_policy:
+      structured_output_allowed: true
+      hidden_reask_allowed: false
+  - response_contract_id: canonical-review-findings
+    response_contract_version: 2.0.0
+    response_contract_sha256: 6ece954bb15a9a6256fb9f297723fe6fdaf6bdaa10cbb845624bbfd9613a5b77
+    stage_key: review
+    parser_policy: repairable_json_object
+    repair_policy: no_repair
+    deterministic_validator_ref: review/typed_review_finding_grounding@2.0.0
+    validation_owner: review
+    normalization_constraints:
+      no_fabrication_required: true
+      source_supported_fields: ["findings[].evidence[].quote"]
+      forbidden_fabricated_fields: ["findings[].evidence", "findings[].source_refs"]
+      support_reference_fields: ["findings[].evidence[].artifact_id"]
+      unsupported_value_path: schema_validation_failed
+    instruction_block: |-
+      Return exactly one JSON object with a findings array.
+      Every finding must declare typed_finding_authority_version=1 and include title, one 1-280 character concise_concern sentence, rationale, evidence, suggested_action, and finding_type.
+      A defect includes severity, omits context_anchor and straining_property, and may select an optional constitutional_alignment using one supplied C# clause alias.
+      A misalignment omits severity and constitutional_alignment and includes one supplied operating-context A# context_anchor plus a non-empty straining_property.
+      Omit fields that do not belong to the selected finding type. Do not emit null placeholders, no_concrete_defect, anchor, or resolved_authority_anchor.
+      Misalignments are supplementary: do not replace, merge, or suppress concrete defects.
+    shape:
+      type: object
+      additionalProperties: false
+      required: [findings]
+      properties:
+        findings:
+          type: array
+          items:
+            discriminator: {propertyName: finding_type}
+            oneOf:
+              - type: object
+                additionalProperties: false
+                required: [typed_finding_authority_version, finding_type, title, concise_concern, rationale, evidence, suggested_action, severity]
+                properties:
+                  typed_finding_authority_version: {type: integer, const: 1}
+                  finding_type: {type: string, const: defect}
+                  title: {type: string, minLength: 1, pattern: '.*\S.*'}
+                  concise_concern: {type: string, minLength: 1, maxLength: 280, pattern: '.*\S.*'}
+                  rationale: {type: string, minLength: 1, pattern: '.*\S.*'}
+                  evidence: {type: array, minItems: 1}
+                  suggested_action: {type: string, minLength: 1, pattern: '.*\S.*'}
+                  severity: {type: string, enum: [critical, high, medium, low, info, warning]}
+                  constitutional_alignment:
+                    type: object
+                    additionalProperties: false
+                    required: [clause_ref, contradiction, planning_evidence_indexes]
+                    properties:
+                      clause_ref: {type: string, pattern: '^C[0-9]{2,}$'}
+                      contradiction: {type: string, minLength: 1, pattern: '.*\S.*'}
+                      planning_evidence_indexes:
+                        type: array
+                        minItems: 1
+                        uniqueItems: true
+                        items: {type: integer, minimum: 0}
+              - type: object
+                additionalProperties: false
+                required: [typed_finding_authority_version, finding_type, title, concise_concern, rationale, evidence, suggested_action, context_anchor, straining_property]
+                properties:
+                  typed_finding_authority_version: {type: integer, const: 1}
+                  finding_type: {type: string, const: misalignment}
+                  title: {type: string, minLength: 1, pattern: '.*\S.*'}
+                  concise_concern: {type: string, minLength: 1, maxLength: 280, pattern: '.*\S.*'}
+                  rationale: {type: string, minLength: 1, pattern: '.*\S.*'}
+                  evidence: {type: array, minItems: 1}
+                  suggested_action: {type: string, minLength: 1, pattern: '.*\S.*'}
+                  context_anchor: {type: string, pattern: '^A[0-9]{2,}$'}
+                  straining_property: {type: string, minLength: 1, pattern: '.*\S.*'}
+    provider_hint_policy:
+      structured_output_allowed: true
+      hidden_reask_allowed: false
+  - response_contract_id: canonical-review-findings
+    response_contract_version: 2.1.0
+    response_contract_sha256: 65d49144dd1c7e61bd205f832442e26c6300440f0a07f3ac8da3eb7777bf961f
+    stage_key: review
+    parser_policy: repairable_json_object
+    repair_policy: no_repair
+    deterministic_validator_ref: review/typed_review_finding_grounding@2.1.0
+    validation_owner: review
+    normalization_constraints:
+      no_fabrication_required: true
+      source_supported_fields: ["findings[].evidence[].quote"]
+      forbidden_fabricated_fields: ["findings[].evidence", "findings[].source_refs"]
+      support_reference_fields: ["findings[].evidence[].artifact_id"]
+      unsupported_value_path: schema_validation_failed
+    instruction_block: |-
+      Return exactly one JSON object with a findings array and no prose outside it.
+      Every finding must declare typed_finding_authority_version=1 and include title, one 1-280 character concise_concern sentence, rationale, non-empty source-backed evidence, suggested_action, and finding_type.
+      A defect includes severity, omits context_anchor and straining_property, and may select an optional constitutional_alignment using one supplied C# clause alias.
+      A misalignment omits severity and constitutional_alignment and includes one supplied operating-context A# context_anchor plus a non-empty straining_property.
+      Omit fields that do not belong to the selected finding type. Do not emit null placeholders, no_concrete_defect, anchor, resolved authority, or harness bookkeeping fields.
+      Misalignments are supplementary: do not replace, merge, or suppress concrete defects. Return an empty findings array when no source-backed issue meets the review bar.
+    shape: {}
+    schema_provider_ref: chorus_review.normalization:typed_review_findings_schema
+    structural_engine: jsonschema_draft_2020_12_v2
+    structural_dialect: https://json-schema.org/draft/2020-12/schema
+    semantic_constraint_ids: [typed_review_findings_valid]
+    output_field_ownership:
+      /findings: model_semantic
+      /findings/*/concise_concern: model_semantic
+      /findings/*/constitutional_alignment: model_semantic
+      /findings/*/constitutional_alignment/clause_ref: request_alias
+      /findings/*/constitutional_alignment/contradiction: model_semantic
+      /findings/*/constitutional_alignment/planning_evidence_indexes: model_semantic
+      /findings/*/context_anchor: request_alias
+      /findings/*/evidence: model_semantic
+      /findings/*/finding_type: model_semantic
+      /findings/*/rationale: model_semantic
+      /findings/*/severity: model_semantic
+      /findings/*/straining_property: model_semantic
+      /findings/*/suggested_action: model_semantic
+      /findings/*/title: model_semantic
+      /findings/*/typed_finding_authority_version: model_semantic
+      /findings/*/evidence_refs: harness_derived
+      /findings/*/evidence_support: harness_derived
+      /findings/*/finding_id: harness_derived
+      /findings/*/source_provider_result_id: harness_derived
+      /findings/*/source_raw_output_artifact_id: harness_derived
+      /findings/*/normalized_output_artifact_id: harness_derived
+      /findings/*/constitutional_alignment/status: harness_derived
+      /findings/*/constitutional_alignment/planning_evidence_refs: harness_derived
+      /findings/*/constitutional_alignment/modality: harness_derived
+      /findings/*/constitutional_alignment/quote: harness_derived
+      /findings/*/constitutional_alignment/heading_path: harness_derived
+      /findings/*/constitutional_alignment/line_range: harness_derived
+      /findings/*/constitutional_alignment/modal_utf8_offset: harness_derived
+      /findings/*/constitutional_alignment/source_artifact_id: harness_derived
+      /findings/*/constitutional_alignment/source_content_sha256: harness_derived
+      /findings/*/constitutional_alignment/clause_registry_id: harness_derived
+      /findings/*/constitutional_alignment/clause_registry_content_sha256: harness_derived
+      /findings/*/constitutional_alignment/parent_anchor: harness_derived
+    harness_derived_fields:
+      - /findings/*/evidence_refs
+      - /findings/*/evidence_support
+      - /findings/*/finding_id
+      - /findings/*/source_provider_result_id
+      - /findings/*/source_raw_output_artifact_id
+      - /findings/*/normalized_output_artifact_id
+      - /findings/*/constitutional_alignment/status
+      - /findings/*/constitutional_alignment/planning_evidence_refs
+      - /findings/*/constitutional_alignment/modality
+      - /findings/*/constitutional_alignment/quote
+      - /findings/*/constitutional_alignment/heading_path
+      - /findings/*/constitutional_alignment/line_range
+      - /findings/*/constitutional_alignment/modal_utf8_offset
+      - /findings/*/constitutional_alignment/source_artifact_id
+      - /findings/*/constitutional_alignment/source_content_sha256
+      - /findings/*/constitutional_alignment/clause_registry_id
+      - /findings/*/constitutional_alignment/clause_registry_content_sha256
+      - /findings/*/constitutional_alignment/parent_anchor
+    positive_cases:
+      - {case_id: empty-findings, candidate: {findings: []}}
+    negative_cases:
+      - {case_id: missing-findings, candidate: {items: []}, phase: structural, constraint_id: json_schema_draft_2020_12}
+      - case_id: blank-title
+        candidate:
+          findings:
+            - {typed_finding_authority_version: 1, finding_type: defect, title: "", concise_concern: concern, rationale: rationale, evidence: [evidence], suggested_action: action, severity: high}
+        phase: semantic
+        constraint_id: typed_review_findings_valid
+    provider_hint_policy:
+      structured_output_allowed: true
+      hidden_reask_allowed: false
+  - response_contract_id: canonical-review-findings
+    response_contract_version: 2.2.0
+    response_contract_sha256: 47ed06984f9a5e67163ac42f4227a7a5f66cf5edb6a6e74d6f6f509aa32c57bb
+    stage_key: review
+    parser_policy: repairable_json_object
+    repair_policy: no_repair
+    deterministic_validator_ref: review/typed_review_finding_grounding@2.1.0
+    validation_owner: review
+    normalization_constraints:
+      no_fabrication_required: true
+      source_supported_fields: ["findings[].evidence[].quote"]
+      forbidden_fabricated_fields: ["findings[].evidence", "findings[].source_refs"]
+      support_reference_fields: ["findings[].evidence[].artifact_id"]
+      unsupported_value_path: schema_validation_failed
+    instruction_block: |-
+      Return exactly one JSON object with a findings array and no prose outside it.
+      Every finding must declare typed_finding_authority_version as the exact JSON integer 1 and include non-blank title, one non-blank 1-280 character concise_concern sentence, non-blank rationale, non-blank suggested_action, finding_type, and evidence.
+      evidence is a JSON array holding at least one JSON string or JSON object. A string item is an exact non-blank quote from one selected source artifact. An object item contains only quote as that exact non-blank string, optional role naming its selected source-artifact role, and optional line_range as two positive JSON integers identifying inclusive source lines; do not emit artifact_id or other resolver-owned fields.
+      Set finding_type to defect or misalignment.
+      A defect includes severity, omits context_anchor and straining_property, and may select an optional constitutional_alignment.
+      severity is exactly one of critical, high, medium, low, info, warning.
+      A misalignment omits severity and constitutional_alignment and includes a non-empty straining_property plus one supplied operating-context context_anchor alias written as A followed by at least 2 digits, such as A01.
+      When you select constitutional_alignment, supply exactly clause_ref, a non-blank contradiction, and planning_evidence_indexes.
+      clause_ref is one supplied clause alias written as C followed by at least 2 digits, such as C01.
+      contradiction states how the finding contradicts that clause, and planning_evidence_indexes is an array holding at least one unique non-negative JSON integer indexing that finding's evidence array.
+      Do not emit unknown fields at the output, finding, or constitutional_alignment level. Omit fields that do not belong to the selected finding type. Do not emit null placeholders, no_concrete_defect, anchor, resolved_authority_anchor, or harness bookkeeping fields.
+      Misalignments are supplementary: do not replace, merge, or suppress concrete defects. Return an empty findings array when no source-backed issue meets the review bar.
+    instruction_projection_version: 3
+    contract_prompt_block_version: 1
+    model_schema_projection_version: 1
+    model_schema_sha256: 01a47f50c3c04a6fdf8942d239089680fcda237299070f60581097f3140f0ae3
+    shape: {}
+    schema_provider_ref: chorus_review.normalization:typed_review_findings_schema
+    structural_engine: jsonschema_draft_2020_12_v2
+    structural_dialect: https://json-schema.org/draft/2020-12/schema
+    semantic_constraint_ids: [typed_review_findings_valid]
+    output_field_ownership:
+      /findings: model_semantic
+      /findings/*/concise_concern: model_semantic
+      /findings/*/constitutional_alignment: model_semantic
+      /findings/*/constitutional_alignment/clause_ref: request_alias
+      /findings/*/constitutional_alignment/contradiction: model_semantic
+      /findings/*/constitutional_alignment/planning_evidence_indexes: model_semantic
+      /findings/*/context_anchor: request_alias
+      /findings/*/evidence: model_semantic
+      /findings/*/finding_type: model_semantic
+      /findings/*/rationale: model_semantic
+      /findings/*/severity: model_semantic
+      /findings/*/straining_property: model_semantic
+      /findings/*/suggested_action: model_semantic
+      /findings/*/title: model_semantic
+      /findings/*/typed_finding_authority_version: model_semantic
+      /findings/*/evidence_refs: harness_derived
+      /findings/*/evidence_support: harness_derived
+      /findings/*/finding_id: harness_derived
+      /findings/*/source_provider_result_id: harness_derived
+      /findings/*/source_raw_output_artifact_id: harness_derived
+      /findings/*/normalized_output_artifact_id: harness_derived
+      /findings/*/constitutional_alignment/status: harness_derived
+      /findings/*/constitutional_alignment/planning_evidence_refs: harness_derived
+      /findings/*/constitutional_alignment/modality: harness_derived
+      /findings/*/constitutional_alignment/quote: harness_derived
+      /findings/*/constitutional_alignment/heading_path: harness_derived
+      /findings/*/constitutional_alignment/line_range: harness_derived
+      /findings/*/constitutional_alignment/modal_utf8_offset: harness_derived
+      /findings/*/constitutional_alignment/source_artifact_id: harness_derived
+      /findings/*/constitutional_alignment/source_content_sha256: harness_derived
+      /findings/*/constitutional_alignment/clause_registry_id: harness_derived
+      /findings/*/constitutional_alignment/clause_registry_content_sha256: harness_derived
+      /findings/*/constitutional_alignment/parent_anchor: harness_derived
+    harness_derived_fields:
+      - /findings/*/evidence_refs
+      - /findings/*/evidence_support
+      - /findings/*/finding_id
+      - /findings/*/source_provider_result_id
+      - /findings/*/source_raw_output_artifact_id
+      - /findings/*/normalized_output_artifact_id
+      - /findings/*/constitutional_alignment/status
+      - /findings/*/constitutional_alignment/planning_evidence_refs
+      - /findings/*/constitutional_alignment/modality
+      - /findings/*/constitutional_alignment/quote
+      - /findings/*/constitutional_alignment/heading_path
+      - /findings/*/constitutional_alignment/line_range
+      - /findings/*/constitutional_alignment/modal_utf8_offset
+      - /findings/*/constitutional_alignment/source_artifact_id
+      - /findings/*/constitutional_alignment/source_content_sha256
+      - /findings/*/constitutional_alignment/clause_registry_id
+      - /findings/*/constitutional_alignment/clause_registry_content_sha256
+      - /findings/*/constitutional_alignment/parent_anchor
+    positive_cases:
+      - {case_id: empty-findings, candidate: {findings: []}}
+    negative_cases:
+      - {case_id: missing-findings, candidate: {items: []}, phase: structural, constraint_id: json_schema_draft_2020_12}
+      - case_id: blank-title
+        candidate:
+          findings:
+            - {typed_finding_authority_version: 1, finding_type: defect, title: "", concise_concern: concern, rationale: rationale, evidence: [evidence], suggested_action: action, severity: high}
+        phase: semantic
+        constraint_id: typed_review_findings_valid
+    provider_hint_policy:
+      structured_output_allowed: true
+      hidden_reask_allowed: false
+  - response_contract_id: claim-ready-review-findings
+    response_contract_version: 0.1.0
+    response_contract_sha256: c943f35b8ddb781cd25bcb57f809552add65a59c04d7eca795e6e64dfd65dcff
+    stage_key: review
+    parser_policy: repairable_json_object
+    repair_policy: review_normalization_ladder
+    deterministic_validator_ref: review/claim_ready_findings@0.1.0
+    validation_owner: review
+    normalization_constraints:
+      no_fabrication_required: true
+      source_supported_fields: ["findings[].evidence[].quote"]
+      forbidden_fabricated_fields: ["findings[].evidence", "findings[].source_refs"]
+      support_reference_fields: ["findings[].evidence[].artifact_id"]
+      unsupported_value_path: schema_validation_failed
+    instruction_block: Return exactly one JSON object with normalized findings and claims suitable for downstream routing.
+    shape:
+      type: object
+      required: [findings, claims]
+    provider_hint_policy:
+      structured_output_allowed: true
+      hidden_reask_allowed: false
+  - response_contract_id: claim-ready-review-findings
+    response_contract_version: 0.2.0
+    response_contract_sha256: 8974bedd1c25111c7273ac53bad652fac0280a0f53ab4a93429a91e38feaba60
+    stage_key: review
+    parser_policy: repairable_json_object
+    repair_policy: review_normalization_ladder
+    deterministic_validator_ref: review/claim_ready_findings@0.2.0
+    validation_owner: review
+    normalization_constraints:
+      no_fabrication_required: true
+      source_supported_fields: ["findings[].evidence_cards[].quote"]
+      forbidden_fabricated_fields: ["findings[].evidence_cards"]
+      support_reference_fields: []
+      unsupported_value_path: schema_validation_failed
+    instruction_block: |-
+      Return exactly one JSON object with review_summary and findings and no prose outside it.
+      Each finding must include title, summary, severity, confidence, finding_type, affected_components, claims, and source-backed evidence_cards.
+      Do not emit runtime bookkeeping fields; the harness derives review, finding, claim, evidence, and linkage identities after validation.
+    shape: {}
+    schema_provider_ref: chorus_review.claim_ready_contract:claim_ready_review_output_schema
+    structural_engine: jsonschema_draft_2020_12_v2
+    structural_dialect: https://json-schema.org/draft/2020-12/schema
+    semantic_constraint_ids: []
+    output_field_ownership:
+      /findings: model_semantic
+      /findings/*/affected_components: model_semantic
+      /findings/*/affected_components/*/component_id: model_semantic
+      /findings/*/affected_components/*/component_name: model_semantic
+      /findings/*/affected_components/*/component_type: model_semantic
+      /findings/*/claims: model_semantic
+      /findings/*/claims/*/affected_component_refs: model_semantic
+      /findings/*/claims/*/assumptions: model_semantic
+      /findings/*/claims/*/claim_text: model_semantic
+      /findings/*/claims/*/claim_type: model_semantic
+      /findings/*/claims/*/confidence: model_semantic
+      /findings/*/claims/*/dimension: model_semantic
+      /findings/*/claims/*/harm: model_semantic
+      /findings/*/claims/*/severity_if_true: model_semantic
+      /findings/*/claims/*/severity_if_true/label: model_semantic
+      /findings/*/claims/*/severity_if_true/ordinal: model_semantic
+      /findings/*/claims/*/severity_if_true/rationale: model_semantic
+      /findings/*/claims/*/status: model_semantic
+      /findings/*/claims/*/suggested_mitigations: model_semantic
+      /findings/*/claims/*/support_level: model_semantic
+      /findings/*/claims/*/suspected_cause: model_semantic
+      /findings/*/claims/*/unknowns: model_semantic
+      /findings/*/confidence: model_semantic
+      /findings/*/dependencies_or_related_findings: model_semantic
+      /findings/*/evidence_cards: model_semantic
+      /findings/*/evidence_cards/*/interpretation: model_semantic
+      /findings/*/evidence_cards/*/quote: model_semantic
+      /findings/*/evidence_cards/*/role: model_semantic
+      /findings/*/finding_type: model_semantic
+      /findings/*/recommended_next_steps: model_semantic
+      /findings/*/rubric_refs: model_semantic
+      /findings/*/severity: model_semantic
+      /findings/*/severity/label: model_semantic
+      /findings/*/severity/ordinal: model_semantic
+      /findings/*/severity/rationale: model_semantic
+      /findings/*/summary: model_semantic
+      /findings/*/title: model_semantic
+      /review_summary: model_semantic
+      /review_summary/highest_severity: model_semantic
+      /review_summary/overall_assessment: model_semantic
+      /review_summary/primary_concerns: model_semantic
+      /agent_id: harness_derived
+      /review_id: harness_derived
+      /plan_document_id: harness_derived
+      /findings/*/finding_id: harness_derived
+      /findings/*/claims/*/claim_id: harness_derived
+      /findings/*/claims/*/evidence_refs: harness_derived
+      /findings/*/evidence_cards/*/evidence_id: harness_derived
+      /findings/*/evidence_cards/*/supports_claim_ids: harness_derived
+    harness_derived_fields:
+      - /agent_id
+      - /review_id
+      - /plan_document_id
+      - /findings/*/finding_id
+      - /findings/*/claims/*/claim_id
+      - /findings/*/claims/*/evidence_refs
+      - /findings/*/evidence_cards/*/evidence_id
+      - /findings/*/evidence_cards/*/supports_claim_ids
+    positive_cases:
+      - case_id: empty-claim-ready-review
+        candidate:
+          review_summary: {overall_assessment: Ready, highest_severity: none, primary_concerns: []}
+          findings: []
+    negative_cases:
+      - {case_id: missing-review-summary, candidate: {findings: []}, phase: structural, constraint_id: json_schema_draft_2020_12}
+    provider_hint_policy:
+      structured_output_allowed: true
+      hidden_reask_allowed: false
+  - response_contract_id: normalization-repair
+    response_contract_version: 1.0.0
+    response_contract_sha256: f142670df67d96d69054fa62b455bf31cc574a56f931e6f848e28feb30b9c245
+    stage_key: normalization
+    parser_policy: repairable_json_object
+    repair_policy: review_normalization_ladder
+    deterministic_validator_ref: normalization/normalization_repair@1.0.0
+    validation_owner: normalization
+    normalization_constraints:
+      no_fabrication_required: true
+      source_supported_fields: ["findings[].evidence[].quote"]
+      forbidden_fabricated_fields: ["findings[].evidence", "findings[].source_refs"]
+      support_reference_fields: ["findings[].evidence[].artifact_id"]
+      unsupported_value_path: schema_validation_failed
+    instruction_block: |-
+      Return exactly one JSON object containing repaired_output and repair_diagnostics.
+      Do not fabricate evidence or source references.
+    shape:
+      type: object
+      required: [repaired_output, repair_diagnostics]
+    provider_hint_policy:
+      structured_output_allowed: true
+      hidden_reask_allowed: false
+  - response_contract_id: normalization-repair
+    response_contract_version: 1.1.0
+    response_contract_sha256: 8b7a4e1a5f5936f59efbee926ef245a36b9063ce55f6ca4c2721c1543caa6007
+    stage_key: normalization
+    parser_policy: repairable_json_object
+    repair_policy: review_normalization_ladder
+    deterministic_validator_ref: normalization/normalization_repair@1.0.0
+    validation_owner: normalization
+    normalization_constraints:
+      no_fabrication_required: true
+      source_supported_fields: ["findings[].evidence[].quote"]
+      forbidden_fabricated_fields: ["findings[].evidence", "findings[].source_refs"]
+      support_reference_fields: ["findings[].evidence[].artifact_id"]
+      unsupported_value_path: schema_validation_failed
+    instruction_block: |-
+      Return exactly one JSON object containing repaired_output and repair_diagnostics.
+      Do not fabricate evidence or source references.
+      Repair may correct an existing constitutional_alignment contradiction or planning_evidence_indexes.
+      Repair must not add constitutional_alignment, must not remove constitutional_alignment, must not change clause_ref, and must not change finding_type.
+    shape:
+      type: object
+      required: [repaired_output, repair_diagnostics]
+      properties:
+        repaired_output:
+          type: object
+          required: [findings]
+          properties:
+            findings:
+              type: array
+              items:
+                type: object
+                properties:
+                  constitutional_alignment:
+                    type: object
+                    additionalProperties: false
+                    required: [clause_ref, contradiction, planning_evidence_indexes]
+                    properties:
+                      clause_ref: {type: string, pattern: '^constitution-clause-[0-9a-f]{64}$'}
+                      contradiction: {type: string, minLength: 1}
+                      planning_evidence_indexes:
+                        type: array
+                        minItems: 1
+                        uniqueItems: true
+                        items: {type: integer, minimum: 0}
+        repair_diagnostics: {type: array}
+    provider_hint_policy:
+      structured_output_allowed: true
+      hidden_reask_allowed: false
+  - response_contract_id: normalization-repair
+    response_contract_version: 1.2.0
+    response_contract_sha256: d8e8c9ad6b6cc0d9efe459be1ed3ebc18ae8c7ef1f0a4a01a5984ea7fe183acf
+    stage_key: normalization
+    parser_policy: repairable_json_object
+    repair_policy: review_normalization_ladder
+    deterministic_validator_ref: normalization/normalization_repair@1.2.0
+    validation_owner: normalization
+    normalization_constraints:
+      no_fabrication_required: true
+      source_supported_fields: ["repaired_output.findings[].evidence[].quote"]
+      forbidden_fabricated_fields: ["repaired_output.findings[].evidence", "repaired_output.findings[].source_refs"]
+      support_reference_fields: ["repaired_output.findings[].evidence[].artifact_id"]
+      unsupported_value_path: schema_validation_failed
+    instruction_block: |-
+      Return exactly one JSON object containing repaired_output and repair_diagnostics and no prose outside it.
+      repaired_output must conform to the supplied frozen Review schema. Extract only information present in the raw provider output; do not invent evidence, source references, severity, titles, recommendations, identifiers, finding types, or authority.
+      Repair may correct an existing constitutional_alignment contradiction or planning_evidence_indexes. It must not add or remove constitutional_alignment, change clause_ref, or change finding_type.
+    shape: {}
+    schema_provider_ref: chorus_review.normalization:normalization_repair_response_schema
+    structural_engine: jsonschema_draft_2020_12_v2
+    structural_dialect: https://json-schema.org/draft/2020-12/schema
+    semantic_constraint_ids: []
+    output_field_ownership:
+      /repair_diagnostics: model_semantic
+      /repaired_output: model_semantic
+      /repaired_output/findings: model_semantic
+      /repaired_output/findings/*/concise_concern: model_semantic
+      /repaired_output/findings/*/constitutional_alignment: model_semantic
+      /repaired_output/findings/*/constitutional_alignment/clause_ref: request_alias
+      /repaired_output/findings/*/constitutional_alignment/contradiction: model_semantic
+      /repaired_output/findings/*/constitutional_alignment/planning_evidence_indexes: model_semantic
+      /repaired_output/findings/*/context_anchor: request_alias
+      /repaired_output/findings/*/evidence: model_semantic
+      /repaired_output/findings/*/finding_type: model_semantic
+      /repaired_output/findings/*/rationale: model_semantic
+      /repaired_output/findings/*/severity: model_semantic
+      /repaired_output/findings/*/straining_property: model_semantic
+      /repaired_output/findings/*/suggested_action: model_semantic
+      /repaired_output/findings/*/title: model_semantic
+      /repaired_output/findings/*/typed_finding_authority_version: model_semantic
+    harness_derived_fields: []
+    positive_cases:
+      - {case_id: empty-repair, candidate: {repaired_output: {findings: []}, repair_diagnostics: []}}
+    negative_cases:
+      - {case_id: missing-repair-diagnostics, candidate: {repaired_output: {findings: []}}, phase: structural, constraint_id: json_schema_draft_2020_12}
+    provider_hint_policy:
+      structured_output_allowed: true
+      hidden_reask_allowed: false
+  - response_contract_id: bounded-rewrite-authoring
+    response_contract_version: 1.0.0
+    response_contract_sha256: b6140d2cc37cd653e234843af6dbe0e1fda76e5903f28ba022b4cbe59317f26d
+    stage_key: bounded_rewrite
+    parser_policy: repairable_json_object
+    repair_policy: bounded_rewrite_failed_attempt
+    deterministic_validator_ref: bounded_rewrite/authoring@1.0.0
+    validation_owner: bounded_rewrite
+    normalization_constraints:
+      no_fabrication_required: false
+      source_supported_fields: []
+      forbidden_fabricated_fields: []
+      support_reference_fields: []
+      unsupported_value_path: schema_validation_failed
+    instruction_block: Return exactly one JSON object containing proposed_content and finding_resolution_map.
+    shape:
+      type: object
+      required: [proposed_content, finding_resolution_map]
+    provider_hint_policy:
+      structured_output_allowed: true
+      hidden_reask_allowed: false
+  - response_contract_id: bounded-rewrite-confirmation
+    response_contract_version: 1.0.0
+    response_contract_sha256: 0f2b73c8b82f3f186951c2ff3be2dfd8beb1777a3121ce3ca96beb18ce4bdd2f
+    stage_key: bounded_rewrite
+    parser_policy: repairable_json_object
+    repair_policy: bounded_rewrite_failed_attempt
+    deterministic_validator_ref: bounded_rewrite/confirmation@1.0.0
+    validation_owner: bounded_rewrite
+    normalization_constraints:
+      no_fabrication_required: false
+      source_supported_fields: []
+      forbidden_fabricated_fields: []
+      support_reference_fields: []
+      unsupported_value_path: schema_validation_failed
+    instruction_block: Return exactly one JSON object containing overall_status and per_finding_statuses.
+    shape:
+      type: object
+      required: [overall_status, per_finding_statuses]
+    provider_hint_policy:
+      structured_output_allowed: true
+      hidden_reask_allowed: false
+  - response_contract_id: bounded-rewrite-authoring
+    response_contract_version: 2.0.0
+    response_contract_sha256: bfaf556ec707abdd0f3faa383266e6be521f3665b9fd54557cd646a8041c86b6
+    stage_key: bounded_rewrite
+    parser_policy: repairable_json_object
+    repair_policy: bounded_rewrite_failed_attempt
+    deterministic_validator_ref: bounded_rewrite/authoring@2.0.0
+    validation_owner: bounded_rewrite
+    normalization_constraints:
+      no_fabrication_required: false
+      source_supported_fields: []
+      forbidden_fabricated_fields: []
+      support_reference_fields: []
+      unsupported_value_path: schema_validation_failed
+    instruction_block: |-
+      Return exactly one JSON object and no Markdown, prose, or code fences.
+      Include non-empty proposed_content and a finding_resolution_map array. Optional fields are rationale, addressed_claim_refs, and verification_notes.
+      Each finding_resolution_map entry must identify finding_ref and may report resolution_attempted, revised_span_refs, resolution_summary, depends_on_user_decision, declared_open_item, and authoring_note.
+      Cover every supplied accepted-finding alias exactly once. Do not emit status, confirmation_status, resolution_status, final_status, or any other self-certifying resolution judgment.
+    shape: {}
+    schema_provider_ref: chorus_review.stage_families.bounded_rewrite:bounded_rewrite_authoring_response_schema
+    structural_engine: jsonschema_draft_2020_12_v2
+    structural_dialect: https://json-schema.org/draft/2020-12/schema
+    semantic_constraint_ids: [bounded_rewrite_resolution_coverage]
+    output_field_ownership:
+      /addressed_claim_refs: request_alias
+      /finding_resolution_map: model_semantic
+      /finding_resolution_map/*/authoring_note: model_semantic
+      /finding_resolution_map/*/declared_open_item: model_semantic
+      /finding_resolution_map/*/depends_on_user_decision: model_semantic
+      /finding_resolution_map/*/finding_ref: request_alias
+      /finding_resolution_map/*/resolution_attempted: model_semantic
+      /finding_resolution_map/*/resolution_summary: model_semantic
+      /finding_resolution_map/*/revised_span_refs: model_semantic
+      /proposed_content: model_semantic
+      /rationale: model_semantic
+      /verification_notes: model_semantic
+    harness_derived_fields: []
+    positive_cases:
+      - {case_id: minimal-authoring, candidate: {proposed_content: Updated plan, finding_resolution_map: []}}
+    negative_cases:
+      - case_id: missing-accepted-finding
+        candidate: {proposed_content: Updated plan, finding_resolution_map: []}
+        request_context: {accepted_finding_refs: [claim-1]}
+        phase: semantic
+        constraint_id: bounded_rewrite_resolution_coverage
+    provider_hint_policy:
+      structured_output_allowed: true
+      hidden_reask_allowed: false
+  - response_contract_id: bounded-rewrite-confirmation
+    response_contract_version: 2.0.0
+    response_contract_sha256: b9899e32651d94cf159bc2a71c702f4084fd4e7f4f35a659a45b0773985cf7a3
+    stage_key: bounded_rewrite
+    parser_policy: repairable_json_object
+    repair_policy: bounded_rewrite_failed_attempt
+    deterministic_validator_ref: bounded_rewrite/confirmation@2.0.0
+    validation_owner: bounded_rewrite
+    normalization_constraints:
+      no_fabrication_required: false
+      source_supported_fields: []
+      forbidden_fabricated_fields: []
+      support_reference_fields: []
+      unsupported_value_path: schema_validation_failed
+    instruction_block: |-
+      Return exactly one JSON object and no Markdown, prose, or code fences.
+      Include overall_status and per_finding_statuses. overall_status must be resolved, needs_revision, blocked_by_missing_user_answer, or failed.
+      Each per_finding_statuses entry must identify a supplied finding_ref alias, use a supported status, and include evidence_refs or a non-empty summary. Include every supplied accepted-finding alias exactly once.
+      Optional introduced_risks, unresolved_items, and next_pass_feedback must use the declared schema. Confirmation is evidence only and must not claim semantic-drift authority.
+    shape: {}
+    schema_provider_ref: chorus_review.stage_families.bounded_rewrite:bounded_rewrite_confirmation_response_schema
+    structural_engine: jsonschema_draft_2020_12_v2
+    structural_dialect: https://json-schema.org/draft/2020-12/schema
+    semantic_constraint_ids: [bounded_rewrite_confirmation_evidence]
+    output_field_ownership:
+      /introduced_risks: model_semantic
+      /introduced_risks/*/evidence_refs: model_semantic
+      /introduced_risks/*/risk_id: model_semantic
+      /introduced_risks/*/risk_type: model_semantic
+      /introduced_risks/*/suggested_status: model_semantic
+      /introduced_risks/*/summary: model_semantic
+      /next_pass_feedback: model_semantic
+      /overall_status: model_semantic
+      /per_finding_statuses: model_semantic
+      /per_finding_statuses/*/confidence: model_semantic
+      /per_finding_statuses/*/evidence_refs: model_semantic
+      /per_finding_statuses/*/finding_ref: request_alias
+      /per_finding_statuses/*/next_pass_feedback: model_semantic
+      /per_finding_statuses/*/status: model_semantic
+      /per_finding_statuses/*/summary: model_semantic
+      /unresolved_items: model_semantic
+      /unresolved_items/*/evidence_refs: model_semantic
+      /unresolved_items/*/finding_ref: request_alias
+      /unresolved_items/*/next_pass_feedback: model_semantic
+      /unresolved_items/*/risk_id: model_semantic
+      /unresolved_items/*/status: model_semantic
+      /unresolved_items/*/summary: model_semantic
+    harness_derived_fields: []
+    positive_cases:
+      - {case_id: empty-resolved-confirmation, candidate: {overall_status: resolved, per_finding_statuses: []}}
+    negative_cases:
+      - case_id: unsupported-empty-finding-evidence
+        candidate: {overall_status: resolved, per_finding_statuses: [{finding_ref: claim-1, status: resolved}]}
+        phase: semantic
+        constraint_id: bounded_rewrite_confirmation_evidence
+    provider_hint_policy:
+      structured_output_allowed: true
+      hidden_reask_allowed: false
+  - response_contract_id: bounded-rewrite-coherence
+    response_contract_version: 2.0.0
+    response_contract_sha256: dd4079290a295fba25554ffdd22bad9f7d3e88b02ac1f0a47a364202f8ab3f01
+    stage_key: bounded_rewrite
+    parser_policy: repairable_json_object
+    repair_policy: bounded_rewrite_failed_attempt
+    deterministic_validator_ref: bounded_rewrite/confirmation@2.0.0
+    validation_owner: bounded_rewrite
+    normalization_constraints:
+      no_fabrication_required: false
+      source_supported_fields: []
+      forbidden_fabricated_fields: []
+      support_reference_fields: []
+      unsupported_value_path: schema_validation_failed
+    instruction_block: |-
+      Return exactly one JSON object and no Markdown, prose, or code fences.
+      Include overall_status and per_finding_statuses. overall_status must be resolved, needs_revision, blocked_by_missing_user_answer, or failed.
+      Assess cross-group coherence, recording supported introduced_risks, unresolved_items, and next_pass_feedback. per_finding_statuses must remain empty.
+      This coherence result is confirmation evidence only and must not claim semantic-drift authority.
+    shape: {}
+    schema_provider_ref: chorus_review.stage_families.bounded_rewrite:bounded_rewrite_confirmation_response_schema
+    structural_engine: jsonschema_draft_2020_12_v2
+    structural_dialect: https://json-schema.org/draft/2020-12/schema
+    semantic_constraint_ids: [bounded_rewrite_confirmation_evidence]
+    output_field_ownership:
+      /introduced_risks: model_semantic
+      /introduced_risks/*/evidence_refs: model_semantic
+      /introduced_risks/*/risk_id: model_semantic
+      /introduced_risks/*/risk_type: model_semantic
+      /introduced_risks/*/suggested_status: model_semantic
+      /introduced_risks/*/summary: model_semantic
+      /next_pass_feedback: model_semantic
+      /overall_status: model_semantic
+      /per_finding_statuses: model_semantic
+      /per_finding_statuses/*/confidence: model_semantic
+      /per_finding_statuses/*/evidence_refs: model_semantic
+      /per_finding_statuses/*/finding_ref: request_alias
+      /per_finding_statuses/*/next_pass_feedback: model_semantic
+      /per_finding_statuses/*/status: model_semantic
+      /per_finding_statuses/*/summary: model_semantic
+      /unresolved_items: model_semantic
+      /unresolved_items/*/evidence_refs: model_semantic
+      /unresolved_items/*/finding_ref: request_alias
+      /unresolved_items/*/next_pass_feedback: model_semantic
+      /unresolved_items/*/risk_id: model_semantic
+      /unresolved_items/*/status: model_semantic
+      /unresolved_items/*/summary: model_semantic
+    harness_derived_fields: []
+    positive_cases:
+      - {case_id: empty-resolved-coherence, candidate: {overall_status: resolved, per_finding_statuses: []}}
+    negative_cases:
+      - case_id: unsupported-empty-coherence-evidence
+        candidate: {overall_status: resolved, per_finding_statuses: [{finding_ref: claim-1, status: resolved}]}
+        phase: semantic
+        constraint_id: bounded_rewrite_confirmation_evidence
+    provider_hint_policy:
+      structured_output_allowed: true
+      hidden_reask_allowed: false
+  - response_contract_id: decision-resolution-canonicalization
+    response_contract_version: 1.0.0
+    response_contract_sha256: 5bdc22a53559918fb11b5fbdcc586330aad647d151c15f9f0ee84cfe6c3b8223
+    stage_key: decision_resolution_canonicalization
+    parser_policy: repairable_json_object
+    repair_policy: decision_resolution_validation
+    deterministic_validator_ref: decision_resolution/canonicalization@1.0.0
+    validation_owner: decision_resolution_canonicalization
+    normalization_constraints:
+      no_fabrication_required: true
+      source_supported_fields: ["units[].finding_ids"]
+      forbidden_fabricated_fields: ["units[].finding_ids"]
+      support_reference_fields: []
+      unsupported_value_path: schema_validation_failed
+    instruction_block: |-
+      Return exactly one JSON object containing a non-empty units array.
+      Every supplied prompt-local finding id must appear exactly once; do not invent, omit, duplicate, or repair ids.
+      Each unit must contain non-empty finding_ids, canonical_concern, and grouping_basis fields.
+    shape:
+      type: object
+      required: [units]
+      additionalProperties: false
+      properties:
+        units:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [finding_ids, canonical_concern, grouping_basis]
+            additionalProperties: false
+    provider_hint_policy:
+      structured_output_allowed: true
+      hidden_reask_allowed: false
+  - response_contract_id: decision-resolution-canonicalization
+    response_contract_version: 2.0.0
+    response_contract_sha256: 0ced91ae0f32f5017169fb20c0f8820412bc5d370a58a6ebb1b9f59943eda2c7
+    stage_key: decision_resolution_canonicalization
+    parser_policy: repairable_json_object
+    repair_policy: decision_resolution_validation
+    deterministic_validator_ref: decision_resolution/canonicalization@2.0.0
+    validation_owner: decision_resolution_canonicalization
+    normalization_constraints:
+      no_fabrication_required: true
+      source_supported_fields: ["units[].finding_ids"]
+      forbidden_fabricated_fields: ["units[].finding_ids"]
+      support_reference_fields: []
+      unsupported_value_path: schema_validation_failed
+    instruction_block: |-
+      Return exactly one JSON object containing a non-empty units array and no prose outside it.
+      Partition every supplied F## finding alias exactly once. Do not invent, omit, duplicate, or repair aliases, and never combine defects with misalignments.
+      Each unit must contain only finding_ids, canonical_concern, and grouping_basis; both prose fields must be non-empty.
+    shape:
+      $schema: https://json-schema.org/draft/2020-12/schema
+      type: object
+      additionalProperties: false
+      required: [units]
+      properties:
+        units:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            additionalProperties: false
+            required: [finding_ids, canonical_concern, grouping_basis]
+            properties:
+              finding_ids: {type: array, minItems: 1, uniqueItems: true, items: {type: string, pattern: '^F[0-9]+$'}}
+              canonical_concern: {type: string, minLength: 1, pattern: '.*\S.*'}
+              grouping_basis: {type: string, minLength: 1, pattern: '.*\S.*'}
+    structural_engine: jsonschema_draft_2020_12_v2
+    structural_dialect: https://json-schema.org/draft/2020-12/schema
+    semantic_constraint_ids: [canonicalization_exact_typed_partition]
+    output_field_ownership:
+      /units: model_semantic
+      /units/*/finding_ids: model_semantic
+      /units/*/canonical_concern: model_semantic
+      /units/*/grouping_basis: model_semantic
+    harness_derived_fields: []
+    positive_cases:
+      - case_id: exact-typed-partition
+        candidate: {units: [{finding_ids: [F01], canonical_concern: Rollback ownership is missing., grouping_basis: One correctness concern.}, {finding_ids: [F02], canonical_concern: Review capacity is strained., grouping_basis: One operating-context concern.}]}
+        request_context: {finding_types_by_token: {F01: defect, F02: misalignment}}
+    negative_cases:
+      - {case_id: missing-units, candidate: {}, phase: structural, constraint_id: json_schema_draft_2020_12}
+      - case_id: mixed-finding-types
+        candidate: {units: [{finding_ids: [F01, F02], canonical_concern: Invalid mixed concern., grouping_basis: Mixed authority types.}]}
+        request_context: {finding_types_by_token: {F01: defect, F02: misalignment}}
+        phase: semantic
+        constraint_id: canonicalization_exact_typed_partition
+    provider_hint_policy: {structured_output_allowed: true, hidden_reask_allowed: false}
+  - response_contract_id: finding-anchor-mapping
+    response_contract_version: 1.0.0
+    response_contract_sha256: 8de64ef6433853ca00d2e031ed8d41d20a6d5b7edebc4d0731641b71f80aa2e8
+    stage_key: decision_resolution_finding_anchor_mapping
+    parser_policy: repairable_json_object
+    repair_policy: decision_resolution_validation
+    deterministic_validator_ref: decision_resolution/finding_anchor_mapping@1.0.0
+    validation_owner: decision_resolution_finding_anchor_mapping
+    normalization_constraints:
+      no_fabrication_required: true
+      source_supported_fields: ["mappings[].finding", "mappings[].anchor"]
+      forbidden_fabricated_fields: ["mappings[].finding", "mappings[].anchor"]
+      support_reference_fields: []
+      unsupported_value_path: schema_validation_failed
+    instruction_block: |-
+      Return exactly one JSON object containing a non-empty mappings array and no prose.
+      Cover every supplied defect id exactly once with a canonical A# token or intentional null; do not invent, omit, duplicate, or repair ids.
+      Every mapping must contain finding, anchor, and a non-empty basis.
+    shape:
+      type: object
+      required: [mappings]
+      additionalProperties: false
+      properties:
+        mappings:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [finding, anchor, basis]
+            additionalProperties: false
+    provider_hint_policy:
+      structured_output_allowed: true
+      hidden_reask_allowed: false
+  - response_contract_id: finding-anchor-mapping
+    response_contract_version: 2.0.0
+    response_contract_sha256: 798faf71b3fc1a74222f941144960c2d851bbf55deecd3e548a0f7be0c27dd97
+    stage_key: decision_resolution_finding_anchor_mapping
+    parser_policy: repairable_json_object
+    repair_policy: decision_resolution_validation
+    deterministic_validator_ref: decision_resolution/finding_anchor_mapping@2.0.0
+    validation_owner: decision_resolution_finding_anchor_mapping
+    normalization_constraints:
+      no_fabrication_required: true
+      source_supported_fields: ["mappings[].finding", "mappings[].anchor"]
+      forbidden_fabricated_fields: ["mappings[].finding", "mappings[].anchor"]
+      support_reference_fields: []
+      unsupported_value_path: schema_validation_failed
+    instruction_block: |-
+      Return exactly one JSON object containing a mappings array and no prose outside it.
+      Cover every supplied F## finding alias exactly once. Use only a supplied A## anchor alias or intentional null; do not invent, omit, duplicate, or repair aliases.
+      Every mapping must contain exactly finding, anchor, and a non-empty basis.
+    shape:
+      $schema: https://json-schema.org/draft/2020-12/schema
+      type: object
+      additionalProperties: false
+      required: [mappings]
+      properties:
+        mappings:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            additionalProperties: false
+            required: [finding, anchor, basis]
+            properties:
+              finding: {type: string, pattern: '^F[0-9]+$'}
+              anchor: {anyOf: [{type: string, pattern: '^A[0-9]+$'}, {type: 'null'}]}
+              basis: {type: string, minLength: 1, pattern: '.*\S.*'}
+    structural_engine: jsonschema_draft_2020_12_v2
+    structural_dialect: https://json-schema.org/draft/2020-12/schema
+    semantic_constraint_ids: [finding_anchor_mapping_exact_coverage, finding_anchor_mapping_anchor_membership]
+    output_field_ownership:
+      /mappings: model_semantic
+      /mappings/*/finding: request_alias
+      /mappings/*/anchor: request_alias
+      /mappings/*/basis: model_semantic
+    harness_derived_fields: []
+    positive_cases:
+      - case_id: one-complete-mapping
+        candidate: {mappings: [{finding: F01, anchor: A01, basis: Goal impact.}]}
+        request_context: {finding_aliases: [F01], anchor_aliases: [A01]}
+    negative_cases:
+      - {case_id: missing-mappings, candidate: {}, phase: structural, constraint_id: json_schema_draft_2020_12}
+      - case_id: omitted-finding-alias
+        candidate: {mappings: [{finding: F01, anchor: A01, basis: Goal impact.}]}
+        request_context: {finding_aliases: [F01, F02], anchor_aliases: [A01]}
+        phase: semantic
+        constraint_id: finding_anchor_mapping_exact_coverage
+      - case_id: forged-anchor-alias
+        candidate: {mappings: [{finding: F01, anchor: A99, basis: Forged.}]}
+        request_context: {finding_aliases: [F01], anchor_aliases: [A01]}
+        phase: semantic
+        constraint_id: finding_anchor_mapping_anchor_membership
+    provider_hint_policy: {structured_output_allowed: true, hidden_reask_allowed: false}
+  - response_contract_id: remediation-portfolio
+    response_contract_version: 1.0.0
+    response_contract_sha256: 0abf33a38d581283d126b51b1b14b7974554b0ae7c24760c22a3983a13b647db
+    stage_key: decision_resolution_remediation_portfolio
+    parser_policy: repairable_json_object
+    repair_policy: decision_resolution_validation
+    deterministic_validator_ref: decision_resolution/remediation_portfolio@1.0.0
+    validation_owner: decision_resolution_remediation_portfolio
+    normalization_constraints:
+      no_fabrication_required: true
+      source_supported_fields: ["packages[].findings", "amendments[].motivated_by"]
+      forbidden_fabricated_fields: ["packages[].findings", "amendments[].motivated_by"]
+      support_reference_fields: []
+      unsupported_value_path: schema_validation_failed
+    instruction_block: |-
+      Return exactly one JSON object containing packages and amendments arrays and no prose.
+      Cover every supplied finding exactly once across packages; do not invent, omit, duplicate, or repair ids.
+      Obey the supplied package-effort and boundary-amendment caps exactly.
+    shape:
+      type: object
+      required: [packages, amendments]
+      additionalProperties: false
+      properties:
+        packages:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [package, rank, disposition, major_effort, findings, goals_served, amendment_ref, rationale]
+            additionalProperties: false
+        amendments:
+          type: array
+          items:
+            type: object
+            required: [amendment, boundary_anchor, change, motivated_by]
+            additionalProperties: false
+    provider_hint_policy:
+      structured_output_allowed: true
+      hidden_reask_allowed: false
+  - response_contract_id: remediation-portfolio
+    response_contract_version: 2.0.0
+    response_contract_sha256: 800985025f0045174ce2dccae00da4f4c9dbf344d0a0f7964e6831e4bf5feebc
+    stage_key: decision_resolution_remediation_portfolio
+    parser_policy: repairable_json_object
+    repair_policy: decision_resolution_validation
+    deterministic_validator_ref: decision_resolution/remediation_portfolio@2.0.0
+    validation_owner: decision_resolution_remediation_portfolio
+    normalization_constraints:
+      no_fabrication_required: true
+      source_supported_fields: ["packages[].findings", "amendments[].motivated_by"]
+      forbidden_fabricated_fields: ["packages[].findings", "amendments[].motivated_by"]
+      support_reference_fields: []
+      unsupported_value_path: schema_validation_failed
+    instruction_block: Return exactly one JSON object containing packages and amendments arrays and no prose outside it.
+    shape:
+      $schema: https://json-schema.org/draft/2020-12/schema
+      type: object
+      additionalProperties: false
+      required: [packages, amendments]
+      properties:
+        packages:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            additionalProperties: false
+            required: [package, rank, disposition, major_effort, findings, goals_served, amendment_ref, rationale]
+            properties:
+              package: {type: string, minLength: 1, pattern: '.*\S.*'}
+              rank: {type: integer}
+              disposition: {type: string, enum: [build, defer, reject]}
+              major_effort: {type: boolean}
+              findings: {type: array, minItems: 1, uniqueItems: true, items: {type: string, pattern: '^F[0-9]+$'}}
+              goals_served: {type: array, uniqueItems: true, items: {type: string, pattern: '^A[0-9]+$'}}
+              amendment_ref: {anyOf: [{type: string, minLength: 1}, {type: 'null'}]}
+              rationale: {type: string, minLength: 1, pattern: '.*\S.*'}
+        amendments:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [amendment, boundary_anchor, change, motivated_by]
+            properties:
+              amendment: {type: string, minLength: 1, pattern: '.*\S.*'}
+              boundary_anchor: {type: string, pattern: '^A[0-9]+$'}
+              change: {type: string, minLength: 1, pattern: '.*\S.*'}
+              motivated_by: {type: array, minItems: 1, uniqueItems: true, items: {type: string, pattern: '^F[0-9]+$'}}
+    structural_engine: jsonschema_draft_2020_12_v2
+    structural_dialect: https://json-schema.org/draft/2020-12/schema
+    semantic_constraint_ids: [remediation_portfolio_exact_coverage, remediation_portfolio_alias_authority, remediation_portfolio_budget_bounds, remediation_portfolio_lane_isolation, remediation_portfolio_package_structure, remediation_portfolio_amendment_linkage, remediation_portfolio_uniqueness]
+    output_field_ownership:
+      /packages: model_semantic
+      /packages/*/package: model_semantic
+      /packages/*/rank: model_semantic
+      /packages/*/disposition: model_semantic
+      /packages/*/major_effort: model_semantic
+      /packages/*/findings: model_semantic
+      /packages/*/goals_served: model_semantic
+      /packages/*/amendment_ref: model_semantic
+      /packages/*/rationale: model_semantic
+      /amendments: model_semantic
+      /amendments/*/amendment: model_semantic
+      /amendments/*/boundary_anchor: request_alias
+      /amendments/*/change: model_semantic
+      /amendments/*/motivated_by: model_semantic
+    harness_derived_fields: []
+    instruction_variants:
+      - variant_id: goal-anchors_boundary-budget
+        selector_facts: {goal_anchors: available, boundary_budget: available}
+        instruction_body: |-
+          Return exactly one JSON object with packages and amendments and no prose outside it. Cover every supplied F## finding exactly once. Each package may contain findings from only one portfolio candidate; preserve lane isolation and give every unit one disposition. Obey the major_effort cap. goals_served may use only supplied goal or success-criterion A## aliases. Boundary amendments may use only supplied boundary A## aliases, must obey the boundary amendment cap, and must be linked bidirectionally through amendment_ref and motivated_by.
+        instruction_body_sha256: e690d8f60b5fcd16c5951740d2abe1b73e4b876079cf8a688acb39e8d2600c2d
+        positive_cases: [{case_id: goal-and-boundary, selector_facts: {goal_anchors: available, boundary_budget: available}}]
+        negative_cases: [{case_id: unknown-selector, selector_facts: {goal_anchors: unknown, boundary_budget: unknown}, constraint_id: instruction_variant_selector_unmatched}]
+      - variant_id: goal-anchors_no-boundary-budget
+        selector_facts: {goal_anchors: available, boundary_budget: unavailable}
+        instruction_body: |-
+          Return exactly one JSON object with packages and amendments and no prose outside it. Cover every supplied F## finding exactly once. Each package may contain findings from only one portfolio candidate; preserve lane isolation and give every unit one disposition. Obey the major_effort cap. goals_served may use only supplied goal or success-criterion A## aliases. The boundary amendment budget is zero: amendments must be empty and every amendment_ref must be null.
+        instruction_body_sha256: 0db0b580ee2885c2ce38513f1a0210518ef19064b8fd54a97c92ee4417a96df2
+        positive_cases: [{case_id: goal-without-boundary, selector_facts: {goal_anchors: available, boundary_budget: unavailable}}]
+        negative_cases: [{case_id: unknown-selector, selector_facts: {goal_anchors: unknown, boundary_budget: unknown}, constraint_id: instruction_variant_selector_unmatched}]
+      - variant_id: no-goal-anchors_boundary-budget
+        selector_facts: {goal_anchors: unavailable, boundary_budget: available}
+        instruction_body: |-
+          Return exactly one JSON object with packages and amendments and no prose outside it. Cover every supplied F## finding exactly once. Each package may contain findings from only one portfolio candidate; preserve lane isolation and give every unit one disposition. Obey the major_effort cap. No goal or success-criterion anchors are available, so goals_served must be empty. Boundary amendments may use only supplied boundary A## aliases, must obey the boundary amendment cap, and must be linked bidirectionally through amendment_ref and motivated_by.
+        instruction_body_sha256: a3710cc99f389fd2a826ae9a0e576a40f4883b553ea5fbdcb1d5768aef5a6894
+        positive_cases: [{case_id: no-goal-with-boundary, selector_facts: {goal_anchors: unavailable, boundary_budget: available}}]
+        negative_cases: [{case_id: unknown-selector, selector_facts: {goal_anchors: unknown, boundary_budget: unknown}, constraint_id: instruction_variant_selector_unmatched}]
+      - variant_id: no-goal-anchors_no-boundary-budget
+        selector_facts: {goal_anchors: unavailable, boundary_budget: unavailable}
+        instruction_body: |-
+          Return exactly one JSON object with packages and amendments and no prose outside it. Cover every supplied F## finding exactly once. Each package may contain findings from only one portfolio candidate; preserve lane isolation and give every unit one disposition. Obey the major_effort cap. No goal or success-criterion anchors are available, so goals_served must be empty. The boundary amendment budget is zero: amendments must be empty and every amendment_ref must be null.
+        instruction_body_sha256: 6b5936789a8093769e686c0ca0d92bc5a3d4280758bad72c44b16e3cb911cc91
+        positive_cases: [{case_id: no-goal-without-boundary, selector_facts: {goal_anchors: unavailable, boundary_budget: unavailable}}]
+        negative_cases: [{case_id: unknown-selector, selector_facts: {goal_anchors: unknown, boundary_budget: unknown}, constraint_id: instruction_variant_selector_unmatched}]
+    positive_cases:
+      - &complete_portfolio_case
+        case_id: complete-portfolio
+        candidate: &complete_portfolio_candidate
+          packages:
+            - {package: ordinary, rank: 1, disposition: build, major_effort: false, findings: [F01], goals_served: [A01], amendment_ref: AM1, rationale: Resolve the defect.}
+            - {package: alignment, rank: 2, disposition: defer, major_effort: false, findings: [F02], goals_served: [], amendment_ref: null, rationale: Defer the strain.}
+          amendments: [{amendment: AM1, boundary_anchor: A02, change: Permit bounded metadata., motivated_by: [F01]}]
+        request_context: &complete_portfolio_context
+          finding_aliases: [F01, F02]
+          goal_anchor_aliases: [A01]
+          boundary_anchor_aliases: [A02]
+          unit_lane_by_finding: {F01: ordinary_defect, F02: misalignment}
+          major_effort_cap: 1
+          boundary_amendment_cap: 1
+    negative_cases:
+      - {case_id: missing-packages, candidate: {amendments: []}, phase: structural, constraint_id: json_schema_draft_2020_12}
+      - case_id: missing-finding
+        candidate: {packages: [{package: ordinary, rank: 1, disposition: build, major_effort: false, findings: [F01], goals_served: [], amendment_ref: null, rationale: Resolve.}], amendments: []}
+        request_context: *complete_portfolio_context
+        phase: semantic
+        constraint_id: remediation_portfolio_exact_coverage
+      - case_id: unknown-goal
+        candidate: {packages: [{package: ordinary, rank: 1, disposition: build, major_effort: false, findings: [F01], goals_served: [A99], amendment_ref: null, rationale: Resolve.}, {package: alignment, rank: 2, disposition: defer, major_effort: false, findings: [F02], goals_served: [], amendment_ref: null, rationale: Defer.}], amendments: []}
+        request_context: *complete_portfolio_context
+        phase: semantic
+        constraint_id: remediation_portfolio_alias_authority
+      - case_id: major-budget
+        candidate: {packages: [{package: ordinary, rank: 1, disposition: build, major_effort: true, findings: [F01], goals_served: [], amendment_ref: null, rationale: Resolve.}, {package: alignment, rank: 2, disposition: defer, major_effort: false, findings: [F02], goals_served: [], amendment_ref: null, rationale: Defer.}], amendments: []}
+        request_context: {finding_aliases: [F01, F02], goal_anchor_aliases: [A01], boundary_anchor_aliases: [A02], unit_lane_by_finding: {F01: ordinary_defect, F02: misalignment}, major_effort_cap: 0, boundary_amendment_cap: 1}
+        phase: semantic
+        constraint_id: remediation_portfolio_budget_bounds
+      - case_id: mixed-lane
+        candidate: {packages: [{package: mixed, rank: 1, disposition: build, major_effort: false, findings: [F01, F02], goals_served: [], amendment_ref: null, rationale: Mixed.}], amendments: []}
+        request_context: *complete_portfolio_context
+        phase: semantic
+        constraint_id: remediation_portfolio_lane_isolation
+      - case_id: invalid-package
+        candidate: {packages: [{package: ordinary, rank: 0, disposition: build, major_effort: false, findings: [F01], goals_served: [], amendment_ref: null, rationale: Resolve.}, {package: alignment, rank: 2, disposition: defer, major_effort: false, findings: [F02], goals_served: [], amendment_ref: null, rationale: Defer.}], amendments: []}
+        request_context: *complete_portfolio_context
+        phase: semantic
+        constraint_id: remediation_portfolio_package_structure
+      - case_id: unreferenced-amendment
+        candidate: {packages: [{package: ordinary, rank: 1, disposition: build, major_effort: false, findings: [F01], goals_served: [], amendment_ref: null, rationale: Resolve.}, {package: alignment, rank: 2, disposition: defer, major_effort: false, findings: [F02], goals_served: [], amendment_ref: null, rationale: Defer.}], amendments: [{amendment: AM1, boundary_anchor: A02, change: Change., motivated_by: [F01]}]}
+        request_context: *complete_portfolio_context
+        phase: semantic
+        constraint_id: remediation_portfolio_amendment_linkage
+      - case_id: duplicate-package
+        candidate: {packages: [{package: duplicate, rank: 1, disposition: build, major_effort: false, findings: [F01], goals_served: [], amendment_ref: null, rationale: Resolve.}, {package: duplicate, rank: 2, disposition: defer, major_effort: false, findings: [F02], goals_served: [], amendment_ref: null, rationale: Defer.}], amendments: []}
+        request_context: *complete_portfolio_context
+        phase: semantic
+        constraint_id: remediation_portfolio_uniqueness
+    provider_hint_policy: {structured_output_allowed: true, hidden_reask_allowed: false}
+  - response_contract_id: decision-resolution-advisor
+    response_contract_version: 1.0.0
+    response_contract_sha256: 028984ee145446e5d317cb8fc64e22dda485dfea918e527e08f1c7d554401d98
+    stage_key: decision_resolution_advisor
+    parser_policy: repairable_json_object
+    repair_policy: decision_resolution_validation
+    deterministic_validator_ref: decision_resolution/advisor@1.0.0
+    validation_owner: decision_resolution_advisor
+    normalization_constraints:
+      no_fabrication_required: false
+      source_supported_fields: []
+      forbidden_fabricated_fields: []
+      support_reference_fields: []
+      unsupported_value_path: schema_validation_failed
+    instruction_block: Return exactly one JSON object with advisor_id, role_id, model_ref, proposed_clusters, strategic_positions, and stance_recommendation.
+    shape:
+      type: object
+      required: [advisor_id, role_id, model_ref, proposed_clusters, strategic_positions, stance_recommendation]
+    provider_hint_policy:
+      structured_output_allowed: true
+      hidden_reask_allowed: false
+  - response_contract_id: decision-resolution-grouping-proposal
+    response_contract_version: 1.0.0
+    response_contract_sha256: 1b734fc5d8ec4796a2279f8d02e93e775352e1d026f108326209cbf6c9f03310
+    stage_key: decision_resolution_real_steelman
+    parser_policy: repairable_json_object
+    repair_policy: decision_resolution_validation
+    deterministic_validator_ref: decision_resolution/grouping_proposal@1.0.0
+    validation_owner: decision_resolution_real_steelman
+    normalization_constraints:
+      no_fabrication_required: false
+      source_supported_fields: []
+      forbidden_fabricated_fields: []
+      support_reference_fields: []
+      unsupported_value_path: schema_validation_failed
+    instruction_block: Return exactly one JSON object with grouping_rationale and proposed_groups.
+    shape:
+      type: object
+      required: [grouping_rationale, proposed_groups]
+    provider_hint_policy:
+      structured_output_allowed: true
+      hidden_reask_allowed: false
+  - response_contract_id: decision-resolution-implementation-path-candidate
+    response_contract_version: 1.0.0
+    response_contract_sha256: 1eb4b3cd55dbefaf765b3c03bfd9a43c39b26c4cd47b1b6125d6a866fdf87a36
+    stage_key: decision_resolution_real_steelman
+    parser_policy: repairable_json_object
+    repair_policy: decision_resolution_validation
+    deterministic_validator_ref: decision_resolution/implementation_path_candidate@1.0.0
+    validation_owner: decision_resolution_real_steelman
+    normalization_constraints:
+      no_fabrication_required: false
+      source_supported_fields: []
+      forbidden_fabricated_fields: []
+      support_reference_fields: []
+      unsupported_value_path: schema_validation_failed
+    instruction_block: Return exactly one JSON object with candidates.
+    shape:
+      type: object
+      required: [candidates]
+      properties:
+        candidates:
+          type: array
+          items:
+            type: object
+            required: [title, implementation_path_summary, plan_targets, expected_changes, verification_expectations, residual_risks, source_refs]
+            properties:
+              context_citations:
+                type: array
+                items:
+                  type: object
+                  required: [context_ref_ids, influence, artifact_section]
+    provider_hint_policy:
+      structured_output_allowed: true
+      hidden_reask_allowed: false
+  - response_contract_id: decision-resolution-implementation-path-candidate
+    response_contract_version: 2.0.0
+    response_contract_sha256: 8802e9a893740caeb2a97e3f132d8ac19e2393008d5aacb34df04484d5a7bb95
+    stage_key: decision_resolution_real_steelman
+    parser_policy: repairable_json_object
+    repair_policy: decision_resolution_validation
+    deterministic_validator_ref: decision_resolution/implementation_path_candidate@2.0.0
+    validation_owner: decision_resolution_real_steelman
+    normalization_constraints:
+      no_fabrication_required: false
+      source_supported_fields: []
+      forbidden_fabricated_fields: []
+      support_reference_fields: []
+      unsupported_value_path: schema_validation_failed
+    instruction_block: Return exactly one JSON object with candidates.
+    shape:
+      type: object
+      required: [candidates]
+      properties:
+        candidates:
+          type: array
+          items:
+            type: object
+            required: [title, implementation_path_summary, plan_targets, expected_changes, verification_expectations, residual_risks, source_refs]
+            properties:
+              title: {type: string}
+              implementation_path_summary: {type: string}
+              plan_targets:
+                type: array
+                items: {type: string}
+              expected_changes: {type: array}
+              verification_expectations:
+                type: array
+                items: {type: string}
+              residual_risks:
+                type: array
+                items: {type: string}
+              source_refs:
+                type: array
+                items:
+                  type: object
+                  required: [ref_type, ref_id]
+                  properties:
+                    ref_type: {type: string, enum: [claim, finding, artifact, plan_target]}
+                    ref_id: {type: string, minLength: 1}
+              context_citations:
+                type: array
+                items:
+                  type: object
+                  required: [context_ref_ids, influence, artifact_section]
+                  properties:
+                    context_ref_ids:
+                      type: array
+                      items: {type: string}
+                    influence: {type: string, minLength: 1}
+                    artifact_section: {type: string}
+    provider_hint_policy:
+      structured_output_allowed: true
+      hidden_reask_allowed: false
+  - response_contract_id: decision-resolution-cross-evaluation
+    response_contract_version: 1.0.0
+    response_contract_sha256: d97d1d8ffc76e7f9f18c1119a19c483f28322545cda88b68ca107ad20d120101
+    stage_key: decision_resolution_real_steelman
+    parser_policy: repairable_json_object
+    repair_policy: decision_resolution_validation
+    deterministic_validator_ref: decision_resolution/cross_evaluation@1.0.0
+    validation_owner: decision_resolution_real_steelman
+    normalization_constraints:
+      no_fabrication_required: false
+      source_supported_fields: []
+      forbidden_fabricated_fields: []
+      support_reference_fields: []
+      unsupported_value_path: schema_validation_failed
+    instruction_block: Return exactly one JSON object with evaluations.
+    shape:
+      type: object
+      required: [evaluations]
+      properties:
+        evaluations:
+          type: array
+          items:
+            type: object
+            required: [candidate_id, classifications, rationale, source_refs]
+            properties:
+              context_citations:
+                type: array
+                items:
+                  type: object
+                  required: [context_ref_ids, influence, artifact_section]
+    provider_hint_policy:
+      structured_output_allowed: true
+      hidden_reask_allowed: false
+  - response_contract_id: decision-resolution-cross-evaluation
+    response_contract_version: 2.0.0
+    response_contract_sha256: a3650c32a604743501b61d466fbeb5a20e343551be35c018bde845f37420e80c
+    stage_key: decision_resolution_real_steelman
+    parser_policy: repairable_json_object
+    repair_policy: decision_resolution_validation
+    deterministic_validator_ref: decision_resolution/cross_evaluation@2.0.0
+    validation_owner: decision_resolution_real_steelman
+    normalization_constraints:
+      no_fabrication_required: false
+      source_supported_fields: []
+      forbidden_fabricated_fields: []
+      support_reference_fields: []
+      unsupported_value_path: schema_validation_failed
+    instruction_block: Return exactly one JSON object with evaluations.
+    shape:
+      type: object
+      required: [evaluations]
+      properties:
+        evaluations:
+          type: array
+          items:
+            type: object
+            required: [candidate_id, classifications, rationale, source_refs]
+            properties:
+              classifications:
+                type: object
+                required:
+                  - not_supported_by_source_materials
+                  - addresses_group_concern
+                  - plan_specific_implementation_path
+                  - respects_operator_alignment
+                  - verification_can_prove_closure
+                  - residual_risk_is_post_resolution
+                  - materially_distinct_from_peer_options
+              context_citations:
+                type: array
+                items:
+                  type: object
+                  required: [context_ref_ids, influence, artifact_section]
+    provider_hint_policy:
+      structured_output_allowed: true
+      hidden_reask_allowed: false
+  - response_contract_id: decision-resolution-implementation-path-candidate
+    response_contract_version: 3.0.0
+    response_contract_sha256: 95dbcfd3dd1dd2a9b44990fa54a49e82f8e111aa0d803ba3061f19ec00decd27
+    stage_key: decision_resolution_real_steelman
+    parser_policy: repairable_json_object
+    repair_policy: decision_resolution_validation
+    deterministic_validator_ref: decision_resolution/implementation_path_candidate@3.0.0
+    validation_owner: decision_resolution_real_steelman
+    normalization_constraints: {no_fabrication_required: false, source_supported_fields: [], forbidden_fabricated_fields: [], support_reference_fields: [], unsupported_value_path: schema_validation_failed}
+    instruction_block: Return exactly one JSON object with candidates and no prose outside it. Use only advertised request-local aliases at reference fields. Select plan targets only through selected_plan_targets[].selected_plan_target_ref and repeat each selected alias exactly once as a plan_target source_ref; never emit readable plan-target labels.
+    schema_provider_ref: chorus_review.decision_resolution_graph.real_steelman_generation:candidate_v3_schema_provider
+    structural_engine: jsonschema_draft_2020_12_v2
+    structural_dialect: https://json-schema.org/draft/2020-12/schema
+    semantic_constraint_ids: [candidate_alias_authority, candidate_context_alias_authority]
+    output_field_ownership:
+      /candidates: model_semantic
+      /candidates/*/title: model_semantic
+      /candidates/*/implementation_path_summary: model_semantic
+      /candidates/*/selected_plan_targets: model_semantic
+      /candidates/*/selected_plan_targets/*/selected_plan_target_ref: request_alias
+      /candidates/*/expected_changes: model_semantic
+      /candidates/*/verification_expectations: model_semantic
+      /candidates/*/residual_risks: model_semantic
+      /candidates/*/source_refs: model_semantic
+      /candidates/*/source_refs/*/ref_type: model_semantic
+      /candidates/*/source_refs/*/ref_id: request_alias
+      /candidates/*/context_citations: model_semantic
+      /candidates/*/context_citations/*/context_ref_ids: model_semantic
+      /candidates/*/context_citations/*/influence: model_semantic
+      /candidates/*/context_citations/*/artifact_section: model_semantic
+    harness_derived_fields: []
+    instruction_variants:
+      - {variant_id: targets-zero_context-zero, selector_facts: {plan_target_alias_count: zero, context_alias_count: zero}, instruction_body: 'Return exactly one JSON object with candidates. selected_plan_targets and context_citations must be empty or omitted as permitted; plan_target source_refs are forbidden.', instruction_body_sha256: 1d49de0a728d5945d75fbf49c742b5d2bc306daf9d8410142bd1a60da7b1d098, positive_cases: [{case_id: zero-zero, selector_facts: {plan_target_alias_count: zero, context_alias_count: zero}}], negative_cases: [{case_id: unknown-zero-zero, selector_facts: {plan_target_alias_count: unknown, context_alias_count: unknown}, constraint_id: instruction_variant_selector_unmatched}]}
+      - {variant_id: targets-positive_context-zero, selector_facts: {plan_target_alias_count: positive, context_alias_count: zero}, instruction_body: 'Return exactly one JSON object with candidates. Select only advertised plan-target aliases and repeat each selected alias exactly once as a plan_target source_ref. context_citations must be empty or omitted.', instruction_body_sha256: 1a9cf93c461560329b4755462b24b0d9cc0ed1c5f5c7f3241dec8a560abefc34, positive_cases: [{case_id: positive-zero, selector_facts: {plan_target_alias_count: positive, context_alias_count: zero}}], negative_cases: [{case_id: unknown-positive-zero, selector_facts: {plan_target_alias_count: unknown, context_alias_count: unknown}, constraint_id: instruction_variant_selector_unmatched}]}
+      - {variant_id: targets-zero_context-positive, selector_facts: {plan_target_alias_count: zero, context_alias_count: positive}, instruction_body: 'Return exactly one JSON object with candidates. selected_plan_targets must be empty and plan_target source_refs are forbidden. Context citations may use only advertised context aliases.', instruction_body_sha256: a837befd6915d67bd0ff2b7087552561312d0225ce7ff96587709196b8068876, positive_cases: [{case_id: zero-positive, selector_facts: {plan_target_alias_count: zero, context_alias_count: positive}}], negative_cases: [{case_id: unknown-zero-positive, selector_facts: {plan_target_alias_count: unknown, context_alias_count: unknown}, constraint_id: instruction_variant_selector_unmatched}]}
+      - {variant_id: targets-positive_context-positive, selector_facts: {plan_target_alias_count: positive, context_alias_count: positive}, instruction_body: 'Return exactly one JSON object with candidates. Select only advertised plan-target aliases, repeat each selected alias exactly once as a plan_target source_ref, and cite only advertised context aliases.', instruction_body_sha256: 49ae0f3e331c6474d0ab8497ba01d86e3efd9752212811554c65e364ea13c2cd, positive_cases: [{case_id: positive-positive, selector_facts: {plan_target_alias_count: positive, context_alias_count: positive}}], negative_cases: [{case_id: unknown-positive-positive, selector_facts: {plan_target_alias_count: unknown, context_alias_count: unknown}, constraint_id: instruction_variant_selector_unmatched}]}
+    positive_cases:
+      - {case_id: empty-candidates, candidate: {candidates: []}, request_context: {plan_target_aliases: [], context_aliases: [], source_aliases_by_kind: {}}}
+    negative_cases:
+      - {case_id: missing-candidates, candidate: {}, phase: structural, constraint_id: json_schema_draft_2020_12}
+      - {case_id: forged-target, candidate: {candidates: [{title: Fix, implementation_path_summary: Fix it., selected_plan_targets: [{selected_plan_target_ref: F99}], expected_changes: [], verification_expectations: [], residual_risks: [], source_refs: [{ref_type: plan_target, ref_id: F99}]}]}, request_context: {plan_target_aliases: [F01], context_aliases: [], source_aliases_by_kind: {plan_target: [F01]}}, phase: semantic, constraint_id: candidate_alias_authority}
+      - {case_id: forged-context, candidate: {candidates: [{title: Fix, implementation_path_summary: Fix it., selected_plan_targets: [], expected_changes: [], verification_expectations: [], residual_risks: [], source_refs: [], context_citations: [{context_ref_ids: [C99], influence: Risk, artifact_section: summary}]}]}, request_context: {plan_target_aliases: [], context_aliases: [C01], source_aliases_by_kind: {}}, phase: semantic, constraint_id: candidate_context_alias_authority}
+    provider_hint_policy: {structured_output_allowed: true, hidden_reask_allowed: false}
+  - response_contract_id: decision-resolution-cross-evaluation
+    response_contract_version: 3.0.0
+    response_contract_sha256: 988343ef3070b966f3e0994d646572b56d507609c5bfae8e627bd119375dced0
+    stage_key: decision_resolution_real_steelman
+    parser_policy: repairable_json_object
+    repair_policy: decision_resolution_validation
+    deterministic_validator_ref: decision_resolution/cross_evaluation@3.0.0
+    validation_owner: decision_resolution_real_steelman
+    normalization_constraints: {no_fabrication_required: false, source_supported_fields: [], forbidden_fabricated_fields: [], support_reference_fields: [], unsupported_value_path: schema_validation_failed}
+    instruction_block: Return exactly one JSON object with evaluations and no prose outside it. Use only advertised request-local candidate, source, and context aliases; never emit readable durable identities.
+    schema_provider_ref: chorus_review.decision_resolution_graph.real_steelman_evaluation:cross_evaluation_v3_schema_provider
+    structural_engine: jsonschema_draft_2020_12_v2
+    structural_dialect: https://json-schema.org/draft/2020-12/schema
+    semantic_constraint_ids: [cross_evaluation_alias_authority, cross_evaluation_context_alias_authority]
+    output_field_ownership:
+      /evaluations: model_semantic
+      /evaluations/*/candidate_id: request_alias
+      /evaluations/*/classifications: model_semantic
+      /evaluations/*/classifications/not_supported_by_source_materials: model_semantic
+      /evaluations/*/classifications/addresses_group_concern: model_semantic
+      /evaluations/*/classifications/plan_specific_implementation_path: model_semantic
+      /evaluations/*/classifications/respects_operator_alignment: model_semantic
+      /evaluations/*/classifications/verification_can_prove_closure: model_semantic
+      /evaluations/*/classifications/residual_risk_is_post_resolution: model_semantic
+      /evaluations/*/classifications/materially_distinct_from_peer_options: model_semantic
+      /evaluations/*/rationale: model_semantic
+      /evaluations/*/source_refs: model_semantic
+      /evaluations/*/source_refs/*/ref_type: model_semantic
+      /evaluations/*/source_refs/*/ref_id: request_alias
+      /evaluations/*/context_citations: model_semantic
+      /evaluations/*/context_citations/*/context_ref_ids: model_semantic
+      /evaluations/*/context_citations/*/influence: model_semantic
+      /evaluations/*/context_citations/*/artifact_section: model_semantic
+    harness_derived_fields: []
+    instruction_variants:
+      - {variant_id: targets-zero_context-zero, selector_facts: {plan_target_alias_count: zero, context_alias_count: zero}, instruction_body: 'Return exactly one JSON object with evaluations. Peer selected_plan_targets are empty; plan_target source_refs and context citations are forbidden.', instruction_body_sha256: ff275ed333a95cfa3d5a93a9ecc8b0ce2b572e2dd560ff2b20689e184bf6a7a0, positive_cases: [{case_id: eval-zero-zero, selector_facts: {plan_target_alias_count: zero, context_alias_count: zero}}], negative_cases: [{case_id: eval-unknown-zero-zero, selector_facts: {plan_target_alias_count: unknown, context_alias_count: unknown}, constraint_id: instruction_variant_selector_unmatched}]}
+      - {variant_id: targets-positive_context-zero, selector_facts: {plan_target_alias_count: positive, context_alias_count: zero}, instruction_body: 'Return exactly one JSON object with evaluations. Plan-target source refs may use only advertised aliases; context citations are forbidden.', instruction_body_sha256: 5eb02fe38e2693df4569207f6216ffa8210bc822ee516753101a3a006cddc936, positive_cases: [{case_id: eval-positive-zero, selector_facts: {plan_target_alias_count: positive, context_alias_count: zero}}], negative_cases: [{case_id: eval-unknown-positive-zero, selector_facts: {plan_target_alias_count: unknown, context_alias_count: unknown}, constraint_id: instruction_variant_selector_unmatched}]}
+      - {variant_id: targets-zero_context-positive, selector_facts: {plan_target_alias_count: zero, context_alias_count: positive}, instruction_body: 'Return exactly one JSON object with evaluations. Peer selected_plan_targets are empty and plan_target source refs are forbidden; cite only advertised context aliases.', instruction_body_sha256: f85e3fd25c4d541c4b8dbdbf7e40d468d4b7b95d9c78e6cdd3287939f2888dce, positive_cases: [{case_id: eval-zero-positive, selector_facts: {plan_target_alias_count: zero, context_alias_count: positive}}], negative_cases: [{case_id: eval-unknown-zero-positive, selector_facts: {plan_target_alias_count: unknown, context_alias_count: unknown}, constraint_id: instruction_variant_selector_unmatched}]}
+      - {variant_id: targets-positive_context-positive, selector_facts: {plan_target_alias_count: positive, context_alias_count: positive}, instruction_body: 'Return exactly one JSON object with evaluations. Use only advertised plan-target source aliases and context aliases.', instruction_body_sha256: cf4bf65f2b7a8f2938e2044bef9e5978efc40091978d2866208c9142eaff430d, positive_cases: [{case_id: eval-positive-positive, selector_facts: {plan_target_alias_count: positive, context_alias_count: positive}}], negative_cases: [{case_id: eval-unknown-positive-positive, selector_facts: {plan_target_alias_count: unknown, context_alias_count: unknown}, constraint_id: instruction_variant_selector_unmatched}]}
+    positive_cases:
+      - {case_id: empty-evaluations, candidate: {evaluations: []}, request_context: {candidate_aliases: [], context_aliases: [], source_aliases_by_kind: {}}}
+    negative_cases:
+      - {case_id: missing-evaluations, candidate: {}, phase: structural, constraint_id: json_schema_draft_2020_12}
+      - {case_id: forged-candidate, candidate: {evaluations: [{candidate_id: U99, classifications: {not_supported_by_source_materials: 'no', addresses_group_concern: 'yes', plan_specific_implementation_path: 'yes', respects_operator_alignment: 'yes', verification_can_prove_closure: 'yes', residual_risk_is_post_resolution: 'yes', materially_distinct_from_peer_options: 'yes'}, rationale: Supported., source_refs: []}]}, request_context: {candidate_aliases: [U01], context_aliases: [], source_aliases_by_kind: {}}, phase: semantic, constraint_id: cross_evaluation_alias_authority}
+      - {case_id: forged-evaluation-context, candidate: {evaluations: [{candidate_id: U01, classifications: {not_supported_by_source_materials: 'no', addresses_group_concern: 'yes', plan_specific_implementation_path: 'yes', respects_operator_alignment: 'yes', verification_can_prove_closure: 'yes', residual_risk_is_post_resolution: 'yes', materially_distinct_from_peer_options: 'yes'}, rationale: Supported., source_refs: [], context_citations: [{context_ref_ids: [C99], influence: Risk, artifact_section: rationale}]}]}, request_context: {candidate_aliases: [U01], context_aliases: [C01], source_aliases_by_kind: {}}, phase: semantic, constraint_id: cross_evaluation_context_alias_authority}
+    provider_hint_policy: {structured_output_allowed: true, hidden_reask_allowed: false}
+  - response_contract_id: evaluation-relevance
+    response_contract_version: 1.0.0
+    response_contract_sha256: 38a942b5ca0ed6da3eed972458554c65fb0a68a9e575b99283dae48d299fb5e4
+    stage_key: relevance_measurement
+    parser_policy: repairable_json_object
+    repair_policy: no_repair
+    deterministic_validator_ref: evaluation/relevance@1.0.0
+    validation_owner: evaluation
+    instruction_block: Return exactly one JSON object with relevance and reason and no prose outside it.
+    schema_provider_ref: chorus_review.evaluation_contracts:relevance_schema_provider
+    semantic_constraint_ids: [relevance-valid]
+    positive_cases:
+      - {case_id: relevant, candidate: {relevance: on_goal, reason: Goal impact.}, request_context: {relevance_context_attested: true}}
+    negative_cases:
+      - {case_id: missing-context, candidate: {relevance: on_goal, reason: Goal impact.}, request_context: {relevance_context_attested: false}, phase: semantic, constraint_id: relevance-valid}
+    provider_hint_policy: {structured_output_allowed: true, hidden_reask_allowed: false}
+  - response_contract_id: evaluation-typed-framing-role
+    response_contract_version: 1.0.0
+    response_contract_sha256: 7540d4a42933a04e6534a8d01084c115db9408741de4cdf68a979bc4ab8fd87e
+    stage_key: typed_framing_role_atomization
+    parser_policy: repairable_json_object
+    repair_policy: no_repair
+    deterministic_validator_ref: evaluation/typed_framing_role@1.0.0
+    validation_owner: evaluation
+    instruction_block: Return exactly one JSON object containing either typed atoms or an attested no-relevant-position result.
+    schema_provider_ref: chorus_review.evaluation_contracts:typed_framing_schema_provider
+    semantic_constraint_ids: [deployment-attested, typed-frame-valid]
+    positive_cases:
+      - {case_id: no-position, candidate: {atoms: [], no_relevant_position: true, no_relevant_position_rationale: No position.}, request_context: {deployment_attested: true}}
+    negative_cases:
+      - {case_id: missing-deployment, candidate: {atoms: [], no_relevant_position: true, no_relevant_position_rationale: No position.}, request_context: {deployment_attested: false}, phase: semantic, constraint_id: deployment-attested}
+      - {case_id: invalid-mode, candidate: {atoms: [], no_relevant_position: false, no_relevant_position_rationale: null}, request_context: {deployment_attested: true}, phase: semantic, constraint_id: typed-frame-valid}
+    provider_hint_policy: {structured_output_allowed: true, hidden_reask_allowed: false}
+  - response_contract_id: evaluation-typed-framing-reconciliation
+    response_contract_version: 1.0.0
+    response_contract_sha256: caa99b2b85296c2ba42cd96ac0453ee462bff74ea2738f7690ed0f01b50ced3a
+    stage_key: typed_framing_reconciliation
+    parser_policy: strict_json_object
+    repair_policy: no_repair
+    deterministic_validator_ref: evaluation/typed_framing_reconciliation@1.0.0
+    validation_owner: evaluation
+    instruction_block: Return exactly one complete reconciliation object and no prose outside it.
+    schema_provider_ref: chorus_review.evaluation_contracts:reconciliation_schema_provider
+    semantic_constraint_ids: [reconciliation-valid]
+    positive_cases:
+      - case_id: unresolved-ledger
+        candidate: {assignments: [{atom_id: atom-1, disposition: unresolved, provider_concern_index: null, provider_posture_group_index: null, unresolved_group_index: 1}], concerns: [], do_not_merge_pairs: [], unresolved_groups: [{unresolved_group_index: 1, reason: insufficient_evidence}]}
+        request_context: {inventory_attested: true}
+    negative_cases:
+      - case_id: missing-inventory
+        candidate: {assignments: [{atom_id: atom-1, disposition: unresolved, provider_concern_index: null, provider_posture_group_index: null, unresolved_group_index: 1}], concerns: [], do_not_merge_pairs: [], unresolved_groups: [{unresolved_group_index: 1, reason: insufficient_evidence}]}
+        request_context: {inventory_attested: false}
+        phase: semantic
+        constraint_id: reconciliation-valid
+    provider_hint_policy: {structured_output_allowed: true, hidden_reask_allowed: false}
+  - response_contract_id: evaluation-stance-atomization-probe
+    response_contract_version: 1.0.0
+    response_contract_sha256: 9d93523c0b2021cf44c0b0becae549503f7fecd35e3bc6556ecc8cde6211be93
+    stage_key: stance_atomization_probe
+    parser_policy: repairable_json_object
+    repair_policy: no_repair
+    deterministic_validator_ref: evaluation/stance_atomization_probe@1.0.0
+    validation_owner: evaluation
+    instruction_block: Return exactly one JSON object containing either source-grounded stance atoms or an attested no-relevant-position result.
+    schema_provider_ref: chorus_review.evaluation_contracts:stance_probe_schema_provider
+    semantic_constraint_ids: [stance-probe-valid]
+    positive_cases:
+      - {case_id: no-position, candidate: {atoms: [], no_relevant_position: true, no_relevant_position_rationale: No position.}, request_context: {bundle_attested: true}}
+    negative_cases:
+      - {case_id: missing-bundle, candidate: {atoms: [], no_relevant_position: true, no_relevant_position_rationale: No position.}, request_context: {bundle_attested: false}, phase: semantic, constraint_id: stance-probe-valid}
+    provider_hint_policy: {structured_output_allowed: true, hidden_reask_allowed: false}
+  - response_contract_id: decision-resolution-framing-chorus-framing
+    response_contract_version: 1.0.0
+    response_contract_sha256: 0d217dde6c927199aca6adf2cfa5fee7edfc967d63974295ddf875696b8b9f83
+    stage_key: decision_resolution_framing_chorus
+    parser_policy: repairable_json_object
+    repair_policy: decision_resolution_validation
+    deterministic_validator_ref: decision_resolution/framing_chorus_framing@1.0.0
+    validation_owner: decision_resolution_framing_chorus
+    normalization_constraints:
+      no_fabrication_required: false
+      source_supported_fields: []
+      forbidden_fabricated_fields: []
+      support_reference_fields: []
+      unsupported_value_path: schema_validation_failed
+    instruction_block: |-
+      Return exactly one JSON object with positions, questions, groups, and contested_boundaries.
+      Do not return runtime-owned fields such as run IDs, artifact IDs, provider result IDs, fingerprints, support tables, coverage summaries, answer schemas, or resume metadata.
+      Do not use legacy strict output keys: proposed_groups, strategic_positions, candidate_design_questions, role_specific_risk_notes, supporting_claim_refs, dissenting_claim_refs, normalized_claim_refs, or source_position_refs.
+      Use claim_numbers instead of exact normalized claim IDs, and use position_indices instead of source_position_refs.
+    schema_provider_ref: chorus_review.evaluation_contracts:framing_semantic_lite_schema_provider
+    shape:
+      type: object
+      required: [positions, questions]
+      properties:
+        positions: {type: array, items: {type: object}}
+        questions: {type: array, items: {type: object}}
+        groups: {type: array, items: {type: object}}
+        contested_boundaries: {type: array, items: {type: string}}
+    provider_hint_policy:
+      structured_output_allowed: true
+      hidden_reask_allowed: false
+    semantic_constraint_ids: [framing-semantic-lite-valid]
+    positive_cases:
+      - {case_id: empty-framing, candidate: {positions: [], questions: [], groups: [], contested_boundaries: []}, request_context: {valid_claim_numbers: [], forbidden_normalized_claim_ids: []}}
+    negative_cases:
+      - {case_id: invalid-claim-number, candidate: {positions: [{dimension: Scope, stance: Keep, tradeoff: Cost, why_it_matters: Boundary, claim_numbers: [2]}], questions: [], groups: [], contested_boundaries: []}, request_context: {valid_claim_numbers: [1], forbidden_normalized_claim_ids: []}, phase: semantic, constraint_id: framing-semantic-lite-valid}
+  - response_contract_id: decision-resolution-framing-question-semantic-dedupe
+    response_contract_version: 1.0.0
+    response_contract_sha256: ff04f7f3959a202737ff3635bca52adfed084d345581034a0be10fa6308c9d33
+    stage_key: decision_resolution_framing_question_semantic_dedupe
+    parser_policy: repairable_json_object
+    repair_policy: decision_resolution_validation
+    deterministic_validator_ref: decision_resolution/framing_question_semantic_dedupe@1.0.0
+    validation_owner: decision_resolution_framing_question_semantic_dedupe
+    normalization_constraints:
+      no_fabrication_required: false
+      source_supported_fields: []
+      forbidden_fabricated_fields: []
+      support_reference_fields: []
+      unsupported_value_path: schema_validation_failed
+    instruction_block: Return exactly one JSON object with recommendation_groups and do_not_merge. Prefer recommendation_groups entries as objects with representative_question_id, duplicate_question_ids, compatibility_basis, and rationale. Prefer do_not_merge entries as objects with question_ids and rationale. Candidate ID array shorthand is accepted and normalized.
+    shape:
+      type: object
+      required: [recommendation_groups]
+      properties:
+        recommendation_groups:
+          type: array
+          items: {}
+        do_not_merge:
+          type: array
+          items: {}
+    provider_hint_policy:
+      structured_output_allowed: true
+      hidden_reask_allowed: false
+output_schema_aliases:
+  evaluation-relevance-v1: {response_contract_id: evaluation-relevance, response_contract_version: 1.0.0}
+  evaluation-typed-framing-role-v1: {response_contract_id: evaluation-typed-framing-role, response_contract_version: 1.0.0}
+  evaluation-typed-framing-reconciliation-v1: {response_contract_id: evaluation-typed-framing-reconciliation, response_contract_version: 1.0.0}
+  evaluation-stance-atomization-probe-v1: {response_contract_id: evaluation-stance-atomization-probe, response_contract_version: 1.0.0}
+  canonical-review-findings-v1: {response_contract_id: canonical-review-findings, response_contract_version: 1.0.0}
+  canonical-review-findings-v1.1: {response_contract_id: canonical-review-findings, response_contract_version: 1.1.0}
+  canonical-review-findings-v2: {response_contract_id: canonical-review-findings, response_contract_version: 2.0.0}
+  canonical-review-findings-v2.1: {response_contract_id: canonical-review-findings, response_contract_version: 2.1.0}
+  canonical-review-findings-v2.2: {response_contract_id: canonical-review-findings, response_contract_version: 2.2.0}
+  claim-ready-review-findings-v0.1: {response_contract_id: claim-ready-review-findings, response_contract_version: 0.1.0}
+  claim-ready-review-findings-v0.2: {response_contract_id: claim-ready-review-findings, response_contract_version: 0.2.0}
+  normalization-repair-v1: {response_contract_id: normalization-repair, response_contract_version: 1.0.0}
+  normalization-repair-v1.1: {response_contract_id: normalization-repair, response_contract_version: 1.1.0}
+  normalization-repair-v1.2: {response_contract_id: normalization-repair, response_contract_version: 1.2.0}
+  bounded-rewrite-authoring-v1: {response_contract_id: bounded-rewrite-authoring, response_contract_version: 1.0.0}
+  bounded-rewrite-authoring-v2: {response_contract_id: bounded-rewrite-authoring, response_contract_version: 2.0.0}
+  bounded-rewrite-confirmation-v1: {response_contract_id: bounded-rewrite-confirmation, response_contract_version: 1.0.0}
+  bounded-rewrite-confirmation-v2: {response_contract_id: bounded-rewrite-confirmation, response_contract_version: 2.0.0}
+  bounded-rewrite-coherence-v2: {response_contract_id: bounded-rewrite-coherence, response_contract_version: 2.0.0}
+  decision-resolution-canonicalization-v1: {response_contract_id: decision-resolution-canonicalization, response_contract_version: 1.0.0}
+  decision-resolution-canonicalization-v2: {response_contract_id: decision-resolution-canonicalization, response_contract_version: 2.0.0}
+  finding-anchor-mapping-v1: {response_contract_id: finding-anchor-mapping, response_contract_version: 1.0.0}
+  finding-anchor-mapping-v2: {response_contract_id: finding-anchor-mapping, response_contract_version: 2.0.0}
+  remediation-portfolio-v1: {response_contract_id: remediation-portfolio, response_contract_version: 1.0.0}
+  remediation-portfolio-v2: {response_contract_id: remediation-portfolio, response_contract_version: 2.0.0}
+  decision-resolution-advisor-v1: {response_contract_id: decision-resolution-advisor, response_contract_version: 1.0.0}
+  decision-resolution-grouping-proposal-v1: {response_contract_id: decision-resolution-grouping-proposal, response_contract_version: 1.0.0}
+  decision-resolution-implementation-path-candidate-v1: {response_contract_id: decision-resolution-implementation-path-candidate, response_contract_version: 1.0.0}
+  decision-resolution-implementation-path-candidate-v2: {response_contract_id: decision-resolution-implementation-path-candidate, response_contract_version: 2.0.0}
+  decision-resolution-implementation-path-candidate-v3: {response_contract_id: decision-resolution-implementation-path-candidate, response_contract_version: 3.0.0}
+  decision-resolution-cross-evaluation-v1: {response_contract_id: decision-resolution-cross-evaluation, response_contract_version: 1.0.0}
+  decision-resolution-cross-evaluation-v2: {response_contract_id: decision-resolution-cross-evaluation, response_contract_version: 2.0.0}
+  decision-resolution-cross-evaluation-v3: {response_contract_id: decision-resolution-cross-evaluation, response_contract_version: 3.0.0}
+  decision-resolution-framing-chorus-framing-v1: {response_contract_id: decision-resolution-framing-chorus-framing, response_contract_version: 1.0.0}
+  decision-resolution-framing-question-semantic-dedupe-v1: {response_contract_id: decision-resolution-framing-question-semantic-dedupe, response_contract_version: 1.0.0}
+deterministic_validators:
+  - deterministic_validator_ref: evaluation/relevance@1.0.0
+    callable_ref: chorus_review.evaluation_contracts:RelevanceSemanticValidator
+    constraint_ids: [relevance-valid]
+    stage_key: relevance_measurement
+    validation_owner: evaluation
+    accepted_contract_ids: [{response_contract_id: evaluation-relevance, response_contract_version: 1.0.0}]
+  - deterministic_validator_ref: evaluation/typed_framing_role@1.0.0
+    callable_ref: chorus_review.evaluation_contracts:TypedFramingSemanticValidator
+    constraint_ids: [deployment-attested, typed-frame-valid]
+    stage_key: typed_framing_role_atomization
+    validation_owner: evaluation
+    accepted_contract_ids: [{response_contract_id: evaluation-typed-framing-role, response_contract_version: 1.0.0}]
+  - deterministic_validator_ref: evaluation/typed_framing_reconciliation@1.0.0
+    callable_ref: chorus_review.evaluation_contracts:ReconciliationSemanticValidator
+    constraint_ids: [reconciliation-valid]
+    stage_key: typed_framing_reconciliation
+    validation_owner: evaluation
+    accepted_contract_ids: [{response_contract_id: evaluation-typed-framing-reconciliation, response_contract_version: 1.0.0}]
+  - deterministic_validator_ref: evaluation/stance_atomization_probe@1.0.0
+    callable_ref: chorus_review.evaluation_contracts:StanceProbeSemanticValidator
+    constraint_ids: [stance-probe-valid]
+    stage_key: stance_atomization_probe
+    validation_owner: evaluation
+    accepted_contract_ids: [{response_contract_id: evaluation-stance-atomization-probe, response_contract_version: 1.0.0}]
+  - deterministic_validator_ref: review/review_finding_grounding@1.0.0
+    callable_ref: chorus_review.prompt_contracts:shape_only_semantic_validator
+    constraint_ids: []
+    stage_key: review
+    validation_owner: review
+    accepted_contract_ids: [{response_contract_id: canonical-review-findings, response_contract_version: 1.0.0}, {response_contract_id: canonical-review-findings, response_contract_version: 1.1.0}]
+  - deterministic_validator_ref: review/typed_review_finding_grounding@2.0.0
+    callable_ref: chorus_review.normalization:normalize_typed_reviewer_output
+    constraint_ids: []
+    stage_key: review
+    validation_owner: review
+    accepted_contract_ids: [{response_contract_id: canonical-review-findings, response_contract_version: 2.0.0}]
+  - deterministic_validator_ref: review/typed_review_finding_grounding@2.1.0
+    callable_ref: chorus_review.normalization:normalize_typed_reviewer_output
+    constraint_ids: [typed_review_findings_valid]
+    stage_key: review
+    validation_owner: review
+    accepted_contract_ids: [{response_contract_id: canonical-review-findings, response_contract_version: 2.1.0}, {response_contract_id: canonical-review-findings, response_contract_version: 2.2.0}]
+  - deterministic_validator_ref: review/claim_ready_findings@0.1.0
+    callable_ref: chorus_review.prompt_contracts:shape_only_semantic_validator
+    constraint_ids: []
+    stage_key: review
+    validation_owner: review
+    accepted_contract_ids: [{response_contract_id: claim-ready-review-findings, response_contract_version: 0.1.0}]
+  - deterministic_validator_ref: review/claim_ready_findings@0.2.0
+    callable_ref: chorus_review.prompt_contracts:shape_only_semantic_validator
+    constraint_ids: []
+    stage_key: review
+    validation_owner: review
+    accepted_contract_ids: [{response_contract_id: claim-ready-review-findings, response_contract_version: 0.2.0}]
+  - deterministic_validator_ref: normalization/normalization_repair@1.0.0
+    callable_ref: chorus_review.prompt_contracts:shape_only_semantic_validator
+    constraint_ids: []
+    stage_key: normalization
+    validation_owner: normalization
+    accepted_contract_ids: [{response_contract_id: normalization-repair, response_contract_version: 1.0.0}, {response_contract_id: normalization-repair, response_contract_version: 1.1.0}]
+  - deterministic_validator_ref: normalization/normalization_repair@1.2.0
+    callable_ref: chorus_review.prompt_contracts:shape_only_semantic_validator
+    constraint_ids: []
+    stage_key: normalization
+    validation_owner: normalization
+    accepted_contract_ids: [{response_contract_id: normalization-repair, response_contract_version: 1.2.0}]
+  - deterministic_validator_ref: bounded_rewrite/authoring@1.0.0
+    callable_ref: chorus_review.prompt_contracts:shape_only_semantic_validator
+    constraint_ids: []
+    stage_key: bounded_rewrite
+    validation_owner: bounded_rewrite
+    accepted_contract_ids: [{response_contract_id: bounded-rewrite-authoring, response_contract_version: 1.0.0}]
+  - deterministic_validator_ref: bounded_rewrite/confirmation@1.0.0
+    callable_ref: chorus_review.prompt_contracts:shape_only_semantic_validator
+    constraint_ids: []
+    stage_key: bounded_rewrite
+    validation_owner: bounded_rewrite
+    accepted_contract_ids: [{response_contract_id: bounded-rewrite-confirmation, response_contract_version: 1.0.0}]
+  - deterministic_validator_ref: bounded_rewrite/authoring@2.0.0
+    callable_ref: chorus_review.stage_families.bounded_rewrite:bounded_rewrite_authoring_validator
+    constraint_ids: [bounded_rewrite_resolution_coverage]
+    stage_key: bounded_rewrite
+    validation_owner: bounded_rewrite
+    accepted_contract_ids: [{response_contract_id: bounded-rewrite-authoring, response_contract_version: 2.0.0}]
+  - deterministic_validator_ref: bounded_rewrite/confirmation@2.0.0
+    callable_ref: chorus_review.stage_families.bounded_rewrite:bounded_rewrite_confirmation_validator
+    constraint_ids: [bounded_rewrite_confirmation_evidence]
+    stage_key: bounded_rewrite
+    validation_owner: bounded_rewrite
+    accepted_contract_ids: [{response_contract_id: bounded-rewrite-confirmation, response_contract_version: 2.0.0}, {response_contract_id: bounded-rewrite-coherence, response_contract_version: 2.0.0}]
+  - deterministic_validator_ref: decision_resolution/canonicalization@1.0.0
+    callable_ref: chorus_review.prompt_contracts:shape_only_semantic_validator
+    constraint_ids: []
+    stage_key: decision_resolution_canonicalization
+    validation_owner: decision_resolution_canonicalization
+    accepted_contract_ids: [{response_contract_id: decision-resolution-canonicalization, response_contract_version: 1.0.0}]
+  - deterministic_validator_ref: decision_resolution/canonicalization@2.0.0
+    callable_ref: chorus_review.decision_resolution_graph.remediation_unit_normalization:canonicalization_contract_validator
+    constraint_ids: [canonicalization_exact_typed_partition]
+    stage_key: decision_resolution_canonicalization
+    validation_owner: decision_resolution_canonicalization
+    accepted_contract_ids: [{response_contract_id: decision-resolution-canonicalization, response_contract_version: 2.0.0}]
+  - deterministic_validator_ref: decision_resolution/finding_anchor_mapping@1.0.0
+    callable_ref: chorus_review.prompt_contracts:shape_only_semantic_validator
+    constraint_ids: []
+    stage_key: decision_resolution_finding_anchor_mapping
+    validation_owner: decision_resolution_finding_anchor_mapping
+    accepted_contract_ids: [{response_contract_id: finding-anchor-mapping, response_contract_version: 1.0.0}]
+  - deterministic_validator_ref: decision_resolution/finding_anchor_mapping@2.0.0
+    callable_ref: chorus_review.decision_resolution_graph.finding_anchor_mapping:finding_anchor_mapping_contract_validator
+    constraint_ids: [finding_anchor_mapping_exact_coverage, finding_anchor_mapping_anchor_membership]
+    stage_key: decision_resolution_finding_anchor_mapping
+    validation_owner: decision_resolution_finding_anchor_mapping
+    accepted_contract_ids: [{response_contract_id: finding-anchor-mapping, response_contract_version: 2.0.0}]
+  - deterministic_validator_ref: decision_resolution/remediation_portfolio@1.0.0
+    callable_ref: chorus_review.prompt_contracts:shape_only_semantic_validator
+    constraint_ids: []
+    stage_key: decision_resolution_remediation_portfolio
+    validation_owner: decision_resolution_remediation_portfolio
+    accepted_contract_ids: [{response_contract_id: remediation-portfolio, response_contract_version: 1.0.0}]
+  - deterministic_validator_ref: decision_resolution/remediation_portfolio@2.0.0
+    callable_ref: chorus_review.decision_resolution_graph.remediation_portfolio:remediation_portfolio_contract_validator
+    constraint_ids: [remediation_portfolio_exact_coverage, remediation_portfolio_alias_authority, remediation_portfolio_budget_bounds, remediation_portfolio_lane_isolation, remediation_portfolio_package_structure, remediation_portfolio_amendment_linkage, remediation_portfolio_uniqueness]
+    stage_key: decision_resolution_remediation_portfolio
+    validation_owner: decision_resolution_remediation_portfolio
+    accepted_contract_ids: [{response_contract_id: remediation-portfolio, response_contract_version: 2.0.0}]
+  - deterministic_validator_ref: decision_resolution/advisor@1.0.0
+    callable_ref: chorus_review.prompt_contracts:shape_only_semantic_validator
+    constraint_ids: []
+    stage_key: decision_resolution_advisor
+    validation_owner: decision_resolution_advisor
+    accepted_contract_ids: [{response_contract_id: decision-resolution-advisor, response_contract_version: 1.0.0}]
+  - deterministic_validator_ref: decision_resolution/grouping_proposal@1.0.0
+    callable_ref: chorus_review.prompt_contracts:shape_only_semantic_validator
+    constraint_ids: []
+    stage_key: decision_resolution_real_steelman
+    validation_owner: decision_resolution_real_steelman
+    accepted_contract_ids: [{response_contract_id: decision-resolution-grouping-proposal, response_contract_version: 1.0.0}]
+  - deterministic_validator_ref: decision_resolution/implementation_path_candidate@1.0.0
+    callable_ref: chorus_review.prompt_contracts:shape_only_semantic_validator
+    constraint_ids: []
+    stage_key: decision_resolution_real_steelman
+    validation_owner: decision_resolution_real_steelman
+    accepted_contract_ids: [{response_contract_id: decision-resolution-implementation-path-candidate, response_contract_version: 1.0.0}]
+  - deterministic_validator_ref: decision_resolution/implementation_path_candidate@2.0.0
+    callable_ref: chorus_review.prompt_contracts:shape_only_semantic_validator
+    constraint_ids: []
+    stage_key: decision_resolution_real_steelman
+    validation_owner: decision_resolution_real_steelman
+    accepted_contract_ids: [{response_contract_id: decision-resolution-implementation-path-candidate, response_contract_version: 2.0.0}]
+  - deterministic_validator_ref: decision_resolution/cross_evaluation@1.0.0
+    callable_ref: chorus_review.prompt_contracts:shape_only_semantic_validator
+    constraint_ids: []
+    stage_key: decision_resolution_real_steelman
+    validation_owner: decision_resolution_real_steelman
+    accepted_contract_ids: [{response_contract_id: decision-resolution-cross-evaluation, response_contract_version: 1.0.0}]
+  - deterministic_validator_ref: decision_resolution/cross_evaluation@2.0.0
+    callable_ref: chorus_review.prompt_contracts:shape_only_semantic_validator
+    constraint_ids: []
+    stage_key: decision_resolution_real_steelman
+    validation_owner: decision_resolution_real_steelman
+    accepted_contract_ids: [{response_contract_id: decision-resolution-cross-evaluation, response_contract_version: 2.0.0}]
+  - deterministic_validator_ref: decision_resolution/implementation_path_candidate@3.0.0
+    callable_ref: chorus_review.decision_resolution_graph.real_steelman_generation:candidate_v3_semantic_validator
+    constraint_ids: [candidate_alias_authority, candidate_context_alias_authority]
+    stage_key: decision_resolution_real_steelman
+    validation_owner: decision_resolution_real_steelman
+    accepted_contract_ids: [{response_contract_id: decision-resolution-implementation-path-candidate, response_contract_version: 3.0.0}]
+  - deterministic_validator_ref: decision_resolution/cross_evaluation@3.0.0
+    callable_ref: chorus_review.decision_resolution_graph.real_steelman_evaluation:cross_evaluation_v3_semantic_validator
+    constraint_ids: [cross_evaluation_alias_authority, cross_evaluation_context_alias_authority]
+    stage_key: decision_resolution_real_steelman
+    validation_owner: decision_resolution_real_steelman
+    accepted_contract_ids: [{response_contract_id: decision-resolution-cross-evaluation, response_contract_version: 3.0.0}]
+  - deterministic_validator_ref: decision_resolution/framing_chorus_framing@1.0.0
+    callable_ref: chorus_review.evaluation_contracts:FramingSemanticLiteValidator
+    constraint_ids: [framing-semantic-lite-valid]
+    stage_key: decision_resolution_framing_chorus
+    validation_owner: decision_resolution_framing_chorus
+    accepted_contract_ids: [{response_contract_id: decision-resolution-framing-chorus-framing, response_contract_version: 1.0.0}]
+  - deterministic_validator_ref: decision_resolution/framing_question_semantic_dedupe@1.0.0
+    callable_ref: chorus_review.prompt_contracts:shape_only_semantic_validator
+    constraint_ids: []
+    stage_key: decision_resolution_framing_question_semantic_dedupe
+    validation_owner: decision_resolution_framing_question_semantic_dedupe
+    accepted_contract_ids: [{response_contract_id: decision-resolution-framing-question-semantic-dedupe, response_contract_version: 1.0.0}]
+structured_output_surfaces:
+  - {surface_id: evaluation.relevance_measurement, surface_kind: direct_builder, stage_key: relevance_measurement, prompt_id: relevance-measurement, prompt_version: 1.0.0, builder_ref: 'chorus_review.evaluation_contracts:evaluation_model_input', emits_model_request: true, parses_structured_output: true, validates_structured_output: true, binding_required: true, instruction_insertion_mode: text_segment, discovery_ref: 'scripts/eval/run_relevance_measurement.py:137:17:semantic_dispatch'}
+  - {surface_id: evaluation.typed_framing_role_atomization, surface_kind: direct_builder, stage_key: typed_framing_role_atomization, prompt_id: typed-framing-role-atomization, prompt_version: 1.0.0, builder_ref: 'chorus_review.evaluation_contracts:evaluation_model_input', emits_model_request: true, parses_structured_output: true, validates_structured_output: true, binding_required: true, instruction_insertion_mode: text_segment, discovery_ref: 'scripts/eval/typed_framing/provider.py:492:21:semantic_dispatch'}
+  - {surface_id: evaluation.typed_framing_role_work_item, surface_kind: direct_builder, stage_key: typed_framing_role_atomization, prompt_id: typed-framing-role-atomization, prompt_version: 1.0.0, builder_ref: 'chorus_review.evaluation_contracts:evaluation_model_input', emits_model_request: true, parses_structured_output: true, validates_structured_output: true, binding_required: true, instruction_insertion_mode: text_segment, discovery_ref: 'scripts/eval/typed_framing/provider.py:305:12:model_call_work_item'}
+  - {surface_id: evaluation.typed_framing_reconciliation, surface_kind: direct_builder, stage_key: typed_framing_reconciliation, prompt_id: typed-framing-reconciliation, prompt_version: 1.0.0, builder_ref: 'chorus_review.evaluation_contracts:evaluation_model_input', emits_model_request: true, parses_structured_output: true, validates_structured_output: true, binding_required: true, instruction_insertion_mode: text_segment, discovery_ref: 'scripts/eval/typed_framing/reconciliation.py:319:11:semantic_dispatch'}
+  - {surface_id: evaluation.stance_atomization_probe, surface_kind: direct_builder, stage_key: stance_atomization_probe, prompt_id: stance-atomization-probe, prompt_version: 1.0.0, builder_ref: 'chorus_review.evaluation_contracts:evaluation_model_input', emits_model_request: true, parses_structured_output: true, validates_structured_output: true, binding_required: true, instruction_insertion_mode: text_segment, discovery_ref: 'scripts/eval/stance_atomization_probe/execution.py:1132:21:semantic_dispatch'}
+  - {surface_id: review.plan-review, surface_kind: catalog_prompt, stage_key: review, prompt_id: plan-review, prompt_version: 1.0.0, emits_model_request: true, parses_structured_output: true, validates_structured_output: true, binding_required: true, instruction_insertion_mode: text_segment, discovery_ref: prompt_catalog.plan-review@1.0.0}
+  - {surface_id: review.plan-review-aria, surface_kind: catalog_prompt, stage_key: review, prompt_id: plan-review-aria, prompt_version: 1.0.0, emits_model_request: true, parses_structured_output: true, validates_structured_output: true, binding_required: true, instruction_insertion_mode: text_segment, discovery_ref: prompt_catalog.plan-review-aria@1.0.0}
+  - {surface_id: review.plan-review-contrasto, surface_kind: catalog_prompt, stage_key: review, prompt_id: plan-review-contrasto, prompt_version: 1.0.0, emits_model_request: true, parses_structured_output: true, validates_structured_output: true, binding_required: true, instruction_insertion_mode: text_segment, discovery_ref: prompt_catalog.plan-review-contrasto@1.0.0}
+  - {surface_id: review.design-bundle-review-contrasto, surface_kind: catalog_prompt, stage_key: review, prompt_id: design-bundle-review-contrasto, prompt_version: 1.0.0, emits_model_request: true, parses_structured_output: true, validates_structured_output: true, binding_required: true, instruction_insertion_mode: text_segment, discovery_ref: prompt_catalog.design-bundle-review-contrasto@1.0.0}
+  - {surface_id: review.focus-design-review, surface_kind: catalog_prompt, stage_key: review, prompt_id: focus-design-review, prompt_version: 1.0.0, emits_model_request: true, parses_structured_output: true, validates_structured_output: true, binding_required: true, instruction_insertion_mode: text_segment, discovery_ref: prompt_catalog.focus-design-review@1.0.0}
+  - {surface_id: review.focus-implementation-readiness-v1.0.0, surface_kind: catalog_prompt, stage_key: review, prompt_id: focus-implementation-readiness, prompt_version: 1.0.0, emits_model_request: true, parses_structured_output: true, validates_structured_output: true, binding_required: true, instruction_insertion_mode: text_segment, discovery_ref: prompt_catalog.focus-implementation-readiness@1.0.0}
+  - {surface_id: review.focus-implementation-readiness, surface_kind: catalog_prompt, stage_key: review, prompt_id: focus-implementation-readiness, prompt_version: 1.1.0, emits_model_request: true, parses_structured_output: true, validates_structured_output: true, binding_required: true, instruction_insertion_mode: text_segment, discovery_ref: prompt_catalog.focus-implementation-readiness@1.1.0}
+  - {surface_id: review.implementation-readiness-review-aria-v1.0.0, surface_kind: catalog_prompt, stage_key: review, prompt_id: implementation-readiness-review-aria, prompt_version: 1.0.0, emits_model_request: true, parses_structured_output: true, validates_structured_output: true, binding_required: true, instruction_insertion_mode: text_segment, discovery_ref: prompt_catalog.implementation-readiness-review-aria@1.0.0}
+  - {surface_id: review.implementation-readiness-review-aria, surface_kind: catalog_prompt, stage_key: review, prompt_id: implementation-readiness-review-aria, prompt_version: 1.1.0, emits_model_request: true, parses_structured_output: true, validates_structured_output: true, binding_required: true, instruction_insertion_mode: text_segment, discovery_ref: prompt_catalog.implementation-readiness-review-aria@1.1.0}
+  - {surface_id: review.plan-review-ode, surface_kind: catalog_prompt, stage_key: review, prompt_id: plan-review-ode, prompt_version: 1.0.0, emits_model_request: true, parses_structured_output: true, validates_structured_output: true, binding_required: true, instruction_insertion_mode: text_segment, discovery_ref: prompt_catalog.plan-review-ode@1.0.0}
+  - {surface_id: normalization.normalization-repair, surface_kind: catalog_prompt, stage_key: normalization, prompt_id: normalization-repair, prompt_version: 1.0.0, emits_model_request: true, parses_structured_output: true, validates_structured_output: true, binding_required: true, instruction_insertion_mode: text_segment, discovery_ref: prompt_catalog.normalization-repair@1.0.0}
+  - {surface_id: review.claim-ready-review-findings, surface_kind: catalog_prompt, stage_key: review, prompt_id: plan-review-claim-ready, prompt_version: 0.1.0, emits_model_request: true, parses_structured_output: true, validates_structured_output: true, binding_required: true, instruction_insertion_mode: text_segment, discovery_ref: prompt_catalog.plan-review-claim-ready@0.1.0}
+  - {surface_id: bounded_rewrite.bounded-rewrite-attempt, surface_kind: catalog_prompt, stage_key: bounded_rewrite.rewrite_attempt, prompt_id: bounded-rewrite-attempt, prompt_version: 2.0.0, emits_model_request: true, parses_structured_output: true, validates_structured_output: true, binding_required: true, instruction_insertion_mode: text_segment, discovery_ref: prompt_catalog.bounded-rewrite-attempt@2.0.0}
+  - {surface_id: bounded_rewrite.bounded-rewrite-confirmation, surface_kind: catalog_prompt, stage_key: bounded_rewrite.confirmation, prompt_id: bounded-rewrite-confirmation, prompt_version: 2.0.0, emits_model_request: true, parses_structured_output: true, validates_structured_output: true, binding_required: true, instruction_insertion_mode: text_segment, discovery_ref: prompt_catalog.bounded-rewrite-confirmation@2.0.0}
+  - {surface_id: bounded_rewrite.bounded-rewrite-coherence, surface_kind: catalog_prompt, stage_key: bounded_rewrite.confirmation, prompt_id: bounded-rewrite-coherence, prompt_version: 2.0.0, emits_model_request: true, parses_structured_output: true, validates_structured_output: true, binding_required: true, instruction_insertion_mode: text_segment, discovery_ref: prompt_catalog.bounded-rewrite-coherence@2.0.0}
+  - {surface_id: decision_resolution.canonicalization, surface_kind: direct_builder, stage_key: decision_resolution_canonicalization, prompt_id: decision-resolution-canonicalization, prompt_version: 1.3.0, builder_ref: 'chorus_review.decision_resolution_graph.remediation_unit_normalization:build_canonicalization_request', emits_model_request: true, parses_structured_output: true, validates_structured_output: true, binding_required: true, instruction_insertion_mode: text_segment, discovery_ref: decision_resolution.canonicalization}
+  - {surface_id: decision_resolution.finding_anchor_mapping, surface_kind: direct_builder, stage_key: decision_resolution_finding_anchor_mapping, prompt_id: finding-anchor-mapping, prompt_version: 2.0.0, builder_ref: 'chorus_review.decision_resolution_graph.finding_anchor_mapping:build_finding_anchor_mapping_request', emits_model_request: true, parses_structured_output: true, validates_structured_output: true, binding_required: true, instruction_insertion_mode: text_segment, discovery_ref: decision_resolution.finding_anchor_mapping}
+  - {surface_id: decision_resolution.remediation_portfolio, surface_kind: direct_builder, stage_key: decision_resolution_remediation_portfolio, prompt_id: remediation-portfolio, prompt_version: 2.0.0, builder_ref: 'chorus_review.decision_resolution_graph.remediation_portfolio:build_remediation_portfolio_request', emits_model_request: true, parses_structured_output: true, validates_structured_output: true, binding_required: true, instruction_insertion_mode: text_segment, discovery_ref: decision_resolution.remediation_portfolio}
+  - {surface_id: decision_resolution.real_steelman_generation, surface_kind: direct_builder, stage_key: decision_resolution_candidate_generation, prompt_id: decision-resolution-implementation-path-candidate, prompt_version: decision_resolution_v1, builder_ref: 'chorus_review.decision_resolution_graph.real_steelman_generation:build_candidate_generation_request_payload', emits_model_request: true, parses_structured_output: true, validates_structured_output: true, binding_required: true, instruction_insertion_mode: json_field, instruction_json_pointer: /instructions, discovery_ref: decision_resolution.real_steelman_generation}
+  - {surface_id: decision_resolution.real_steelman_evaluation, surface_kind: direct_builder, stage_key: decision_resolution_cross_evaluation, prompt_id: decision-resolution-cross-evaluation, prompt_version: decision_resolution_v1, builder_ref: 'chorus_review.decision_resolution_graph.real_steelman_evaluation:build_cross_evaluation_request_payload', emits_model_request: true, parses_structured_output: true, validates_structured_output: true, binding_required: true, instruction_insertion_mode: json_field, instruction_json_pointer: /instructions, discovery_ref: decision_resolution.real_steelman_evaluation}
+prompt_contract_bindings:
+  - {surface_id: evaluation.relevance_measurement, prompt_id: relevance-measurement, prompt_version: 1.0.0, stage_key: relevance_measurement, binding_mode: direct_builder, builder_ref: 'chorus_review.evaluation_contracts:evaluation_model_input', discovery_ref: 'scripts/eval/run_relevance_measurement.py:137:17:semantic_dispatch', structured_output_required: true, response_contract_id: evaluation-relevance, response_contract_version: 1.0.0, input_projection_contract_id: evaluation-model-input, input_projection_contract_version: 1.0.0}
+  - {surface_id: evaluation.typed_framing_role_atomization, prompt_id: typed-framing-role-atomization, prompt_version: 1.0.0, stage_key: typed_framing_role_atomization, binding_mode: direct_builder, builder_ref: 'chorus_review.evaluation_contracts:evaluation_model_input', discovery_ref: 'scripts/eval/typed_framing/provider.py:492:21:semantic_dispatch', structured_output_required: true, response_contract_id: evaluation-typed-framing-role, response_contract_version: 1.0.0, input_projection_contract_id: evaluation-model-input, input_projection_contract_version: 1.0.0}
+  - {surface_id: evaluation.typed_framing_role_work_item, prompt_id: typed-framing-role-atomization, prompt_version: 1.0.0, stage_key: typed_framing_role_atomization, binding_mode: direct_builder, builder_ref: 'chorus_review.evaluation_contracts:evaluation_model_input', discovery_ref: 'scripts/eval/typed_framing/provider.py:305:12:model_call_work_item', structured_output_required: true, response_contract_id: evaluation-typed-framing-role, response_contract_version: 1.0.0, input_projection_contract_id: evaluation-model-input, input_projection_contract_version: 1.0.0}
+  - {surface_id: evaluation.typed_framing_reconciliation, prompt_id: typed-framing-reconciliation, prompt_version: 1.0.0, stage_key: typed_framing_reconciliation, binding_mode: direct_builder, builder_ref: 'chorus_review.evaluation_contracts:evaluation_model_input', discovery_ref: 'scripts/eval/typed_framing/reconciliation.py:319:11:semantic_dispatch', structured_output_required: true, response_contract_id: evaluation-typed-framing-reconciliation, response_contract_version: 1.0.0, input_projection_contract_id: evaluation-model-input, input_projection_contract_version: 1.0.0}
+  - {surface_id: evaluation.stance_atomization_probe, prompt_id: stance-atomization-probe, prompt_version: 1.0.0, stage_key: stance_atomization_probe, binding_mode: direct_builder, builder_ref: 'chorus_review.evaluation_contracts:evaluation_model_input', discovery_ref: 'scripts/eval/stance_atomization_probe/execution.py:1132:21:semantic_dispatch', structured_output_required: true, response_contract_id: evaluation-stance-atomization-probe, response_contract_version: 1.0.0, input_projection_contract_id: evaluation-model-input, input_projection_contract_version: 1.0.0}
+  - {surface_id: review.plan-review, prompt_id: plan-review, prompt_version: 1.0.0, stage_key: review, binding_mode: catalog, structured_output_required: true, response_contract_id: canonical-review-findings, response_contract_version: 2.2.0, input_projection_contract_id: review-model-input, input_projection_contract_version: 1.0.0}
+  - {surface_id: review.plan-review-aria, prompt_id: plan-review-aria, prompt_version: 1.0.0, stage_key: review, binding_mode: catalog, structured_output_required: true, response_contract_id: canonical-review-findings, response_contract_version: 2.2.0, input_projection_contract_id: review-model-input, input_projection_contract_version: 1.0.0}
+  - {surface_id: review.plan-review-contrasto, prompt_id: plan-review-contrasto, prompt_version: 1.0.0, stage_key: review, binding_mode: catalog, structured_output_required: true, response_contract_id: canonical-review-findings, response_contract_version: 2.2.0, input_projection_contract_id: review-model-input, input_projection_contract_version: 1.0.0}
+  - {surface_id: review.design-bundle-review-contrasto, prompt_id: design-bundle-review-contrasto, prompt_version: 1.0.0, stage_key: review, binding_mode: catalog, structured_output_required: true, response_contract_id: canonical-review-findings, response_contract_version: 2.2.0, input_projection_contract_id: review-model-input, input_projection_contract_version: 1.0.0}
+  - {surface_id: review.focus-design-review, prompt_id: focus-design-review, prompt_version: 1.0.0, stage_key: review, binding_mode: catalog, structured_output_required: true, response_contract_id: canonical-review-findings, response_contract_version: 2.2.0, input_projection_contract_id: review-model-input, input_projection_contract_version: 1.0.0}
+  - {surface_id: review.focus-implementation-readiness-v1.0.0, prompt_id: focus-implementation-readiness, prompt_version: 1.0.0, stage_key: review, binding_mode: catalog, structured_output_required: true, response_contract_id: canonical-review-findings, response_contract_version: 2.1.0, input_projection_contract_id: review-model-input, input_projection_contract_version: 1.0.0}
+  - {surface_id: review.focus-implementation-readiness, prompt_id: focus-implementation-readiness, prompt_version: 1.1.0, stage_key: review, binding_mode: catalog, structured_output_required: true, response_contract_id: canonical-review-findings, response_contract_version: 2.2.0, input_projection_contract_id: review-model-input, input_projection_contract_version: 1.0.0}
+  - {surface_id: review.implementation-readiness-review-aria-v1.0.0, prompt_id: implementation-readiness-review-aria, prompt_version: 1.0.0, stage_key: review, binding_mode: catalog, structured_output_required: true, response_contract_id: canonical-review-findings, response_contract_version: 2.1.0, input_projection_contract_id: review-model-input, input_projection_contract_version: 1.0.0}
+  - {surface_id: review.implementation-readiness-review-aria, prompt_id: implementation-readiness-review-aria, prompt_version: 1.1.0, stage_key: review, binding_mode: catalog, structured_output_required: true, response_contract_id: canonical-review-findings, response_contract_version: 2.2.0, input_projection_contract_id: review-model-input, input_projection_contract_version: 1.0.0}
+  - {surface_id: review.plan-review-ode, prompt_id: plan-review-ode, prompt_version: 1.0.0, stage_key: review, binding_mode: catalog, structured_output_required: true, response_contract_id: canonical-review-findings, response_contract_version: 2.2.0, input_projection_contract_id: review-model-input, input_projection_contract_version: 1.0.0}
+  - {surface_id: normalization.normalization-repair, prompt_id: normalization-repair, prompt_version: 1.0.0, stage_key: normalization, binding_mode: catalog, structured_output_required: true, response_contract_id: normalization-repair, response_contract_version: 1.2.0, input_projection_contract_id: normalization-repair-model-input, input_projection_contract_version: 1.0.0}
+  - {surface_id: review.claim-ready-review-findings, prompt_id: plan-review-claim-ready, prompt_version: 0.1.0, stage_key: review, binding_mode: catalog, structured_output_required: true, response_contract_id: claim-ready-review-findings, response_contract_version: 0.2.0, input_projection_contract_id: review-model-input, input_projection_contract_version: 1.0.0}
+  - {surface_id: bounded_rewrite.bounded-rewrite-attempt, prompt_id: bounded-rewrite-attempt, prompt_version: 2.0.0, stage_key: bounded_rewrite.rewrite_attempt, binding_mode: catalog, structured_output_required: true, response_contract_id: bounded-rewrite-authoring, response_contract_version: 2.0.0, input_projection_contract_id: bounded-rewrite-authoring-model-input, input_projection_contract_version: 2.0.0}
+  - {surface_id: bounded_rewrite.bounded-rewrite-confirmation, prompt_id: bounded-rewrite-confirmation, prompt_version: 2.0.0, stage_key: bounded_rewrite.confirmation, binding_mode: catalog, structured_output_required: true, response_contract_id: bounded-rewrite-confirmation, response_contract_version: 2.0.0, input_projection_contract_id: bounded-rewrite-confirmation-model-input, input_projection_contract_version: 2.0.0}
+  - {surface_id: bounded_rewrite.bounded-rewrite-coherence, prompt_id: bounded-rewrite-coherence, prompt_version: 2.0.0, stage_key: bounded_rewrite.confirmation, binding_mode: catalog, structured_output_required: true, response_contract_id: bounded-rewrite-coherence, response_contract_version: 2.0.0, input_projection_contract_id: bounded-rewrite-coherence-model-input, input_projection_contract_version: 2.0.0}
+  - {surface_id: decision_resolution.canonicalization, prompt_id: decision-resolution-canonicalization, prompt_version: 1.3.0, stage_key: decision_resolution_canonicalization, binding_mode: direct_builder, builder_ref: 'chorus_review.decision_resolution_graph.remediation_unit_normalization:build_canonicalization_request', discovery_ref: decision_resolution.canonicalization, structured_output_required: true, response_contract_id: decision-resolution-canonicalization, response_contract_version: 2.0.0, input_projection_contract_id: decision-resolution-canonicalization-model-input, input_projection_contract_version: 3.0.0}
+  - {surface_id: decision_resolution.finding_anchor_mapping, prompt_id: finding-anchor-mapping, prompt_version: 2.0.0, stage_key: decision_resolution_finding_anchor_mapping, binding_mode: direct_builder, builder_ref: 'chorus_review.decision_resolution_graph.finding_anchor_mapping:build_finding_anchor_mapping_request', discovery_ref: decision_resolution.finding_anchor_mapping, structured_output_required: true, response_contract_id: finding-anchor-mapping, response_contract_version: 2.0.0, input_projection_contract_id: finding-anchor-mapping-model-input, input_projection_contract_version: 2.0.0}
+  - {surface_id: decision_resolution.remediation_portfolio, prompt_id: remediation-portfolio, prompt_version: 2.0.0, stage_key: decision_resolution_remediation_portfolio, binding_mode: direct_builder, builder_ref: 'chorus_review.decision_resolution_graph.remediation_portfolio:build_remediation_portfolio_request', discovery_ref: decision_resolution.remediation_portfolio, structured_output_required: true, response_contract_id: remediation-portfolio, response_contract_version: 2.0.0, input_projection_contract_id: remediation-portfolio-model-input, input_projection_contract_version: 2.0.0}
+  - {surface_id: decision_resolution.real_steelman_generation, prompt_id: decision-resolution-implementation-path-candidate, prompt_version: decision_resolution_v1, stage_key: decision_resolution_candidate_generation, binding_mode: direct_builder, builder_ref: 'chorus_review.decision_resolution_graph.real_steelman_generation:build_candidate_generation_request_payload', discovery_ref: decision_resolution.real_steelman_generation, structured_output_required: true, response_contract_id: decision-resolution-implementation-path-candidate, response_contract_version: 3.0.0, input_projection_contract_id: decision-resolution-implementation-path-candidate-model-input, input_projection_contract_version: 3.0.0}
+  - {surface_id: decision_resolution.real_steelman_evaluation, prompt_id: decision-resolution-cross-evaluation, prompt_version: decision_resolution_v1, stage_key: decision_resolution_cross_evaluation, binding_mode: direct_builder, builder_ref: 'chorus_review.decision_resolution_graph.real_steelman_evaluation:build_cross_evaluation_request_payload', discovery_ref: decision_resolution.real_steelman_evaluation, structured_output_required: true, response_contract_id: decision-resolution-cross-evaluation, response_contract_version: 3.0.0, input_projection_contract_id: decision-resolution-cross-evaluation-model-input, input_projection_contract_version: 3.0.0}
+input_projection_contracts:
+  - projection_contract_id: evaluation-model-input
+    projection_contract_version: 1.0.0
+    builder_ref: chorus_review.evaluation_contracts:evaluation_model_input
+    allowed_model_paths: [/payload, /payload/*]
+    field_ownership: {/payload: semantic_input, /payload/*: semantic_input}
+    positive_cases:
+      - {case_id: payload, args: [{payload: {value: test}}], kwargs: {}, expected_model_payload: {payload: {value: test}}}
+    negative_cases:
+      - {case_id: unowned, args: [{foreign: true}], kwargs: {}, expected_model_payload: {foreign: true}, constraint_id: unowned_model_path}
+  - projection_contract_id: review-model-input
+    projection_contract_version: 1.0.0
+    builder_ref: chorus_review.stage_families._review_engine:build_review_model_payload
+    allowed_model_paths:
+      - /selected_source_artifacts
+      - /selected_source_artifacts/*/role
+      - /selected_source_artifacts/*/content
+      - /review_strategy
+      - /reviewer_authority
+      - /reviewer_authority/operating_context
+      - /reviewer_authority/operating_context/*/context_anchor
+      - /reviewer_authority/operating_context/*/statement
+      - /reviewer_authority/constitution_clauses
+      - /reviewer_authority/constitution_clauses/*/clause_ref
+      - /reviewer_authority/constitution_clauses/*/statement
+    field_ownership:
+      /selected_source_artifacts: semantic_input
+      /selected_source_artifacts/*/role: semantic_input
+      /selected_source_artifacts/*/content: semantic_input
+      /review_strategy: semantic_input
+      /reviewer_authority: semantic_input
+      /reviewer_authority/operating_context: semantic_input
+      /reviewer_authority/operating_context/*/context_anchor: request_alias
+      /reviewer_authority/operating_context/*/statement: semantic_input
+      /reviewer_authority/constitution_clauses: semantic_input
+      /reviewer_authority/constitution_clauses/*/clause_ref: request_alias
+      /reviewer_authority/constitution_clauses/*/statement: semantic_input
+      /findings/*/context_anchor: request_alias
+      /findings/*/constitutional_alignment/clause_ref: request_alias
+    alias_roles:
+      - role_id: review-context-anchor
+        namespace: A
+        input_paths: [/reviewer_authority/operating_context/*/context_anchor]
+        primary_output_paths: [/findings/*/context_anchor]
+        authenticated_kind: operating_context
+      - role_id: review-constitution-clause
+        namespace: C
+        input_paths: [/reviewer_authority/constitution_clauses/*/clause_ref]
+        primary_output_paths: [/findings/*/constitutional_alignment/clause_ref]
+        authenticated_kind: constitution_clause
+    positive_cases:
+      - case_id: one-plan
+        args: [{plan: "# Plan"}, aria]
+        kwargs: {}
+        expected_model_payload:
+          selected_source_artifacts: [{role: plan, content: "# Plan"}]
+          review_strategy: aria
+    negative_cases:
+      - case_id: mismatched-review-projection
+        args: [{plan: "# Plan"}, aria]
+        kwargs: {}
+        expected_model_payload: {}
+        constraint_id: builder_result_mismatch
+  - projection_contract_id: normalization-repair-model-input
+    projection_contract_version: 1.0.0
+    builder_ref: chorus_review.stage_families._review_engine:build_normalization_repair_model_payload
+    allowed_model_paths:
+      - /raw_provider_output
+      - /review_schema/*
+      - /review_schema/*/*
+      - /review_schema/*/*/*
+      - /review_schema/*/*/*/*
+      - /review_schema/*/*/*/*/*
+      - /review_schema/*/*/*/*/*/*
+      - /review_schema/*/*/*/*/*/*/*
+      - /review_schema/*/*/*/*/*/*/*/*
+      - /review_schema/*/*/*/*/*/*/*/*/*
+      - /review_schema/*/*/*/*/*/*/*/*/*/*
+      - /review_schema/*/*/*/*/*/*/*/*/*/*/*
+      - /review_schema/*/*/*/*/*/*/*/*/*/*/*/*
+    field_ownership:
+      /raw_provider_output: semantic_input
+      /review_schema/*: semantic_input
+      /review_schema/*/*: semantic_input
+      /review_schema/*/*/*: semantic_input
+      /review_schema/*/*/*/*: semantic_input
+      /review_schema/*/*/*/*/*: semantic_input
+      /review_schema/*/*/*/*/*/*: semantic_input
+      /review_schema/*/*/*/*/*/*/*: semantic_input
+      /review_schema/*/*/*/*/*/*/*/*: semantic_input
+      /review_schema/*/*/*/*/*/*/*/*/*: semantic_input
+      /review_schema/*/*/*/*/*/*/*/*/*/*: semantic_input
+      /review_schema/*/*/*/*/*/*/*/*/*/*/*: semantic_input
+      /review_schema/*/*/*/*/*/*/*/*/*/*/*/*: semantic_input
+    positive_cases:
+      - case_id: minimal-review-schema
+        args: ['{"items":[]}', {type: object}]
+        kwargs: {}
+        expected_model_payload:
+          raw_provider_output: '{"items":[]}'
+          review_schema: {type: object}
+    negative_cases:
+      - case_id: mismatched-repair-projection
+        args: ['{"items":[]}', {type: object}]
+        kwargs: {}
+        expected_model_payload: {}
+        constraint_id: builder_result_mismatch
+  - projection_contract_id: bounded-rewrite-authoring-model-input
+    projection_contract_version: 1.0.0
+    builder_ref: chorus_review.stage_families.bounded_rewrite:build_rewrite_attempt_model_payload
+    allowed_model_paths:
+      - /instruction_package
+      - /instruction_package/*
+      - /instruction_package/*/*
+      - /instruction_package/*/*/*
+      - /instruction_package/*/*/*/*
+      - /instruction_package/*/*/*/*/*
+      - /instruction_package/*/*/*/*/*/*
+      - /instruction_package/*/*/*/*/*/*/*
+      - /instruction_package/*/*/*/*/*/*/*/*
+      - /prior_attempt_context
+      - /prior_attempt_context/*
+      - /prior_attempt_context/*/*
+      - /prior_attempt_context/*/*/*
+      - /prior_attempt_context/*/*/*/*
+      - /prior_attempt_context/*/*/*/*/*
+      - /prior_attempt_context/*/*/*/*/*/*
+      - /prior_attempt_context/*/*/*/*/*/*/*
+      - /prior_attempt_context/*/*/*/*/*/*/*/*
+    field_ownership:
+      /instruction_package: semantic_input
+      /instruction_package/*: semantic_input
+      /instruction_package/*/*: semantic_input
+      /instruction_package/*/*/*: semantic_input
+      /instruction_package/*/*/*/*: semantic_input
+      /instruction_package/*/*/*/*/*: semantic_input
+      /instruction_package/*/*/*/*/*/*: semantic_input
+      /instruction_package/*/*/*/*/*/*/*: semantic_input
+      /instruction_package/*/*/*/*/*/*/*/*: semantic_input
+      /prior_attempt_context: semantic_input
+      /prior_attempt_context/*: semantic_input
+      /prior_attempt_context/*/*: semantic_input
+      /prior_attempt_context/*/*/*: semantic_input
+      /prior_attempt_context/*/*/*/*: semantic_input
+      /prior_attempt_context/*/*/*/*/*: semantic_input
+      /prior_attempt_context/*/*/*/*/*/*: semantic_input
+      /prior_attempt_context/*/*/*/*/*/*/*: semantic_input
+      /prior_attempt_context/*/*/*/*/*/*/*/*: semantic_input
+    positive_cases:
+      - case_id: one-authoring-input
+        args: [{required_claim_refs: [claim-1]}, []]
+        kwargs: {}
+        expected_model_payload: {instruction_package: {rewrite_scope: '', accepted_findings: [{finding_ref: finding-1}], source_artifacts: [], acceptance_criteria: [], verification_expectations: [], residual_risk_policy: [], residual_risks: []}, prior_attempt_context: []}
+    negative_cases:
+      - case_id: mismatched-authoring-projection
+        args: [{required_claim_refs: [claim-1]}, []]
+        kwargs: {}
+        expected_model_payload: {}
+        constraint_id: builder_result_mismatch
+  - projection_contract_id: bounded-rewrite-confirmation-model-input
+    projection_contract_version: 1.0.0
+    builder_ref: chorus_review.stage_families.bounded_rewrite:build_confirmation_model_payload
+    allowed_model_paths:
+      - /source_artifact
+      - /source_artifact/*
+      - /source_artifact/*/*
+      - /accepted_findings
+      - /current_revised_artifact
+      - /authoring_resolution_map
+      - /prior_confirmation_feedback
+    field_ownership:
+      /source_artifact: semantic_input
+      /source_artifact/*: semantic_input
+      /source_artifact/*/*: semantic_input
+      /accepted_findings: semantic_input
+      /current_revised_artifact: semantic_input
+      /authoring_resolution_map: semantic_input
+      /prior_confirmation_feedback: semantic_input
+    positive_cases:
+      - case_id: one-confirmation-input
+        args: [source, findings, revised, resolution-map, feedback]
+        kwargs: {}
+        expected_model_payload: {source_artifact: [{source_ref: source-1, content: source}], accepted_findings: [], current_revised_artifact: revised, authoring_resolution_map: [], prior_confirmation_feedback: feedback}
+    negative_cases:
+      - case_id: mismatched-confirmation-projection
+        args: [source, findings, revised, resolution-map, feedback]
+        kwargs: {}
+        expected_model_payload: {}
+        constraint_id: builder_result_mismatch
+  - projection_contract_id: bounded-rewrite-coherence-model-input
+    projection_contract_version: 1.0.0
+    builder_ref: chorus_review.stage_families.bounded_rewrite:build_coherence_model_payload
+    allowed_model_paths:
+      - /current_revised_artifact
+      - /claim_group_summaries
+      - /claim_group_summaries/*
+      - /claim_group_summaries/*/*
+      - /claim_group_summaries/*/*/*
+      - /claim_group_summaries/*/*/*/*
+      - /prior_confirmation_feedback
+    field_ownership:
+      /current_revised_artifact: semantic_input
+      /claim_group_summaries: semantic_input
+      /claim_group_summaries/*: semantic_input
+      /claim_group_summaries/*/*: semantic_input
+      /claim_group_summaries/*/*/*: semantic_input
+      /claim_group_summaries/*/*/*/*: semantic_input
+      /prior_confirmation_feedback: semantic_input
+    positive_cases:
+      - case_id: one-coherence-input
+        args: [revised, [{group_id: group-1, claim_refs: [claim-1]}], feedback]
+        kwargs: {}
+        expected_model_payload: {current_revised_artifact: revised, claim_group_summaries: [{group_ref: group-1, claim_refs: [finding-1]}], prior_confirmation_feedback: feedback}
+    negative_cases:
+      - case_id: mismatched-coherence-projection
+        args: [revised, [], feedback]
+        kwargs: {}
+        expected_model_payload: {}
+        constraint_id: builder_result_mismatch
+  - projection_contract_id: bounded-rewrite-authoring-model-input
+    projection_contract_version: 2.0.0
+    builder_ref: chorus_review.stage_families.bounded_rewrite:build_rewrite_attempt_model_payload
+    allowed_model_paths: &authoring_v2_paths
+      [/instruction_package, /instruction_package/rewrite_scope, /instruction_package/accepted_findings, /instruction_package/accepted_findings/*, /instruction_package/accepted_findings/*/*, /instruction_package/accepted_findings/*/*/*, /instruction_package/accepted_findings/*/*/*/*, /instruction_package/source_artifacts, /instruction_package/source_artifacts/*, /instruction_package/source_artifacts/*/*, /instruction_package/acceptance_criteria, /instruction_package/acceptance_criteria/*, /instruction_package/verification_expectations, /instruction_package/verification_expectations/*, /instruction_package/residual_risk_policy, /instruction_package/residual_risk_policy/*, /instruction_package/residual_risks, /instruction_package/residual_risks/*, /prior_attempt_context, /prior_attempt_context/*, /prior_attempt_context/*/*, /prior_attempt_context/*/*/*, /prior_attempt_context/*/*/*/*]
+    field_ownership:
+      /instruction_package: semantic_input
+      /instruction_package/rewrite_scope: semantic_input
+      /instruction_package/accepted_findings: semantic_input
+      /instruction_package/accepted_findings/*: semantic_input
+      /instruction_package/accepted_findings/*/*: semantic_input
+      /instruction_package/accepted_findings/*/*/*: semantic_input
+      /instruction_package/accepted_findings/*/*/*/*: semantic_input
+      /instruction_package/source_artifacts: semantic_input
+      /instruction_package/source_artifacts/*: semantic_input
+      /instruction_package/source_artifacts/*/*: semantic_input
+      /instruction_package/acceptance_criteria: semantic_input
+      /instruction_package/acceptance_criteria/*: semantic_input
+      /instruction_package/verification_expectations: semantic_input
+      /instruction_package/verification_expectations/*: semantic_input
+      /instruction_package/residual_risk_policy: semantic_input
+      /instruction_package/residual_risk_policy/*: semantic_input
+      /instruction_package/residual_risks: semantic_input
+      /instruction_package/residual_risks/*: semantic_input
+      /prior_attempt_context: semantic_input
+      /prior_attempt_context/*: semantic_input
+      /prior_attempt_context/*/*: semantic_input
+      /prior_attempt_context/*/*/*: semantic_input
+      /prior_attempt_context/*/*/*/*: semantic_input
+    positive_cases:
+      - case_id: one-authoring-input-v2
+        args: [{required_claim_refs: [claim-1]}, []]
+        kwargs: {}
+        expected_model_payload:
+          instruction_package: {rewrite_scope: '', accepted_findings: [{finding_ref: finding-1}], source_artifacts: [], acceptance_criteria: [], verification_expectations: [], residual_risk_policy: [], residual_risks: []}
+          prior_attempt_context: []
+    negative_cases:
+      - {case_id: mismatched-authoring-v2, args: [{required_claim_refs: [claim-1]}, []], kwargs: {}, expected_model_payload: {}, constraint_id: builder_result_mismatch}
+  - projection_contract_id: bounded-rewrite-confirmation-model-input
+    projection_contract_version: 2.0.0
+    builder_ref: chorus_review.stage_families.bounded_rewrite:build_confirmation_model_payload
+    allowed_model_paths: &confirmation_v2_paths
+      [/source_artifact, /source_artifact/*, /source_artifact/*/*, /accepted_findings, /accepted_findings/*, /accepted_findings/*/*, /accepted_findings/*/*/*, /accepted_findings/*/*/*/*, /current_revised_artifact, /authoring_resolution_map, /authoring_resolution_map/*, /authoring_resolution_map/*/*, /authoring_resolution_map/*/*/*, /prior_confirmation_feedback]
+    field_ownership:
+      /source_artifact: semantic_input
+      /source_artifact/*: semantic_input
+      /source_artifact/*/*: semantic_input
+      /accepted_findings: semantic_input
+      /accepted_findings/*: semantic_input
+      /accepted_findings/*/*: semantic_input
+      /accepted_findings/*/*/*: semantic_input
+      /accepted_findings/*/*/*/*: semantic_input
+      /current_revised_artifact: semantic_input
+      /authoring_resolution_map: semantic_input
+      /authoring_resolution_map/*: semantic_input
+      /authoring_resolution_map/*/*: semantic_input
+      /authoring_resolution_map/*/*/*: semantic_input
+      /prior_confirmation_feedback: semantic_input
+    positive_cases:
+      - case_id: one-confirmation-input-v2
+        args: [source, findings, revised, resolution-map, feedback]
+        kwargs: {}
+        expected_model_payload: {source_artifact: [{source_ref: source-1, content: source}], accepted_findings: [], current_revised_artifact: revised, authoring_resolution_map: [], prior_confirmation_feedback: feedback}
+    negative_cases:
+      - {case_id: mismatched-confirmation-v2, args: [source, findings, revised, resolution-map, feedback], kwargs: {}, expected_model_payload: {}, constraint_id: builder_result_mismatch}
+  - projection_contract_id: bounded-rewrite-coherence-model-input
+    projection_contract_version: 2.0.0
+    builder_ref: chorus_review.stage_families.bounded_rewrite:build_coherence_model_payload
+    allowed_model_paths: &coherence_v2_paths
+      [/current_revised_artifact, /claim_group_summaries, /claim_group_summaries/*, /claim_group_summaries/*/*, /claim_group_summaries/*/*/*, /prior_confirmation_feedback]
+    field_ownership:
+      /current_revised_artifact: semantic_input
+      /claim_group_summaries: semantic_input
+      /claim_group_summaries/*: semantic_input
+      /claim_group_summaries/*/*: semantic_input
+      /claim_group_summaries/*/*/*: semantic_input
+      /prior_confirmation_feedback: semantic_input
+    positive_cases:
+      - case_id: one-coherence-input-v2
+        args: [revised, [{group_id: group-1, claim_refs: [claim-1]}], feedback]
+        kwargs: {}
+        expected_model_payload: {current_revised_artifact: revised, claim_group_summaries: [{group_ref: group-1, claim_refs: [finding-1]}], prior_confirmation_feedback: feedback}
+    negative_cases:
+      - {case_id: mismatched-coherence-v2, args: [revised, [], feedback], kwargs: {}, expected_model_payload: {}, constraint_id: builder_result_mismatch}
+  - projection_contract_id: decision-resolution-canonicalization-model-input
+    projection_contract_version: 2.0.0
+    builder_ref: chorus_review.decision_resolution_graph.remediation_unit_normalization:build_canonicalization_model_payload
+    allowed_model_paths: [/anchor_source, /anchor_source/schema_version, /anchor_source/descriptive_context_projection, /anchor_source/descriptive_context_projection/values/**, /anchor_source/tokens, /anchor_source/tokens/*, /anchor_source/tokens/*/layer, /anchor_source/tokens/*/native_ref, /anchor_source/tokens/*/statement, /findings, /findings/*, /findings/*/finding_id, /findings/*/finding_type, /findings/*/concern]
+    field_ownership:
+      /anchor_source: semantic_input
+      /anchor_source/schema_version: semantic_input
+      /anchor_source/descriptive_context_projection: semantic_input
+      /anchor_source/descriptive_context_projection/values/**: semantic_input
+      /anchor_source/tokens: semantic_input
+      /anchor_source/tokens/*: semantic_input
+      /anchor_source/tokens/*/layer: semantic_input
+      /anchor_source/tokens/*/native_ref: semantic_input
+      /anchor_source/tokens/*/statement: semantic_input
+      /findings: semantic_input
+      /findings/*: semantic_input
+      /findings/*/finding_id: request_alias
+      /findings/*/finding_type: semantic_input
+      /findings/*/concern: semantic_input
+      /units/*/finding_ids/*: request_alias
+    alias_roles:
+      - role_id: canonicalization-finding
+        namespace: F
+        input_paths: [/findings/*/finding_id]
+        primary_output_paths: []
+        secondary_output_paths: [/units/*/finding_ids/*]
+        authenticated_kind: normalized_finding
+    positive_cases:
+      - case_id: one-canonicalization-finding
+        args: []
+        kwargs:
+          findings: [{finding_id: F01, finding_type: defect, concern: Concern.}]
+          anchor_source: {anchor_source_id: private, schema_version: 1, descriptive_context_projection: {content_sha256: private, values: {summary: Small team.}}, tokens: {A1: {layer: goal, native_ref: G1, statement: Goal.}}, reference_registry_v1_id: private}
+        expected_model_payload:
+          anchor_source: {schema_version: 1, descriptive_context_projection: {values: {summary: Small team.}}, tokens: {A1: {layer: goal, native_ref: G1, statement: Goal.}}}
+          findings: [{finding_id: F01, finding_type: defect, concern: Concern.}]
+    negative_cases:
+      - case_id: mismatched-canonicalization-v2
+        args: []
+        kwargs: {findings: [{finding_id: F01, finding_type: defect, concern: Concern.}], anchor_source: {schema_version: 1, descriptive_context_projection: {}, tokens: {}}}
+        expected_model_payload: {}
+        constraint_id: builder_result_mismatch
+  - projection_contract_id: decision-resolution-canonicalization-model-input
+    projection_contract_version: 3.0.0
+    builder_ref: chorus_review.decision_resolution_graph.remediation_unit_normalization:build_canonicalization_model_payload
+    allowed_model_paths: [/anchor_source, /anchor_source/schema_version, /anchor_source/descriptive_context_projection, /anchor_source/descriptive_context_projection/values/**, /anchor_source/tokens, /anchor_source/tokens/*, /anchor_source/tokens/*/layer, /anchor_source/tokens/*/native_ref, /anchor_source/tokens/*/statement, /findings, /findings/*, /findings/*/finding_id, /findings/*/finding_type, /findings/*/concern, /findings/*/rationale, /findings/*/suggested_action]
+    field_ownership:
+      /anchor_source: semantic_input
+      /anchor_source/schema_version: semantic_input
+      /anchor_source/descriptive_context_projection: semantic_input
+      /anchor_source/descriptive_context_projection/values/**: semantic_input
+      /anchor_source/tokens: semantic_input
+      /anchor_source/tokens/*: semantic_input
+      /anchor_source/tokens/*/layer: semantic_input
+      /anchor_source/tokens/*/native_ref: semantic_input
+      /anchor_source/tokens/*/statement: semantic_input
+      /findings: semantic_input
+      /findings/*: semantic_input
+      /findings/*/finding_id: request_alias
+      /findings/*/finding_type: semantic_input
+      /findings/*/concern: semantic_input
+      /findings/*/rationale: semantic_input
+      /findings/*/suggested_action: semantic_input
+      /units/*/finding_ids/*: request_alias
+    alias_roles:
+      - role_id: canonicalization-finding
+        namespace: F
+        input_paths: [/findings/*/finding_id]
+        primary_output_paths: []
+        secondary_output_paths: [/units/*/finding_ids/*]
+        authenticated_kind: normalized_finding
+    positive_cases:
+      - case_id: one-canonicalization-finding-with-prose
+        args: []
+        kwargs:
+          findings: [{finding_id: F01, finding_type: defect, concern: Concern., rationale: Why it matters., suggested_action: Define the owner.}]
+          anchor_source: {anchor_source_id: private, schema_version: 1, descriptive_context_projection: {content_sha256: private, values: {summary: Small team.}}, tokens: {A1: {layer: goal, native_ref: G1, statement: Goal.}}, reference_registry_v1_id: private}
+        expected_model_payload:
+          anchor_source: {schema_version: 1, descriptive_context_projection: {values: {summary: Small team.}}, tokens: {A1: {layer: goal, native_ref: G1, statement: Goal.}}}
+          findings: [{finding_id: F01, finding_type: defect, concern: Concern., rationale: Why it matters., suggested_action: Define the owner.}]
+      - case_id: canonicalization-finding-without-prose
+        args: []
+        kwargs:
+          findings: [{finding_id: F01, finding_type: defect, concern: Concern.}]
+          anchor_source: {anchor_source_id: private, schema_version: 1, descriptive_context_projection: {content_sha256: private, values: {summary: Small team.}}, tokens: {A1: {layer: goal, native_ref: G1, statement: Goal.}}, reference_registry_v1_id: private}
+        expected_model_payload:
+          anchor_source: {schema_version: 1, descriptive_context_projection: {values: {summary: Small team.}}, tokens: {A1: {layer: goal, native_ref: G1, statement: Goal.}}}
+          findings: [{finding_id: F01, finding_type: defect, concern: Concern.}]
+    negative_cases:
+      - case_id: mismatched-canonicalization-v3
+        args: []
+        kwargs: {findings: [{finding_id: F01, finding_type: defect, concern: Concern.}], anchor_source: {schema_version: 1, descriptive_context_projection: {}, tokens: {}}}
+        expected_model_payload: {}
+        constraint_id: builder_result_mismatch
+  - projection_contract_id: finding-anchor-mapping-model-input
+    projection_contract_version: 2.0.0
+    builder_ref: chorus_review.decision_resolution_graph.finding_anchor_mapping:build_finding_anchor_mapping_model_payload
+    allowed_model_paths: [/findings, /findings/*, /findings/*/finding, /findings/*/text, /anchor_catalog, /anchor_catalog/*, /anchor_catalog/*/anchor, /anchor_catalog/*/authority_class, /anchor_catalog/*/statement]
+    field_ownership:
+      /findings: semantic_input
+      /findings/*: semantic_input
+      /findings/*/finding: request_alias
+      /findings/*/text: semantic_input
+      /anchor_catalog: semantic_input
+      /anchor_catalog/*: semantic_input
+      /anchor_catalog/*/anchor: request_alias
+      /anchor_catalog/*/authority_class: semantic_input
+      /anchor_catalog/*/statement: semantic_input
+      /mappings/*/finding: request_alias
+      /mappings/*/anchor: request_alias
+    alias_roles:
+      - role_id: mapping-finding
+        namespace: F
+        input_paths: [/findings/*/finding]
+        primary_output_paths: [/mappings/*/finding]
+        authenticated_kind: normalized_finding
+      - role_id: mapping-anchor
+        namespace: A
+        input_paths: [/anchor_catalog/*/anchor]
+        primary_output_paths: [/mappings/*/anchor]
+        authenticated_kind: correctness_anchor
+    positive_cases:
+      -
+        case_id: one-mapping-finding
+        args: &mapping_projection_args
+          - [{normalized_claim_id: claim-1, typed_finding_authority_version: 1, concise_concern: Concern., canonical_text: Concern., finding_type: defect, source_claim_refs: [{finding_id: finding-1}], evidence_refs: [{artifact_path: plan.md, line_range: [1, 1], quote: Concern., match_status: exact}], semantic_cluster_id: remediation-unit-e1a6a983bd8e15aa4cc66276be84826c0770001379e21e98a854455be526a187, remediation_unit_id: remediation-unit-e1a6a983bd8e15aa4cc66276be84826c0770001379e21e98a854455be526a187}]
+          - {anchor_entries: [{approved_aliases: [], authority_class: goal, native_ref: G1, source_artifact_id: artifact-goals, statement: Goal., token: A1}], content_sha256: 'sha256:ed955aac1938f994694a3875a2060725943f93c1d343a7fe951ae7505cd54479', registry_id: reference-registry-v2-ed955aac1938f994694a3875a2060725943f93c1d343a7fe951ae7505cd54479, source_registry_v1_id: reference-registry-v1-b7157b462ff3500116956f16c8d9ae7f0bfafe0dd1b6c29c5a56bf78d2bc220c, unit_entries: [{allowed_mapping_authority_classes: [goal, non_goal, success_criterion], authority_unit_compatibility: {finding_type: defect, status: compatible}, mapping_lane: ordinary_defect, normalized_claim_ids: [claim-1], question_anchor: [plan.md, 1, 1, claim-1, 'sha256:3bcfe625e0e6d15485bdbf7cc06ed43920f95027515adf912203eda8fbfbbd21'], remediation_unit_id: remediation-unit-e1a6a983bd8e15aa4cc66276be84826c0770001379e21e98a854455be526a187, semantic_cluster_id: remediation-unit-e1a6a983bd8e15aa4cc66276be84826c0770001379e21e98a854455be526a187}], version: 2}
+        kwargs: {}
+        expected_model_payload: {findings: [{finding: F01, text: Concern.}], anchor_catalog: [{anchor: A01, authority_class: goal, statement: Goal.}]}
+    negative_cases:
+      - case_id: mismatched-mapping-v2
+        args: *mapping_projection_args
+        kwargs: {}
+        expected_model_payload: {}
+        constraint_id: builder_result_mismatch
+  - projection_contract_id: remediation-portfolio-model-input
+    projection_contract_version: 2.0.0
+    builder_ref: chorus_review.decision_resolution_graph.remediation_portfolio:build_remediation_portfolio_model_payload
+    allowed_model_paths: [/member, /portfolio_candidates, /portfolio_candidates/*, /portfolio_candidates/*/units, /portfolio_candidates/*/units/*, /portfolio_candidates/*/units/*/unit, /portfolio_candidates/*/units/*/findings, /portfolio_candidates/*/units/*/findings/*, /portfolio_candidates/*/units/*/findings/*/finding, /portfolio_candidates/*/units/*/findings/*/finding_type, /portfolio_candidates/*/units/*/findings/*/concise_concern, /portfolio_candidates/*/units/*/findings/*/authority, /authority_catalog, /authority_catalog/*, /authority_catalog/*/anchor, /authority_catalog/*/authority_class, /authority_catalog/*/statement, /budget_projection, /budget_projection/major_effort_per_portfolio, /budget_projection/boundary_amendments_per_portfolio]
+    field_ownership:
+      /member: request_alias
+      /portfolio_candidates: semantic_input
+      /portfolio_candidates/*: semantic_input
+      /portfolio_candidates/*/units: semantic_input
+      /portfolio_candidates/*/units/*: semantic_input
+      /portfolio_candidates/*/units/*/unit: request_alias
+      /portfolio_candidates/*/units/*/findings: semantic_input
+      /portfolio_candidates/*/units/*/findings/*: semantic_input
+      /portfolio_candidates/*/units/*/findings/*/finding: request_alias
+      /portfolio_candidates/*/units/*/findings/*/finding_type: semantic_input
+      /portfolio_candidates/*/units/*/findings/*/concise_concern: semantic_input
+      /portfolio_candidates/*/units/*/findings/*/authority: request_alias
+      /authority_catalog: semantic_input
+      /authority_catalog/*: semantic_input
+      /authority_catalog/*/anchor: request_alias
+      /authority_catalog/*/authority_class: semantic_input
+      /authority_catalog/*/statement: semantic_input
+      /budget_projection: semantic_input
+      /budget_projection/major_effort_per_portfolio: semantic_input
+      /budget_projection/boundary_amendments_per_portfolio: semantic_input
+      /packages/*/findings/*: request_alias
+      /packages/*/goals_served/*: request_alias
+      /amendments/*/boundary_anchor: request_alias
+      /amendments/*/motivated_by/*: request_alias
+    alias_roles:
+      - role_id: portfolio-finding
+        namespace: F
+        input_paths: [/portfolio_candidates/*/units/*/findings/*/finding]
+        primary_output_paths: []
+        secondary_output_paths: [/packages/*/findings/*, /amendments/*/motivated_by/*]
+        authenticated_kind: normalized_finding
+      - role_id: portfolio-unit
+        namespace: U
+        input_paths: [/portfolio_candidates/*/units/*/unit]
+        primary_output_paths: []
+        authenticated_kind: remediation_unit
+      - role_id: portfolio-anchor
+        namespace: A
+        input_paths: [/authority_catalog/*/anchor]
+        primary_output_paths: []
+        secondary_output_paths: [/packages/*/goals_served/*, /amendments/*/boundary_anchor]
+        authenticated_kind: portfolio_authority
+    positive_cases:
+      - &portfolio_projection_case
+        case_id: serialized-portfolio-prompt
+        args:
+          - projection: &portfolio_model_projection
+              member: M01
+              portfolio_candidates: [{units: [{unit: U01, findings: [{finding: F01, finding_type: defect, concise_concern: Concern., authority: A01}]}]}]
+              authority_catalog: [{anchor: A01, authority_class: goal, statement: Goal.}]
+              budget_projection: {major_effort_per_portfolio: 1, boundary_amendments_per_portfolio: 0}
+            prompt_token_to_claim_id: {F01: claim-1}
+            prompt_token_to_unit_id: {U01: unit-1}
+            prompt_token_to_member_id: {M01: member-1}
+            prompt_token_to_anchor: {A01: A1}
+            prompt_unit_to_mapping_lane: {U01: ordinary_defect}
+            prompt_unit_to_semantic_cluster_id: {U01: cluster-1}
+            private_alias_maps_sha256: 'sha256:0000000000000000000000000000000000000000000000000000000000000000'
+            membership_snapshot_id: snapshot-1
+            member_id: member-1
+            member_index: 1
+            reference_registry_v2_id: registry-2
+            normalized_findings_authority: {artifact_id: findings-1, artifact_kind: normalized_findings, sha256: '0000000000000000000000000000000000000000000000000000000000000000'}
+            prompt_version: 1.1.0
+            rendered_prompt: prompt
+            projection_sha256: 'sha256:0000000000000000000000000000000000000000000000000000000000000000'
+        kwargs: {}
+        expected_model_payload: *portfolio_model_projection
+    negative_cases:
+      - case_id: mismatched-portfolio-v2
+        args:
+          - projection: {member: M01}
+            prompt_token_to_claim_id: {}
+            prompt_token_to_unit_id: {}
+            prompt_token_to_member_id: {}
+            prompt_token_to_anchor: {}
+            prompt_unit_to_mapping_lane: {}
+            prompt_unit_to_semantic_cluster_id: {}
+            private_alias_maps_sha256: digest
+            membership_snapshot_id: snapshot-1
+            member_id: member-1
+            member_index: 1
+            reference_registry_v2_id: registry-2
+            normalized_findings_authority: {artifact_id: findings-1, artifact_kind: normalized_findings, sha256: '0000000000000000000000000000000000000000000000000000000000000000'}
+            prompt_version: 1.1.0
+            rendered_prompt: prompt
+            projection_sha256: digest
+        kwargs: {}
+        expected_model_payload: {}
+        constraint_id: builder_result_mismatch
+  - projection_contract_id: decision-resolution-implementation-path-candidate-model-input
+    projection_contract_version: 3.0.0
+    builder_ref: chorus_review.decision_resolution_graph.real_steelman_generation:candidate_v3_model_payload
+    allowed_model_paths: [/task, /generator_role, /max_candidates, /instructions, /projection_version, /group/**, /alignment/**, /source_material/**, /allowed_context_ref_ids, /allowed_context_ref_ids/*]
+    field_ownership:
+      /task: semantic_input
+      /generator_role: semantic_input
+      /max_candidates: semantic_input
+      /instructions: semantic_input
+      /projection_version: semantic_input
+      /group/**: semantic_input
+      /alignment/**: semantic_input
+      /source_material/**: semantic_input
+      /allowed_context_ref_ids: semantic_input
+      /allowed_context_ref_ids/*: request_alias
+      /source_material/findings/*/finding: request_alias
+      /source_material/findings/*/source_findings/*: request_alias
+      /source_material/finding_fallbacks/*/finding: request_alias
+      /source_material/findings/*/evidence/*/source: request_alias
+      /source_material/plan_target_options/*/selected_plan_target_ref: request_alias
+      /source_material/findings/*/authority/authority: request_alias
+      /source_material/project_operating_context/context_refs/*/context: request_alias
+      /peer_candidates/*/candidate_id: request_alias
+      /candidates/*/selected_plan_targets/*/selected_plan_target_ref: model_semantic
+      /candidates/*/source_refs/*/ref_id: request_alias
+      /candidates/*/context_citations/*/context_ref_ids/*: request_alias
+    alias_roles:
+      - {role_id: claim, namespace: F, input_paths: [/source_material/findings/*/finding], primary_output_paths: [], secondary_output_paths: [/candidates/*/source_refs/*/ref_id], authenticated_kind: claim}
+      - {role_id: finding, namespace: F, input_paths: [/source_material/findings/*/source_findings/*, /source_material/finding_fallbacks/*/finding], primary_output_paths: [], secondary_output_paths: [/candidates/*/source_refs/*/ref_id], authenticated_kind: finding}
+      - {role_id: artifact, namespace: F, input_paths: [/source_material/findings/*/evidence/*/source], primary_output_paths: [], secondary_output_paths: [/candidates/*/source_refs/*/ref_id], authenticated_kind: artifact}
+      - {role_id: plan_target, namespace: F, input_paths: [/source_material/plan_target_options/*/selected_plan_target_ref], primary_output_paths: [/candidates/*/selected_plan_targets/*/selected_plan_target_ref], secondary_output_paths: [/candidates/*/source_refs/*/ref_id], authenticated_kind: plan_target}
+      - {role_id: authority, namespace: A, input_paths: [/source_material/findings/*/authority/authority], primary_output_paths: [], authenticated_kind: authority}
+      - {role_id: context, namespace: C, input_paths: [/source_material/project_operating_context/context_refs/*/context], primary_output_paths: [], secondary_output_paths: [/candidates/*/context_citations/*/context_ref_ids/*], authenticated_kind: context}
+      - {role_id: candidate, namespace: U, input_paths: [/peer_candidates/*/candidate_id], primary_output_paths: [], authenticated_kind: candidate}
+    positive_cases:
+      - {case_id: candidate-v3-projection, args: [{projection_version: 3, _model_payload: {task: decision_resolution_implementation_path_candidate}}], kwargs: {}, expected_model_payload: {task: decision_resolution_implementation_path_candidate}}
+    negative_cases:
+      - {case_id: candidate-v3-mismatch, args: [{projection_version: 3, _model_payload: {task: decision_resolution_implementation_path_candidate}}], kwargs: {}, expected_model_payload: {}, constraint_id: builder_result_mismatch}
+  - projection_contract_id: decision-resolution-cross-evaluation-model-input
+    projection_contract_version: 3.0.0
+    builder_ref: chorus_review.decision_resolution_graph.real_steelman_evaluation:cross_evaluation_v3_model_payload
+    allowed_model_paths: [/task, /evaluator_role, /evaluated_generator_role, /binary_criteria, /binary_criteria/*, /classification_values, /classification_values/*, /instructions, /projection_version, /group/**, /peer_candidates/**, /alignment/**, /source_material/**, /working_frame_boundary/**]
+    field_ownership:
+      /task: semantic_input
+      /evaluator_role: semantic_input
+      /evaluated_generator_role: semantic_input
+      /binary_criteria: semantic_input
+      /binary_criteria/*: semantic_input
+      /classification_values: semantic_input
+      /classification_values/*: semantic_input
+      /instructions: semantic_input
+      /projection_version: semantic_input
+      /group/**: semantic_input
+      /peer_candidates/**: semantic_input
+      /alignment/**: semantic_input
+      /source_material/**: semantic_input
+      /working_frame_boundary/**: semantic_input
+      /source_material/findings/*/finding: request_alias
+      /source_material/findings/*/source_findings/*: request_alias
+      /source_material/finding_fallbacks/*/finding: request_alias
+      /source_material/findings/*/evidence/*/source: request_alias
+      /source_material/plan_target_options/*/selected_plan_target_ref: request_alias
+      /peer_candidates/*/selected_plan_targets/*/selected_plan_target_ref: request_alias
+      /source_material/findings/*/authority/authority: request_alias
+      /source_material/project_operating_context/context_refs/*/context: request_alias
+      /peer_candidates/*/context_citations/*/context_ref_ids/*: request_alias
+      /peer_candidates/*/candidate_id: request_alias
+      /peer_candidates/*/source_refs/*/ref_id: request_alias
+      /evaluations/*/candidate_id: request_alias
+      /evaluations/*/source_refs/*/ref_id: request_alias
+      /evaluations/*/context_citations/*/context_ref_ids/*: request_alias
+    alias_roles:
+      - {role_id: claim, namespace: F, input_paths: [/source_material/findings/*/finding], primary_output_paths: [], secondary_output_paths: [/evaluations/*/source_refs/*/ref_id], authenticated_kind: claim}
+      - {role_id: finding, namespace: F, input_paths: [/source_material/findings/*/source_findings/*, /source_material/finding_fallbacks/*/finding], primary_output_paths: [], secondary_output_paths: [/evaluations/*/source_refs/*/ref_id], authenticated_kind: finding}
+      - {role_id: artifact, namespace: F, input_paths: [/source_material/findings/*/evidence/*/source], primary_output_paths: [], secondary_output_paths: [/evaluations/*/source_refs/*/ref_id], authenticated_kind: artifact}
+      - {role_id: plan_target, namespace: F, input_paths: [/source_material/plan_target_options/*/selected_plan_target_ref, /peer_candidates/*/selected_plan_targets/*/selected_plan_target_ref], primary_output_paths: [], secondary_output_paths: [/evaluations/*/source_refs/*/ref_id], authenticated_kind: plan_target}
+      - {role_id: authority, namespace: A, input_paths: [/source_material/findings/*/authority/authority], primary_output_paths: [], authenticated_kind: authority}
+      - {role_id: context, namespace: C, input_paths: [/source_material/project_operating_context/context_refs/*/context, /peer_candidates/*/context_citations/*/context_ref_ids/*], primary_output_paths: [], secondary_output_paths: [/evaluations/*/context_citations/*/context_ref_ids/*], authenticated_kind: context}
+      - {role_id: candidate, namespace: U, input_paths: [/peer_candidates/*/candidate_id], primary_output_paths: [/evaluations/*/candidate_id], authenticated_kind: candidate}
+    positive_cases:
+      - {case_id: cross-evaluation-v3-projection, args: [{projection_version: 3, _model_payload: {task: decision_resolution_cross_evaluation}}], kwargs: {}, expected_model_payload: {task: decision_resolution_cross_evaluation}}
+    negative_cases:
+      - {case_id: cross-evaluation-v3-mismatch, args: [{projection_version: 3, _model_payload: {task: decision_resolution_cross_evaluation}}], kwargs: {}, expected_model_payload: {}, constraint_id: builder_result_mismatch}
+resource_provenance: {}

@@ -1,0 +1,5 @@
+terminal_response_schema: chorus-review.terminal-response.v1
+disposition: cancelled
+rationale: The operator cancelled the implementation.
+accepted_risk_refs: []
+evidence_refs: []

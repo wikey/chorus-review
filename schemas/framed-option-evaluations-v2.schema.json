@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chorus-review.local/schemas/framed-option-evaluations-v2.schema.json",
+  "title": "chorus-review.framed-option-evaluations-response.v2",
+  "description": "Configured rubric judgments for every presented same-unit peer proposal.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "evaluations"
+  ],
+  "properties": {
+    "evaluations": {
+      "description": "One evaluation for every presented peer candidate alias.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "description": "One complete peer evaluation without a score or rank.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "candidate_ref",
+          "classifications",
+          "rationale"
+        ],
+        "properties": {
+          "candidate_ref": {
+            "description": "The exact presented same-unit candidate alias.",
+            "type": "string",
+            "minLength": 1
+          },
+          "classifications": {
+            "description": "The complete configured evaluation rubric.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "not_supported_by_selected_unit_content",
+              "addresses_selected_unit_concern_and_work",
+              "plan_specific_implementation_path",
+              "respects_operator_alignment",
+              "verification_can_prove_closure",
+              "residual_risk_is_post_resolution",
+              "materially_distinct_from_peer_options"
+            ],
+            "properties": {
+              "not_supported_by_selected_unit_content": {
+                "description": "Whether the submitted Problem input and its original presented sources fail to support this proposal. This is adverse: yes is unfavorable and no is favorable.",
+                "enum": [
+                  "yes",
+                  "no",
+                  "unclear"
+                ]
+              },
+              "addresses_selected_unit_concern_and_work": {
+                "description": "Whether the proposal addresses the complete submitted Problem purpose, outcome, boundaries and any additional instructions.",
+                "enum": [
+                  "yes",
+                  "no",
+                  "unclear"
+                ]
+              },
+              "plan_specific_implementation_path": {
+                "description": "Whether the proposal provides an implementation path specific to the submitted Problem and its original presented sources.",
+                "enum": [
+                  "yes",
+                  "no",
+                  "unclear"
+                ]
+              },
+              "respects_operator_alignment": {
+                "description": "Whether the proposal respects the operator alignment expressed by the submitted Problem, its full selected guidance with qualifications, and any scoped exclusions.",
+                "enum": [
+                  "yes",
+                  "no",
+                  "unclear"
+                ]
+              },
+              "verification_can_prove_closure": {
+                "description": "Whether the proposed verification can establish closure of the selected unit work.",
+                "enum": [
+                  "yes",
+                  "no",
+                  "unclear"
+                ]
+              },
+              "residual_risk_is_post_resolution": {
+                "description": "Whether stated residual risk remains only after the proposed resolution.",
+                "enum": [
+                  "yes",
+                  "no",
+                  "unclear"
+                ]
+              },
+              "materially_distinct_from_peer_options": {
+                "description": "Whether the proposal is materially distinct from the presented same-unit peer proposals.",
+                "enum": [
+                  "yes",
+                  "no",
+                  "unclear"
+                ]
+              }
+            }
+          },
+          "rationale": {
+            "description": "The complete explanation grounded only in the submitted Problem input, its full selected guidance and qualifications, any scoped exclusions, the original presented sources, and the actual presented same-unit peers.",
+            "type": "string",
+            "minLength": 1,
+            "pattern": ".*\\S.*"
+          }
+        }
+      }
+    }
+  }
+}

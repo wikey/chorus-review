@@ -1,0 +1,30 @@
+catalog_version: 2
+focuses:
+- focus_id: implementation-readiness
+  version: 1
+  review_prompt_ref:
+    prompt_id: focus-implementation-readiness
+  required_artifact_roles:
+  - plan
+  optional_artifact_roles:
+  - tasks
+  - spec
+  - constitution
+  - research
+  - data_model
+  - quickstart
+  - contract
+- focus_id: design-review
+  version: 1
+  review_prompt_ref:
+    prompt_id: focus-design-review
+  required_artifact_roles:
+  - spec
+  optional_artifact_roles:
+  - plan
+  - constitution
+  - research
+  - data_model
+  - quickstart
+  - contract
+  - tasks

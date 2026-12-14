@@ -1,0 +1,566 @@
+state_schema: chorus-review.state.v1
+run:
+  run_id: 1bdb3662-2d2d-46f2-9cc5-c593dad689c5
+  revision: 17
+  status: awaiting_input
+  origin:
+    kind: root
+  next_interaction_number: 2
+configuration:
+  selected_profile_ref: contrasto
+  selected_focus_ref: implementation-readiness
+  catalogs:
+    review_profiles:
+      blob_ref: sha256:0d4310622bbc5bf46f1c6e89c55ed071facbad2afc1482a50462dae989345cdd
+      byte_length: 3600
+    inference:
+      blob_ref: sha256:6f3799f770608bf89f7f050455f0a9388b655071bcc204f7dc728e2e9ebd9a31
+      byte_length: 1064
+    focuses:
+      blob_ref: sha256:27cba2ca5317558e995753301c57d5b7c39231b213336ed52169cab9f1ba8a4e
+      byte_length: 586
+  resolution:
+    artifact_type: chorus-review.configuration-resolution.v1
+    content:
+      blob_ref: sha256:55e1116fad5e2dd966b9add188098a10da9dc07b8ea3bd0138aebb9e89fc9ded
+      byte_length: 9030
+source_package:
+  source_map_content:
+    blob_ref: sha256:ce07a52403e3dc9665be8673a0afefcdc6cd2f1d1b659b5ea89a056bface1847
+    byte_length: 276
+  source_base_dir: /tmp/TestJourneyFixtures1796213631/004/input
+  source_records:
+    - source_ref: feature-spec
+      artifact_role: spec
+      selection:
+        kind: file
+        configured_path: spec.md
+      computed_read_path: /tmp/TestJourneyFixtures1796213631/004/input/spec.md
+      materialization:
+        state: materialized
+        content:
+          blob_ref: sha256:515824d9dbcd9adb8ed457520005269359fba1128f00a699e910f579a1d4334d
+          byte_length: 88
+        diagnostics: []
+    - source_ref: plan
+      artifact_role: plan
+      selection:
+        kind: file
+        configured_path: plan.md
+      computed_read_path: /tmp/TestJourneyFixtures1796213631/004/input/plan.md
+      materialization:
+        state: materialized
+        content:
+          blob_ref: sha256:ce4fe3e9158a7c2b1fc813a13a54f87958e3eebaa6050de4d1d11f2817968fd3
+          byte_length: 14
+        diagnostics: []
+steps:
+  - step_ref: review
+    stage_ref: review
+    status: completed
+    inputs:
+      - artifact_type: chorus-review.configuration-resolution.v1
+        content:
+          blob_ref: sha256:55e1116fad5e2dd966b9add188098a10da9dc07b8ea3bd0138aebb9e89fc9ded
+          byte_length: 9030
+      - artifact_type: chorus-review.prompt.persona.v1
+        content:
+          blob_ref: sha256:b58c03853af64ed52de8071d9f278a8818d537213490cdab9ede4ef5ac433863
+          byte_length: 146
+      - artifact_type: chorus-review.prompt.review.v1
+        content:
+          blob_ref: sha256:3136511be0b02cde45baeadb751c01b1974b09193a391634bde83aeb12aa89c4
+          byte_length: 2044
+      - artifact_type: chorus-review.prompt.focus.v1
+        content:
+          blob_ref: sha256:4979be516c25a119201f3702f4b2bd5ace59a58064bbead4fbaf2766c0a1be93
+          byte_length: 4406
+      - artifact_type: chorus-review.review-response-schema.v1
+        content:
+          blob_ref: sha256:d5766bd2a3e7ef9dfb3fd326811b593eb2f4ce1febddc1014deba035cf80a202
+          byte_length: 2440
+      - artifact_type: chorus-review.review-resolution-facts-schema.v1
+        content:
+          blob_ref: sha256:a273b1d321ff73de8b93fb21767131cb7be53f9a17acc106c6e9221de1559aa8
+          byte_length: 1785
+      - artifact_type: chorus-review.review-resolution-response-schema.v1
+        content:
+          blob_ref: sha256:4c44921aa6b75ade6fc9944b66553b91f045501c55a689618df5e515aab2b6e9
+          byte_length: 1363
+      - artifact_type: chorus-review.review-resolution-display-prompt.v1
+        content:
+          blob_ref: sha256:1144434584022088624e6a39dd85ddbf14d1701f55b22858e7224667ed13bbdc
+          byte_length: 267
+      - artifact_type: chorus-review.plan-support.v1
+        content:
+          blob_ref: sha256:ed42904e90337df9820281ad3eee7e912868b976a9afbf09eaf5a09db961a21a
+          byte_length: 417
+      - artifact_type: chorus-review.deliberation-assets.v1
+        content:
+          blob_ref: sha256:20796503535b5b3bf58a8ff07c72cacd6a6a6b0eef78893746171bc870ca8b32
+          byte_length: 977
+      - artifact_type: chorus-review.prompt.remediation-grouping@1.0.0
+        content:
+          blob_ref: sha256:f9f2e5683e781654fe74e37e6d23e36298e150650df66ad649c8f17f67928a7a
+          byte_length: 291
+      - artifact_type: chorus-review.prompt.framing-ballot@1.0.0
+        content:
+          blob_ref: sha256:87e854de471a263c514be50b433aa3b67f37b7e81d0089b2b068c66e02aa4d98
+          byte_length: 304
+      - artifact_type: chorus-review.prompt.decision-frame-display@1.0.0
+        content:
+          blob_ref: sha256:a44ccd3c38bcbd01fa3997457e2119b19aadc2d254c09d056240d428ec87df01
+          byte_length: 225
+      - artifact_type: chorus-review.prompt.option-generation@1.0.0
+        content:
+          blob_ref: sha256:7463f5b00cf81720e75b2413febd690dddd3ea45d3ae189fba1318b52a45b18b
+          byte_length: 318
+      - artifact_type: chorus-review.prompt.option-peer-evaluation@1.0.0
+        content:
+          blob_ref: sha256:ca67b1048940d7b145e6cb8054a1df0de3c69f07eb5f2bc4b9697c9650685cd9
+          byte_length: 285
+      - artifact_type: chorus-review.prompt.option-choice-display@1.0.0
+        content:
+          blob_ref: sha256:17005e5493353d17def13c9813cb0ff02a7e712eb6ab8a268b1146893a2691e9
+          byte_length: 237
+      - artifact_type: chorus-review.prompt.implementation-disposition-display@1.0.0
+        content:
+          blob_ref: sha256:25030fd0b656755a4b047c48cf87dbc33de5c5f02913b20b79bee88db2925c3c
+          byte_length: 331
+      - artifact_type: chorus-review.prompt.terminal-response-display@1.0.0
+        content:
+          blob_ref: sha256:534ccb2cf7c6242d97cb8defc37e257092de4aae73ff333a63aeffbdc31d766a
+          byte_length: 332
+      - artifact_type: chorus-review.options-policy.v1
+        content:
+          blob_ref: sha256:b8156103ca1058dba8c6b3896e8132dbd16741fde8ba14b5390a2efc824e2746
+          byte_length: 152
+      - artifact_type: chorus-review.schema.v4-grouping-response-v1.schema.json
+        content:
+          blob_ref: sha256:adfd68e8130ee37f3aff48dfcbaeee69dbde02535261c8114d214a8da038a220
+          byte_length: 616
+      - artifact_type: chorus-review.schema.v4-framing-ballot-response-v1.schema.json
+        content:
+          blob_ref: sha256:1476ea823fef08782d5dc703885882a376cb11d90ea9fa4a804773614813a491
+          byte_length: 1075
+      - artifact_type: chorus-review.schema.v4-decision-frame-response-v1.schema.json
+        content:
+          blob_ref: sha256:a3cf11f66c8957360b8ff4a6c3901b513860b8ae901f8a69eb79ff4f3e224467
+          byte_length: 1707
+      - artifact_type: chorus-review.schema.v4-framing-interaction-facts-v1.schema.json
+        content:
+          blob_ref: sha256:874d3000c6d086fbb27efd41a27e479d57b981fa4961d7de64ba03c7a53d25fa
+          byte_length: 569
+      - artifact_type: chorus-review.schema.v4-option-choice-facts-v1.schema.json
+        content:
+          blob_ref: sha256:0aed89cb1bc1b6e9d9a6f1c79444d22273b6625a474bf19cf6e9bbd8071f2123
+          byte_length: 349
+      - artifact_type: chorus-review.schema.v4-option-candidates-response-v1.schema.json
+        content:
+          blob_ref: sha256:0146585a340477a54af5c553eb3aa26eb8818eb75c61f8b89059d9d9a4feba8e
+          byte_length: 1186
+      - artifact_type: chorus-review.schema.v4-option-evaluations-response-v1.schema.json
+        content:
+          blob_ref: sha256:a973bc79c0f5d93a6e497a3175f87df0917f08b77ffe983d45b2a5b758e42c5b
+          byte_length: 1294
+      - artifact_type: chorus-review.schema.v4-option-choice-response-v1.schema.json
+        content:
+          blob_ref: sha256:93079c52b4b67ebacaabf3275ff5faaabf98e252495bc0047b1dfae168018b9e
+          byte_length: 842
+      - artifact_type: chorus-review.schema.v4-framing-record-v1.schema.json
+        content:
+          blob_ref: sha256:30dbce5d8150d422ffb1bf00f7c8c807067233acac1e310e3d7c9fa501f65b30
+          byte_length: 769
+      - artifact_type: chorus-review.schema.v4-decision-frame-v1.schema.json
+        content:
+          blob_ref: sha256:dad692bf2f886f4805d1c495a0fe9d4db9e5d2f31dfe20ff88942e9fc909d6ce
+          byte_length: 805
+      - artifact_type: chorus-review.schema.v4-dimension-brief-v1.schema.json
+        content:
+          blob_ref: sha256:36385dffa994b522c274ecb83a841c4d856bc1616dfd7da48e519358e3618652
+          byte_length: 831
+      - artifact_type: chorus-review.schema.v4-options-policy-v1.schema.json
+        content:
+          blob_ref: sha256:6a25c055e1a5dc6003e7b82bd0d1e6e8b0d6b20c0db9db963c06cb2808c40cf2
+          byte_length: 696
+      - artifact_type: chorus-review.schema.v4-options-record-v1.schema.json
+        content:
+          blob_ref: sha256:2329f55f33f695b4f62e48d272ca52fef986ddb272138b86e144e2aabde2b131
+          byte_length: 1375
+      - artifact_type: chorus-review.schema.v4-option-choice-v1.schema.json
+        content:
+          blob_ref: sha256:3bcee3864707d39995910414a7cb8cac6a99200fbdea680c83006b65002ce4c3
+          byte_length: 867
+      - artifact_type: chorus-review.schema.v4-inference-attempt-v1.schema.json
+        content:
+          blob_ref: sha256:6e297a253fe46f4a599459aa40eadacfa6ee081d6365734dcbda321674a20ae9
+          byte_length: 1883
+      - artifact_type: chorus-review.schema.implementation-brief-v1.schema.json
+        content:
+          blob_ref: sha256:41bdb4f698f0def65045c0cf182b6bb59675498d38bf3d48f902baf7e8826043
+          byte_length: 1621
+      - artifact_type: chorus-review.schema.disposition-matrix-response-v1.schema.json
+        content:
+          blob_ref: sha256:4b82b28a75cc87eb9cb3efc150c6876e528c523837a6c81ee489460a34d30815
+          byte_length: 2534
+      - artifact_type: chorus-review.schema.disposition-matrix-v1.schema.json
+        content:
+          blob_ref: sha256:4d3d08f6de6a85913ada5678158b1cd6dc070c2e99c5fdd0fd8f9c194cf43bb0
+          byte_length: 3875
+      - artifact_type: chorus-review.schema.terminal-response-v1.schema.json
+        content:
+          blob_ref: sha256:d5009dc165681e2ef958023933f0c8d5cc6e15b9a0e28533a352e2870eee2df2
+          byte_length: 2614
+      - artifact_type: chorus-review.schema.implementation-disposition-facts-v1.schema.json
+        content:
+          blob_ref: sha256:3fec545f40db3c61a470c06806aaefa4050f0f4a855fb7a3f2d8acf4be0d8539
+          byte_length: 925
+      - artifact_type: chorus-review.schema.terminal-response-facts-v1.schema.json
+        content:
+          blob_ref: sha256:9720e12ed70214e33b041c265bcadbc0359cdccaf4dc2a12312b88b16f6ae317
+          byte_length: 3465
+      - artifact_type: chorus-review.source-content.v1
+        content:
+          blob_ref: sha256:515824d9dbcd9adb8ed457520005269359fba1128f00a699e910f579a1d4334d
+          byte_length: 88
+      - artifact_type: chorus-review.source-content.v1
+        content:
+          blob_ref: sha256:ce4fe3e9158a7c2b1fc813a13a54f87958e3eebaa6050de4d1d11f2817968fd3
+          byte_length: 14
+      - artifact_type: chorus-review.executor-request.v1
+        content:
+          blob_ref: sha256:3f076edfc0be38cc9f193a678ccaadec35687a36da3f1dcae091229e7815ec60
+          byte_length: 34609
+      - artifact_type: chorus-review.executor-request.v1
+        content:
+          blob_ref: sha256:b1c8c31f9a156d3889e189ef247b1b33c9f4000733eaf6f5ca59380770229b83
+          byte_length: 34556
+      - artifact_type: chorus-review.executor-request.v1
+        content:
+          blob_ref: sha256:4f31aa5dd4344540f822e18a19a893e7a225565deb927b86244857a88c355321
+          byte_length: 34583
+      - artifact_type: chorus-review.executor-request.v1
+        content:
+          blob_ref: sha256:9a556db1b6f37369ede07ed8e5381772ce296cc811312d2485d4d5906a95046d
+          byte_length: 34608
+      - artifact_type: chorus-review.executor-request.v1
+        content:
+          blob_ref: sha256:dd57476b6def21593740d82935d5e768c88a02548cc3c32db9f87ae9101e6d31
+          byte_length: 34613
+      - artifact_type: chorus-review.executor-request.v1
+        content:
+          blob_ref: sha256:4ef4ed63f10718e7261d7a3d3c80b254735198da4763a261730bf4d047d58f55
+          byte_length: 34617
+      - artifact_type: chorus-review.dispatch-wave.v1
+        content:
+          blob_ref: sha256:d7e523babe83a88169c043700adff6921a139b6b4102295aaaa2a5e04f7296ed
+          byte_length: 1461
+    attempts:
+      - artifact_type: chorus-review.review-attempt.v1
+        content:
+          blob_ref: sha256:650111a4c9d031cea1c32904876f30f6ee91334e3b5a844a4b61ca3c758e291b
+          byte_length: 2410
+      - artifact_type: chorus-review.process-observation.v1
+        content:
+          blob_ref: sha256:7240e2804ff42455df2a63819d9c390311b9aadbebb4ad068f2e79e5229aa6ba
+          byte_length: 47290
+      - artifact_type: chorus-review.provider-content.v1
+        content:
+          blob_ref: sha256:69b69b828c1e6a3c450cbaae738e9b6139af7868613dd9663a53f9cfd23c73ca
+          byte_length: 259
+      - artifact_type: chorus-review.wrapper-observation.v1
+        content:
+          blob_ref: sha256:384dc9fdfff1b0c32a734a96b15024d90762b28227f360fc4d69592afdd7534b
+          byte_length: 269
+      - artifact_type: chorus-review.review-parse-fact.v1
+        content:
+          blob_ref: sha256:51319c610228621f2802f2470939bd1d53a2ec18ebdecd3930e02077f97a8349
+          byte_length: 73
+      - artifact_type: chorus-review.review-structured-value.v1
+        content:
+          blob_ref: sha256:243998dbf4c246326814c88938d38f7934ca62bf531402f15e7fa3481c9fa587
+          byte_length: 259
+      - artifact_type: chorus-review.review-attempt.v1
+        content:
+          blob_ref: sha256:68f5624d1ccf5853e75c0b57c132d7cbb1a61462b56fe8b88ee5bdd3d200abc1
+          byte_length: 2451
+      - artifact_type: chorus-review.process-observation.v1
+        content:
+          blob_ref: sha256:d74585664f2a3c52079bf222df27a62d8815cb7de70ffd0878b852e53d4617cf
+          byte_length: 47209
+      - artifact_type: chorus-review.provider-content.v1
+        content:
+          blob_ref: sha256:4d4c66e7f479e6f0775bb27b3aa4d186ff9f3810434fec2192ba87368c0b4470
+          byte_length: 257
+      - artifact_type: chorus-review.wrapper-observation.v1
+        content:
+          blob_ref: sha256:4a95e2a7114fe319ff06673f4a2ebd5738efcc967cddbaa57576639c534542ef
+          byte_length: 269
+      - artifact_type: chorus-review.review-parse-fact.v1
+        content:
+          blob_ref: sha256:51319c610228621f2802f2470939bd1d53a2ec18ebdecd3930e02077f97a8349
+          byte_length: 73
+      - artifact_type: chorus-review.review-structured-value.v1
+        content:
+          blob_ref: sha256:aa57df0ac86d7e4d00e78b8d49ad7d3a49830a789ad36cb4e7b17d91d5ed5971
+          byte_length: 257
+      - artifact_type: chorus-review.review-attempt.v1
+        content:
+          blob_ref: sha256:b6fe2873bac8e947c0494b860c48526af718e448db65302daf02c94ec67852fd
+          byte_length: 2437
+      - artifact_type: chorus-review.process-observation.v1
+        content:
+          blob_ref: sha256:7551db158511b4dbd7c6f1d0fcb9473bd6b985b195ba4657b03006dc3936409f
+          byte_length: 47298
+      - artifact_type: chorus-review.provider-content.v1
+        content:
+          blob_ref: sha256:d7ab212ac46344a4bdfac7712eca55e6cc4f6d45d57aed89b5fed547e81e8859
+          byte_length: 260
+      - artifact_type: chorus-review.wrapper-observation.v1
+        content:
+          blob_ref: sha256:ae39c7e775bb08fb1f9b28b03a1cb1a854a0080e710fb557cf01d0f546cf15d0
+          byte_length: 269
+      - artifact_type: chorus-review.review-parse-fact.v1
+        content:
+          blob_ref: sha256:51319c610228621f2802f2470939bd1d53a2ec18ebdecd3930e02077f97a8349
+          byte_length: 73
+      - artifact_type: chorus-review.review-structured-value.v1
+        content:
+          blob_ref: sha256:e0b3909f268ac6f248c219ff37efeefedcfa293723becec8ab2dcdb24977850c
+          byte_length: 260
+      - artifact_type: chorus-review.review-attempt.v1
+        content:
+          blob_ref: sha256:49d284d664a4abc009b777d47b0cc93d4415c074449334eb66f4c8bac510858a
+          byte_length: 2477
+      - artifact_type: chorus-review.process-observation.v1
+        content:
+          blob_ref: sha256:f7398834dd6a77dbf76f93541e5139470fce155f568a1ca5d9446ae428eb708d
+          byte_length: 47310
+      - artifact_type: chorus-review.provider-content.v1
+        content:
+          blob_ref: sha256:b28a25b9629c70fe039be5751c3ea68799fef5e5bdff38787e2c9791bc539610
+          byte_length: 270
+      - artifact_type: chorus-review.wrapper-observation.v1
+        content:
+          blob_ref: sha256:34758bdee3cc422c08b618d2e873f91c17972b7530750e296fcc0101c6e1129b
+          byte_length: 269
+      - artifact_type: chorus-review.review-parse-fact.v1
+        content:
+          blob_ref: sha256:51319c610228621f2802f2470939bd1d53a2ec18ebdecd3930e02077f97a8349
+          byte_length: 73
+      - artifact_type: chorus-review.review-structured-value.v1
+        content:
+          blob_ref: sha256:abc885f46ea82e6faa3e0022877ea3f9b5812e9b71a69acec30dcee3010834a7
+          byte_length: 270
+      - artifact_type: chorus-review.review-attempt.v1
+        content:
+          blob_ref: sha256:c0557eddb2ea0820c615ffa320f37a4ebc6af06cfee3ae0adcf8b125e2334626
+          byte_length: 2443
+      - artifact_type: chorus-review.process-observation.v1
+        content:
+          blob_ref: sha256:0cacad2d880b5cf3d15a086623b3c28972f631770f785af90c2884f09d125ed3
+          byte_length: 47290
+      - artifact_type: chorus-review.provider-content.v1
+        content:
+          blob_ref: sha256:07b8894cc08eb6357c5816cb4c3b0b45ada1371f459507aa9cac2081e5eeebeb
+          byte_length: 263
+      - artifact_type: chorus-review.wrapper-observation.v1
+        content:
+          blob_ref: sha256:c56d781fc577d6cfef680a3fd8db321c37af2c81f3ccd85298a5eb2388a2c93a
+          byte_length: 269
+      - artifact_type: chorus-review.review-parse-fact.v1
+        content:
+          blob_ref: sha256:51319c610228621f2802f2470939bd1d53a2ec18ebdecd3930e02077f97a8349
+          byte_length: 73
+      - artifact_type: chorus-review.review-structured-value.v1
+        content:
+          blob_ref: sha256:42af910ed2f00bdada0ee2c1d4e44aa7b839812c134a0f83d07d50eab5b13b30
+          byte_length: 263
+      - artifact_type: chorus-review.review-attempt.v1
+        content:
+          blob_ref: sha256:4f13d89a9f08ed70f7e8185258815dee4a5b2dbb198dead23bc50c8200190b79
+          byte_length: 2433
+      - artifact_type: chorus-review.process-observation.v1
+        content:
+          blob_ref: sha256:8b13c304e724f19b3e8d94aef544c732dc277881a72580a88902d441b739e0e4
+          byte_length: 47258
+      - artifact_type: chorus-review.provider-content.v1
+        content:
+          blob_ref: sha256:cc27c04e4ab21adc2a47f47f5c3ce87006a45ee681ba37519e38819e5d41b325
+          byte_length: 262
+      - artifact_type: chorus-review.wrapper-observation.v1
+        content:
+          blob_ref: sha256:74a156ab35d18842665aaa25423c95039376b4ef91d98e1d4b60c835a505f37c
+          byte_length: 269
+      - artifact_type: chorus-review.review-parse-fact.v1
+        content:
+          blob_ref: sha256:51319c610228621f2802f2470939bd1d53a2ec18ebdecd3930e02077f97a8349
+          byte_length: 73
+      - artifact_type: chorus-review.review-structured-value.v1
+        content:
+          blob_ref: sha256:5bc52dea096288786025f9a6da724d6d3fd8758ada0bf4640d5da7f6dd578454
+          byte_length: 262
+    outputs:
+      - artifact_type: chorus-review.normalized-findings.v1
+        content:
+          blob_ref: sha256:a48d97bbd949e8507f524b1ba97da21e4c1738b5fdc3cc79ac22f7096221413a
+          byte_length: 3784
+      - artifact_type: chorus-review.review-record.v1
+        content:
+          blob_ref: sha256:940756189f7e80c732a8a2132568b8167b9628576a77cc334af033b5dd053866
+          byte_length: 4209
+    diagnostics: []
+  - step_ref: framing
+    stage_ref: framing
+    status: awaiting_input
+    inputs:
+      - artifact_type: chorus-review.normalized-findings.v1
+        content:
+          blob_ref: sha256:a48d97bbd949e8507f524b1ba97da21e4c1738b5fdc3cc79ac22f7096221413a
+          byte_length: 3784
+      - artifact_type: chorus-review.review-record.v1
+        content:
+          blob_ref: sha256:940756189f7e80c732a8a2132568b8167b9628576a77cc334af033b5dd053866
+          byte_length: 4209
+      - artifact_type: chorus-review.stage-request.v1
+        content:
+          blob_ref: sha256:5e14d720ada5d0b1745bfa0c39a1bf2b52dc632085e4508c27986a4d1e6b2289
+          byte_length: 7642
+      - artifact_type: chorus-review.stage-call-plan.v1
+        content:
+          blob_ref: sha256:9229ab38c4551e9381827e78b649f3bb30217686706e77fbad9b4b9107cd0431
+          byte_length: 165
+      - artifact_type: chorus-review.stage-request.v1
+        content:
+          blob_ref: sha256:136067a55fe2caaf113e2bb71cbd0d09adda3a14182adec544cbd2944dbbb488
+          byte_length: 12204
+      - artifact_type: chorus-review.stage-request.v1
+        content:
+          blob_ref: sha256:f712ed9c2b85b383132b68d75bb260c6a5b630604caaa3196d94a815f326490a
+          byte_length: 12213
+      - artifact_type: chorus-review.stage-request.v1
+        content:
+          blob_ref: sha256:12cbbd7950726e309cececf736df6e4bfef01c9e81fa6f800282278c29b94137
+          byte_length: 12205
+      - artifact_type: chorus-review.stage-call-plan.v1
+        content:
+          blob_ref: sha256:1f0f606da5762aefb35d07f7be1efb716a75a62cca7efa7e06aea8ff87e7e6f9
+          byte_length: 449
+    attempts:
+      - artifact_type: chorus-review.inference-attempt.v1
+        content:
+          blob_ref: sha256:c802389e8c5252f4acac7c8bce0e181b9304331eedfa9677ca0c6d9df8ced352
+          byte_length: 1230
+      - artifact_type: chorus-review.process-observation.v1
+        content:
+          blob_ref: sha256:56d6a2b3e34f81a03b444f1e7e9ff8d191bc0ebb3c8be8069e0d35c0d3938269
+          byte_length: 12074
+      - artifact_type: chorus-review.wrapper-observation.v1
+        content:
+          blob_ref: sha256:3c28e098af801843181664f2a41f97911d11488948143de7913feaf2558750f2
+          byte_length: 269
+      - artifact_type: chorus-review.stage-structured-value.v1
+        content:
+          blob_ref: sha256:a64865dfa8ba87697a9d50df0240a0d97f5450e0ed0205e1cea1445c2739289b
+          byte_length: 677
+      - artifact_type: chorus-review.stage-parse-fact.v1
+        content:
+          blob_ref: sha256:fde1c2d2ca7aed82dd2cd464f6cb92ab3097a3208d19c5abc73e913921ccd772
+          byte_length: 15
+      - artifact_type: chorus-review.inference-attempt.v1
+        content:
+          blob_ref: sha256:990dd6c852f47e398e0b8885b9c1093b218b555f8f86f6e019427dabe1ce3e4c
+          byte_length: 1264
+      - artifact_type: chorus-review.process-observation.v1
+        content:
+          blob_ref: sha256:1fcf7417a3a5184a67719c7dfe74f5afffe549427b6bdb8b9d5c7dbe032ab56a
+          byte_length: 18086
+      - artifact_type: chorus-review.wrapper-observation.v1
+        content:
+          blob_ref: sha256:b2d6959a1ddca66b82cd4131337aa1fd4b47f3af2612bc7640122e436f28e892
+          byte_length: 269
+      - artifact_type: chorus-review.stage-structured-value.v1
+        content:
+          blob_ref: sha256:77d26e948093694e5366df3f0b3c1991ec406c294a51e0dce7eb542ca1e38ce5
+          byte_length: 639
+      - artifact_type: chorus-review.stage-parse-fact.v1
+        content:
+          blob_ref: sha256:fde1c2d2ca7aed82dd2cd464f6cb92ab3097a3208d19c5abc73e913921ccd772
+          byte_length: 15
+      - artifact_type: chorus-review.inference-attempt.v1
+        content:
+          blob_ref: sha256:fe10b3a08ea5c8269a9f0c5defa95c8666c38e6eec7bf1baff4fe8477c978451
+          byte_length: 1264
+      - artifact_type: chorus-review.process-observation.v1
+        content:
+          blob_ref: sha256:6bd5900ec3582179f62ec01c9de5bebb4a103fc311a1820f2e61f63f65a55b70
+          byte_length: 18098
+      - artifact_type: chorus-review.wrapper-observation.v1
+        content:
+          blob_ref: sha256:b2d6959a1ddca66b82cd4131337aa1fd4b47f3af2612bc7640122e436f28e892
+          byte_length: 269
+      - artifact_type: chorus-review.stage-structured-value.v1
+        content:
+          blob_ref: sha256:77d26e948093694e5366df3f0b3c1991ec406c294a51e0dce7eb542ca1e38ce5
+          byte_length: 639
+      - artifact_type: chorus-review.stage-parse-fact.v1
+        content:
+          blob_ref: sha256:fde1c2d2ca7aed82dd2cd464f6cb92ab3097a3208d19c5abc73e913921ccd772
+          byte_length: 15
+      - artifact_type: chorus-review.inference-attempt.v1
+        content:
+          blob_ref: sha256:423a912e372681592c9e22370c58b26bd19893f38127b4dc65068a53167af57a
+          byte_length: 1262
+      - artifact_type: chorus-review.process-observation.v1
+        content:
+          blob_ref: sha256:e62b89e77c8900b1884267de22baded8bb2907f66157d6b64a97300e10b05a61
+          byte_length: 18090
+      - artifact_type: chorus-review.wrapper-observation.v1
+        content:
+          blob_ref: sha256:2fb6f9f04133c3186d4d28137d2173f3092294c30017e989fa0ea1bd4afd68d2
+          byte_length: 269
+      - artifact_type: chorus-review.stage-structured-value.v1
+        content:
+          blob_ref: sha256:b22156f2c05b6e0e82f8ca1ab6aec14bcd1749b193839b1045686658ccca29a2
+          byte_length: 639
+      - artifact_type: chorus-review.stage-parse-fact.v1
+        content:
+          blob_ref: sha256:fde1c2d2ca7aed82dd2cd464f6cb92ab3097a3208d19c5abc73e913921ccd772
+          byte_length: 15
+    outputs:
+      - artifact_type: chorus-review.grouping.v1
+        content:
+          blob_ref: sha256:9b715029b41764bd64709f968f80d59169b54eadfde996ee245395c6c333c52e
+          byte_length: 1670
+      - artifact_type: chorus-review.framing-selection.v1
+        content:
+          blob_ref: sha256:9e268f29a9a2b94166766c4b5b85d659bbbd2d68c725178c2665e6be20dd4bc6
+          byte_length: 5629
+      - artifact_type: chorus-review.framing-ballot.v1
+        content:
+          blob_ref: sha256:28fc275dc3d26dd79b1e6068d70366484dbfb8944eb25785094aaa343c72452a
+          byte_length: 666
+      - artifact_type: chorus-review.framing-ballot.v1
+        content:
+          blob_ref: sha256:57fbc67f99be9eae52cffc25c67fdbbaa249a3c5f0a1a608b25cd8a2c76f2fdd
+          byte_length: 669
+      - artifact_type: chorus-review.framing-ballot.v1
+        content:
+          blob_ref: sha256:5e318493ac9221c3c77e76b65bcaedd6800fc2212a12e315b775650aca8377f6
+          byte_length: 667
+      - artifact_type: chorus-review.framing-record.v1
+        content:
+          blob_ref: sha256:134cc569d4a7f8019e6fb54ae3d4413ea6767996f5ef47aae52fc1660d07db2f
+          byte_length: 690
+      - artifact_type: chorus-review.interaction-brief.v1
+        content:
+          blob_ref: sha256:e6ab70150b9cc7a0ad16f298837cb6372b202929f9166e85303e4474e6e86d39
+          byte_length: 10919
+    diagnostics: []
+next_step_ref: framing
+pending_interaction:
+  interaction_ref: interaction-000001
+  brief:
+    blob_ref: sha256:e6ab70150b9cc7a0ad16f298837cb6372b202929f9166e85303e4474e6e86d39
+    byte_length: 10919
+terminal: null

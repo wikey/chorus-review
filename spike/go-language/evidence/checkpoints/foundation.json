@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "tasks": ["T001"],
+  "active_time_started_at": "2026-08-13T17:21:07Z",
+  "completed_at": "2026-08-13T17:32:21Z",
+  "active_engineer_hours": 0.19,
+  "environment": {
+    "go": "go1.26.2 linux/amd64",
+    "claude_code": "2.1.229",
+    "claude_model": "claude-opus-5"
+  },
+  "module_pins": [
+    "github.com/santhosh-tekuri/jsonschema/v6@v6.0.3",
+    "go.yaml.in/yaml/v3@v3.0.5",
+    "golang.org/x/sys@v0.47.0"
+  ],
+  "frozen_inputs": {
+    "go.mod": "sha256:eb1203ade1f8fee65aca1aaa16412853fbfc06d8e7a9344651b900a6ba7f4850",
+    "go.sum": "sha256:9ccd7efd23643f29a109e206e59eca54b46db8442e59ca4caae48ebe375cd3e1",
+    "assets/review-prompt.md": "sha256:0af23bea6fc1537378c489c812ce508f6909b81bd32458c226f76512860b9f39",
+    "internal/normalize/review-findings-v1.schema.json": "sha256:01f7195c58e6f39b301ed68bdfceb9468b053b06de3a1cc3279d2e463200111c",
+    "testdata/normalization/golden-v1/manifest.json": "sha256:1df22f7828a20571013f7fb2e8a017b4ee330e8861db250ad9880d409642f7e8",
+    "testdata/normalization/golden-v1/strict.json": "sha256:577f6ddaf1d8adfce06d2adbb6ac45d25eab92ca260fe6625d94208984cccc11",
+    "testdata/normalization/golden-v1/typed.json": "sha256:06f55923f486f1a2a0bedb04aa802b21b0502b761b85dcb70bb1cae10123cd9c",
+    "testdata/normalization/golden-v1/grounding.json": "sha256:1da56a4648b3d8bcd2c1de7f9c9615a1e2ddbb5d62207099e38bf34d500b14f6",
+    "testdata/normalization/golden-v1/identity.json": "sha256:0d98624ac9ce388761a323f0b89f0e69369db163c9d1139adc45841d3f5bf204",
+    "testdata/live/structured-output-matrix.json": "sha256:946d3ba70c99d345eebeaac821962d53115dd9f4a05b256aafdfb1fee6077f93",
+    "testdata/decision/economics.json": "sha256:dea724865b797b9e86511b5a773a2728f0105ff87977d0d86f9b1adb52757a0d",
+    "testdata/decision/early-rejection-template.json": "sha256:bf8ca8f9bb2dc70130b48d4f93e4160b54782c6c1140b00e7fe764f883954f21"
+  },
+  "live_case_count": 20,
+  "economics": {
+    "maintenance_horizon_years": 5,
+    "expected_savings_engineer_days_per_year": 9
+  },
+  "verification": {
+    "go_mod_verify": "pass",
+    "unique_live_cases": "pass",
+    "vector_manifest": "pass",
+    "production_go_files": 0
+  },
+  "notes": [
+    "One-shot vector curation used python3, then left no Python file in the module.",
+    "The unavailable python alias was corrected immediately and did not alter frozen bytes."
+  ]
+}

@@ -1,0 +1,1 @@
+{"findings":[{"finding_type":"defect","severity":"low","title":"Fixture finding for radical_pragmatist","concern":"Fixture concern.","rationale":"Fixture rationale.","evidence":[{"source_ref":"plan","quote":"plan"}],"suggested_action":"Inspect the fixture."}]}

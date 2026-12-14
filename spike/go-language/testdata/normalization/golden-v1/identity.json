@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "aliases": {
+        "clauses": {},
+        "context": {}
+      },
+      "case_id": "identity-dedupe-string-object",
+      "expected_canonical": "{\"counts\":{\"diagnostics\":0,\"input_findings\":2,\"normalized_findings\":1},\"diagnostics\":[],\"findings\":[{\"evidence_facts\":[{\"actual_line_range\":[1,1],\"artifact_id\":\"src-a\",\"evidence_index\":0,\"match_status\":\"exact\",\"role\":\"plan\"}],\"finding\":{\"concise_concern\":\"The typed input is invalid.\",\"evidence\":[{\"quote\":\"stable quote\"}],\"finding_type\":\"defect\",\"rationale\":\"The closed schema rejects it.\",\"severity\":\"low\",\"suggested_action\":\"Correct the input.\",\"title\":\"Stable\"},\"id\":\"finding-v1-f405a82e48244fb1d2d149379634767e1725baa0bb11d1ceef89096ab4d23db2\",\"input_indexes\":[0,1]}],\"normalization_version\":1,\"parse\":{\"failure_kind\":\"\",\"path\":\"\",\"status\":\"parsed\"},\"raw_sha256\":\"sha256:70b8eab7d5d2b33893a768483f7ac735f089aa78fcd93e5a4bbc3924d9fba58b\"}",
+      "expected_sha256": "sha256:bcbf8e5dae08c1322505388d927a5080264e1cae6c7f169df49ace17eca2af08",
+      "oracle_basis": "parent",
+      "raw": "{\"findings\":[{\"concise_concern\":\"The typed input is invalid.\",\"evidence\":[\"stable quote\"],\"finding_type\":\"defect\",\"rationale\":\"The closed schema rejects it.\",\"severity\":\"low\",\"suggested_action\":\"Correct the input.\",\"title\":\"Stable\"},{\"concise_concern\":\"The typed input is invalid.\",\"evidence\":[{\"quote\":\"stable quote\"}],\"finding_type\":\"defect\",\"rationale\":\"The closed schema rejects it.\",\"severity\":\"low\",\"suggested_action\":\"Correct the input.\",\"title\":\"Stable\"}]}",
+      "raw_sha256": "sha256:70b8eab7d5d2b33893a768483f7ac735f089aa78fcd93e5a4bbc3924d9fba58b",
+      "sources": [
+        {
+          "artifact_id": "src-a",
+          "artifact_path": "a.md",
+          "content": "stable quote\\n",
+          "role": "plan"
+        },
+        {
+          "artifact_id": "src-b",
+          "artifact_path": "b.md",
+          "content": "other\\n",
+          "role": "research"
+        }
+      ]
+    },
+    {
+      "aliases": {
+        "clauses": {},
+        "context": {}
+      },
+      "case_id": "identity-source-order",
+      "expected_canonical": "{\"counts\":{\"diagnostics\":0,\"input_findings\":2,\"normalized_findings\":1},\"diagnostics\":[],\"findings\":[{\"evidence_facts\":[{\"actual_line_range\":[1,1],\"artifact_id\":\"src-a\",\"evidence_index\":0,\"match_status\":\"exact\",\"role\":\"plan\"}],\"finding\":{\"concise_concern\":\"The typed input is invalid.\",\"evidence\":[{\"quote\":\"stable quote\"}],\"finding_type\":\"defect\",\"rationale\":\"The closed schema rejects it.\",\"severity\":\"low\",\"suggested_action\":\"Correct the input.\",\"title\":\"Stable\"},\"id\":\"finding-v1-f405a82e48244fb1d2d149379634767e1725baa0bb11d1ceef89096ab4d23db2\",\"input_indexes\":[0,1]}],\"normalization_version\":1,\"parse\":{\"failure_kind\":\"\",\"path\":\"\",\"status\":\"parsed\"},\"raw_sha256\":\"sha256:70b8eab7d5d2b33893a768483f7ac735f089aa78fcd93e5a4bbc3924d9fba58b\"}",
+      "expected_sha256": "sha256:bcbf8e5dae08c1322505388d927a5080264e1cae6c7f169df49ace17eca2af08",
+      "oracle_basis": "constitution",
+      "raw": "{\"findings\":[{\"concise_concern\":\"The typed input is invalid.\",\"evidence\":[\"stable quote\"],\"finding_type\":\"defect\",\"rationale\":\"The closed schema rejects it.\",\"severity\":\"low\",\"suggested_action\":\"Correct the input.\",\"title\":\"Stable\"},{\"concise_concern\":\"The typed input is invalid.\",\"evidence\":[{\"quote\":\"stable quote\"}],\"finding_type\":\"defect\",\"rationale\":\"The closed schema rejects it.\",\"severity\":\"low\",\"suggested_action\":\"Correct the input.\",\"title\":\"Stable\"}]}",
+      "raw_sha256": "sha256:70b8eab7d5d2b33893a768483f7ac735f089aa78fcd93e5a4bbc3924d9fba58b",
+      "sources": [
+        {
+          "artifact_id": "src-b",
+          "artifact_path": "b.md",
+          "content": "other\\n",
+          "role": "research"
+        },
+        {
+          "artifact_id": "src-a",
+          "artifact_path": "a.md",
+          "content": "stable quote\\n",
+          "role": "plan"
+        }
+      ]
+    },
+    {
+      "aliases": {
+        "clauses": {},
+        "context": {}
+      },
+      "case_id": "identity-authored-change",
+      "expected_canonical": "{\"counts\":{\"diagnostics\":0,\"input_findings\":1,\"normalized_findings\":1},\"diagnostics\":[],\"findings\":[{\"evidence_facts\":[{\"actual_line_range\":[1,1],\"artifact_id\":\"src-a\",\"evidence_index\":0,\"match_status\":\"exact\",\"role\":\"plan\"}],\"finding\":{\"concise_concern\":\"The typed input is invalid.\",\"evidence\":[{\"quote\":\"stable quote\"}],\"finding_type\":\"defect\",\"rationale\":\"The closed schema rejects it.\",\"severity\":\"low\",\"suggested_action\":\"Correct the input.\",\"title\":\"Stable changed\"},\"id\":\"finding-v1-8ff0a27eb3139229ea53cb071147ab6016cd170b960c338fd223014d3bbc547c\",\"input_indexes\":[0]}],\"normalization_version\":1,\"parse\":{\"failure_kind\":\"\",\"path\":\"\",\"status\":\"parsed\"},\"raw_sha256\":\"sha256:43aa8252fa3b6ac87bef87079b01baaab442afaf13938713350ac3697c78497a\"}",
+      "expected_sha256": "sha256:606255d82839bff9b99ddf2471328d5625d7091071ea00b9a799f3f554f443aa",
+      "oracle_basis": "constitution",
+      "raw": "{\"findings\":[{\"concise_concern\":\"The typed input is invalid.\",\"evidence\":[\"stable quote\"],\"finding_type\":\"defect\",\"rationale\":\"The closed schema rejects it.\",\"severity\":\"low\",\"suggested_action\":\"Correct the input.\",\"title\":\"Stable changed\"}]}",
+      "raw_sha256": "sha256:43aa8252fa3b6ac87bef87079b01baaab442afaf13938713350ac3697c78497a",
+      "sources": [
+        {
+          "artifact_id": "src-a",
+          "artifact_path": "a.md",
+          "content": "stable quote\\n",
+          "role": "plan"
+        },
+        {
+          "artifact_id": "src-b",
+          "artifact_path": "b.md",
+          "content": "other\\n",
+          "role": "research"
+        }
+      ]
+    },
+    {
+      "aliases": {
+        "clauses": {},
+        "context": {}
+      },
+      "case_id": "identity-evidence-order",
+      "expected_canonical": "{\"counts\":{\"diagnostics\":2,\"input_findings\":1,\"normalized_findings\":1},\"diagnostics\":[{\"code\":\"not_found\",\"facts\":{},\"path\":\"/findings/0/evidence/0\"},{\"code\":\"not_found\",\"facts\":{},\"path\":\"/findings/0/evidence/1\"}],\"findings\":[{\"evidence_facts\":[{\"evidence_index\":0,\"match_status\":\"not_found\"},{\"evidence_index\":1,\"match_status\":\"not_found\"}],\"finding\":{\"concise_concern\":\"The typed input is invalid.\",\"evidence\":[{\"quote\":\"first\"},{\"quote\":\"second\"}],\"finding_type\":\"defect\",\"rationale\":\"The closed schema rejects it.\",\"severity\":\"low\",\"suggested_action\":\"Correct the input.\",\"title\":\"Evidence order\"},\"id\":\"finding-v1-9bbfcfb7081233706f8b7cf45b33f8acc7758e7ca27b83917f1d29176a80bd75\",\"input_indexes\":[0]}],\"normalization_version\":1,\"parse\":{\"failure_kind\":\"\",\"path\":\"\",\"status\":\"parsed\"},\"raw_sha256\":\"sha256:f263b3ed1bc8353caad18505696d3c6d8d27dc8922d3bb451d8ec1324a081364\"}",
+      "expected_sha256": "sha256:737c1f575bc8c8c873d743585ec47e8cfe029d874428f9da6eecfeeb5c6ff92d",
+      "oracle_basis": "constitution",
+      "raw": "{\"findings\":[{\"concise_concern\":\"The typed input is invalid.\",\"evidence\":[\"first\",\"second\"],\"finding_type\":\"defect\",\"rationale\":\"The closed schema rejects it.\",\"severity\":\"low\",\"suggested_action\":\"Correct the input.\",\"title\":\"Evidence order\"}]}",
+      "raw_sha256": "sha256:f263b3ed1bc8353caad18505696d3c6d8d27dc8922d3bb451d8ec1324a081364",
+      "sources": []
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+Evaluate every advertised peer candidate exactly once and no self candidate. Classify all seven rubric keys yes, no, or unclear with one rationale per candidate. Use the group, applicable frame constraints, and advertised sources. Do not choose a winner. Return only the stage schema.

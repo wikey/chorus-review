@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chorus-review.local/contracts/fork-command-result-v2.schema.json",
+  "title": "Chorus Review Fork Command Result v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "command", "outcome", "source", "failure_code"],
+  "properties": {
+    "schema_version": {"const": "chorus-review.command-result.v2"},
+    "command": {"const": "fork"},
+    "outcome": {"const": "failed"},
+    "source": {"type": "string", "minLength": 1, "pattern": "^/"},
+    "failure_code": {"const": "fork_restoration_deferred"}
+  }
+}

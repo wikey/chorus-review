@@ -1,0 +1,137 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "candidates",
+    "stress_dimensions"
+  ],
+  "properties": {
+    "candidates": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "implementation_path_summary",
+          "stress_dimension_refs",
+          "emphasis",
+          "tradeoffs",
+          "expected_changes",
+          "verification_expectations",
+          "residual_risks",
+          "source_refs"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "A concise name that distinguishes this candidate proposal."
+          },
+          "implementation_path_summary": {
+            "type": "string",
+            "description": "A direct summary of the implementation path proposed by this candidate and the home for any other explanation of the candidate."
+          },
+          "stress_dimension_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The advertised or self-declared stress-dimension references this candidate addresses."
+          },
+          "emphasis": {
+            "enum": [
+              "focused",
+              "open"
+            ],
+            "description": "The focus category for this candidate; use focused or open as required by this context."
+          },
+          "tradeoffs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The candidate’s material advantages and disadvantages; place any other candidate explanation in its implementation path summary and add no separate note field to the closed candidate object."
+          },
+          "expected_changes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The concrete product or planning changes expected if this candidate is selected; use an empty array when none is expected."
+          },
+          "verification_expectations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The observable checks expected to establish this candidate’s completion; use an empty array when none applies."
+          },
+          "residual_risks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Risks expected to remain after this candidate is implemented; use an empty array when none is known."
+          },
+          "source_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Every advertised source alias this candidate relies on; use an empty array only when it relies on none."
+          }
+        },
+        "description": "One candidate proposal containing only its declared path, tradeoff, change, verification, risk, dimension, emphasis, and source facts."
+      },
+      "description": "Candidate proposals for the presented group and role assignment; where the selected context permits an empty array, use it only when no concrete source-grounded candidate can be proposed; the response contains only its declared candidate and stress-dimension fields."
+    },
+    "stress_dimensions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "dimension_ref",
+          "group_ref",
+          "kind",
+          "statement",
+          "evidence_refs"
+        ],
+        "properties": {
+          "dimension_ref": {
+            "type": "string",
+            "description": "The exact identifier for this stress dimension."
+          },
+          "group_ref": {
+            "type": "string",
+            "description": "The exact presented group reference whose options this dimension differentiates."
+          },
+          "kind": {
+            "enum": [
+              "contested_disposition",
+              "role_exclusive",
+              "shared_frame"
+            ],
+            "description": "Whether the dimension captures a contested disposition, role-exclusive concern, or shared frame."
+          },
+          "statement": {
+            "type": "string",
+            "description": "The domain concern or tension represented by this stress dimension; place all explanation here and add no separate note field to the closed stress-dimension object."
+          },
+          "evidence_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Every advertised finding alias supporting this stress dimension."
+          }
+        },
+        "description": "One stress dimension containing only its declared identity, group, kind, statement, and evidence facts."
+      },
+      "description": "The stress dimensions declared by this response; use an empty array when it declares none, including when candidates rely only on advertised dimensions."
+    }
+  },
+  "description": "A complete Options candidate response containing only candidate proposals and any declared stress dimensions."
+}

@@ -1,0 +1,9 @@
+goal_mapping_version: 1
+adapter_id: superpowers-plan
+goals:
+  select: field
+  match: '^[ \t]*\*\*Goal:\*\*[ \t]*(?P<statement>.*)$'
+non_goals:
+  select: section_items
+  heading: '## Non-Goals'
+  match: '^[-*+][ \t]+(?P<statement>.*)$'

@@ -1,0 +1,28 @@
+disposition_response_schema: chorus-review.disposition-response.v1
+implementation_brief_ref: implementation-brief-000001
+elements:
+  - element_ref: element-000001
+    disposition: implemented
+    citations:
+      - kind: commit
+        value: abc123
+    remaining_risks: []
+    introduced_risks: []
+  - element_ref: element-000002
+    disposition: partially_implemented
+    citations:
+      - kind: code
+        value: internal/store/store.go:292
+    remaining_risks:
+      - risk_ref: risk-000001
+        statement: One release-filesystem case remains unexercised.
+        citations:
+          - kind: issue
+            value: CR-41
+    introduced_risks: []
+revised_artifact_refs:
+  - kind: code
+    value: internal/store/store.go
+diff_refs:
+  - kind: commit
+    value: abc123

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Onward overlap response v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["response_schema", "action", "revision", "scope_digest"],
+  "properties": {
+    "response_schema": {"const": "chorus-review.onward-overlap-response.v1"},
+    "action": {"enum": ["proceed", "stop"]},
+    "revision": {"type": "integer", "minimum": 1},
+    "scope_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chorus-review.dev/schemas/command-result-v2.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "command", "outcome", "run", "status", "log", "report", "pending_interaction", "failure_code"],
+  "$defs": {
+    "nativeRecoveryRef": {"type":"object","additionalProperties":false,"required":["blob_ref","byte_length"],"properties":{"blob_ref":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},"byte_length":{"type":"integer","minimum":0}}},
+    "nativeRecoveryRisk": {"type":"object","additionalProperties":false,"required":["stage","step","wave","assignment","attempt","entry_sequence","target","outcome","assessment","observation","supervision"],"properties":{"stage":{"type":"string","minLength":1},"step":{"type":"string","minLength":1},"wave":{"$ref":"#/$defs/nativeRecoveryRef"},"assignment":{"$ref":"#/$defs/nativeRecoveryRef"},"attempt":{"type":"string","minLength":1},"entry_sequence":{"type":"integer","minimum":1},"target":{"type":"string","minLength":1},"outcome":{"type":"string"},"assessment":{"type":"object","additionalProperties":false,"required":["support"],"properties":{"support":{"enum":["assessed_scoped","unobserved","unassessed"]},"recipe_id":{"type":"string","minLength":1},"facet":{"type":"string","minLength":1}}},"observation":{"enum":["possibly_active","standing_scope_limit","owned_group_sample_supervision_unestablished"]},"supervision":{"enum":["unestablished","joined"]}}},
+    "nativeRecovery": {"type":"object","additionalProperties":false,"required":["outstanding"],"properties":{"outstanding":{"type":"array","items":{"$ref":"#/$defs/nativeRecoveryRisk"}},"pending_disclosure":{"type":"object","additionalProperties":false,"required":["kind","interaction_ref","revision","brief","risk_digest","disclosed_risk_matches","may_overlap_earlier_local_or_provider_work","may_incur_additional_provider_cost"],"properties":{"kind":{"enum":["assignment_recovery","native_onward_overlap"]},"interaction_ref":{"type":"string","pattern":"^interaction-[0-9]{6}$"},"revision":{"type":"integer","minimum":1},"brief":{"$ref":"#/$defs/nativeRecoveryRef"},"risk_digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},"disclosed_risk_matches":{"type":"boolean"},"may_overlap_earlier_local_or_provider_work":{"const":true},"may_incur_additional_provider_cost":{"const":true}}}}}
+  },
+  "properties": {
+    "native_recovery": {"$ref":"#/$defs/nativeRecovery"},
+    "schema_version": {"const": "chorus-review.command-result.v2"},
+    "command": {"enum": ["sing", "cue"]},
+    "outcome": {"enum": ["succeeded", "failed"]},
+    "run": {"type": ["string", "null"]},
+    "status": {"type": ["string", "null"]},
+    "log": {"type": ["string", "null"]},
+    "report": {"type": ["string", "null"]},
+    "pending_interaction": {"type": ["string", "null"]},
+    "failure_code": {"type": ["string", "null"]}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"outcome": {"const": "succeeded"}}},
+      "then": {
+        "properties": {
+          "run": {"type": "string", "pattern": "^/"},
+          "status": {"enum": ["running", "awaiting_input", "terminal", "failed"]},
+          "log": {"type": "string", "pattern": "^/.*/run-log\\.jsonl$"},
+          "report": {"type": "string", "pattern": "^/.*/report\\.md$"},
+          "pending_interaction": {"type": ["string", "null"]},
+          "failure_code": {"const": null}
+        }
+      },
+      "else": {
+        "if": {"properties": {"failure_code": {"const": "report_publish_failed"}}, "required": ["failure_code"]},
+        "then": {
+          "properties": {
+            "run": {"type": "string", "pattern": "^/"},
+            "status": {"enum": ["running", "awaiting_input", "terminal", "failed"]},
+            "log": {"type": "string", "pattern": "^/.*/run-log\\.jsonl$"},
+            "report": {"const": null},
+            "pending_interaction": {"type": ["string", "null"]},
+            "failure_code": {"const": "report_publish_failed"}
+          }
+        },
+        "else": {
+          "properties": {
+            "run": {"const": null},
+            "status": {"const": null},
+            "log": {"const": null},
+            "report": {"const": null},
+            "pending_interaction": {"const": null},
+            "failure_code": {"type": "string", "minLength": 1}
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {"outcome": {"const": "succeeded"}, "status": {"const": "awaiting_input"}},
+        "required": ["outcome", "status"]
+      },
+      "then": {"properties": {"pending_interaction": {"type": "string", "pattern": "^/"}}},
+      "else": {
+        "if": {"properties": {"outcome": {"const": "succeeded"}}, "required": ["outcome"]},
+        "then": {"properties": {"pending_interaction": {"const": null}}}
+      }
+    },
+    {
+      "if": {
+        "properties": {"failure_code": {"const": "report_publish_failed"}, "status": {"const": "awaiting_input"}},
+        "required": ["failure_code", "status"]
+      },
+      "then": {"properties": {"pending_interaction": {"type": "string", "pattern": "^/"}}},
+      "else": {
+        "if": {"properties": {"failure_code": {"const": "report_publish_failed"}}, "required": ["failure_code"]},
+        "then": {"properties": {"pending_interaction": {"const": null}}}
+      }
+    }
+  ]
+}

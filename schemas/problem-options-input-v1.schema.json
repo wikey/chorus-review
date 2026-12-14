@@ -1,0 +1,227 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chorus-review.local/schemas/problem-options-input-v1.schema.json",
+  "title": "Submitted Options input v1",
+  "description": "The one semantic value copied into Options requests and the Implementation Brief: its complete admitted operator Problem, explicit guidance (possibly empty) and optional scoped exclusions. This value alone does not record operator acceptance.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "problem",
+    "guidance"
+  ],
+  "properties": {
+    "problem": {
+      "$ref": "#/$defs/problem"
+    },
+    "guidance": {
+      "type": "array",
+      "description": "Explicit selected guidance in supplied order. An explicit empty list selects nothing, not every related advice item.",
+      "items": {
+        "$ref": "#/$defs/guidance"
+      }
+    },
+    "exclusions": {
+      "type": "array",
+      "description": "Optional explicit scoped exclusions. Omitted advice generates no exclusion record and no completeness claim.",
+      "items": {
+        "$ref": "#/$defs/exclusion"
+      }
+    }
+  },
+  "$defs": {
+    "problem": {
+      "type": "object",
+      "description": "The complete admitted operator Problem, including its stable identity and additional instructions.",
+      "additionalProperties": false,
+      "required": [
+        "problem_ref",
+        "purpose",
+        "outcome",
+        "boundaries",
+        "finding_refs",
+        "disposition",
+        "disposition_rationale"
+      ],
+      "properties": {
+        "problem_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The stable operator Problem identity carried by Options and Brief unit references."
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The complete work worth resolving."
+        },
+        "outcome": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The complete desired outcome."
+        },
+        "boundaries": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The complete governing boundaries."
+        },
+        "instructions": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional additional binding operator direction. Absence means none was supplied."
+        },
+        "finding_refs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "The exact nonempty selected-finding membership of this Problem.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "disposition": {
+          "type": "string",
+          "enum": [
+            "build",
+            "defer",
+            "reject"
+          ],
+          "description": "The whole-Problem disposition."
+        },
+        "disposition_rationale": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The complete operator rationale for this disposition."
+        }
+      }
+    },
+    "guidance": {
+      "type": "object",
+      "description": "One explicitly selected guidance item. Its wording may qualify or combine Counsel views and remains distinguishable from the original contributions.",
+      "additionalProperties": false,
+      "required": [
+        "guidance_ref",
+        "problem_ref",
+        "text",
+        "qualifications",
+        "use"
+      ],
+      "properties": {
+        "guidance_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "An unambiguous selection identity. Exploration identities are the direction references used by assigned Options."
+        },
+        "problem_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The submitted Problem this selection applies to. Scope is local to that Problem."
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The complete substantive selected wording."
+        },
+        "qualifications": {
+          "type": "array",
+          "description": "Retained qualifications in supplied order.",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "description": "One complete retained qualification."
+          }
+        },
+        "use": {
+          "type": "string",
+          "enum": [
+            "exploration",
+            "restriction"
+          ],
+          "description": "Whether this selection guides exploration or states a boundary solutions must respect."
+        },
+        "counsel_refs": {
+          "type": "array",
+          "uniqueItems": true,
+          "description": "Provenance when this selection draws on Counsel. Supplied pairs bind to presented Counsel items; absence is allowed for wholly operator-authored meaning and discovers no hidden influence.",
+          "items": {
+            "$ref": "#/$defs/counsel_item_ref"
+          }
+        }
+      }
+    },
+    "exclusion": {
+      "type": "object",
+      "description": "One explicit scoped exclusion of meaning. It does not repeal a source requirement and does not apply to other Problems sharing findings or Counsel references.",
+      "additionalProperties": false,
+      "required": [
+        "exclusion_ref",
+        "problem_ref",
+        "excluded_meaning"
+      ],
+      "properties": {
+        "exclusion_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "An unambiguous exclusion identity within this input."
+        },
+        "problem_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The submitted Problem where this exclusion applies."
+        },
+        "excluded_meaning": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The complete substantive decision stating what is ruled out."
+        },
+        "counsel_refs": {
+          "type": "array",
+          "uniqueItems": true,
+          "description": "Provenance when this exclusion addresses Counsel advice. Supplied pairs bind to presented Counsel items.",
+          "items": {
+            "$ref": "#/$defs/counsel_item_ref"
+          }
+        }
+      }
+    },
+    "counsel_item_ref": {
+      "type": "object",
+      "description": "One presented Counsel item pair. The contribution's recorded role supplies attribution; equal text from two roles does not merge identity.",
+      "additionalProperties": false,
+      "required": [
+        "contribution_ref",
+        "item_ref"
+      ],
+      "properties": {
+        "contribution_ref": {
+          "$ref": "#/$defs/content_ref"
+        },
+        "item_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The item identity local to that contribution."
+        }
+      }
+    },
+    "content_ref": {
+      "type": "object",
+      "description": "Exact original captured content identity.",
+      "additionalProperties": false,
+      "required": [
+        "blob_ref",
+        "byte_length"
+      ],
+      "properties": {
+        "blob_ref": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "description": "Exact original SHA-256 content identity."
+        },
+        "byte_length": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Original artifact byte length."
+        }
+      }
+    }
+  }
+}

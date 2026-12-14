@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chorus-review.dev/schemas/log-entry-v1.schema.json",
+  "title": "Chorus Review log.jsonl entry v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "log_schema",
+    "sequence",
+    "observed_at",
+    "kind",
+    "stage_ref",
+    "step_ref",
+    "subject_ref",
+    "outcome",
+    "refs",
+    "facts"
+  ],
+  "properties": {
+    "log_schema": {"const": "chorus-review.log-entry.v1"},
+    "sequence": {"type": "integer", "minimum": 1},
+    "observed_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{6}Z$"
+    },
+    "kind": {
+      "enum": [
+        "run_created",
+        "fork_created",
+        "source_materialized",
+        "stage_started",
+        "stage_finished",
+        "attempt_started",
+        "attempt_finished",
+        "cache_reused",
+        "artifact_published",
+        "interaction_requested",
+        "interaction_answered",
+        "state_replaced",
+        "report_published",
+        "run_terminal",
+        "operation_failed",
+        "process_interrupted"
+      ]
+    },
+    "stage_ref": {
+      "oneOf": [
+        {"type": "string", "minLength": 1},
+        {"type": "null"}
+      ]
+    },
+    "step_ref": {
+      "oneOf": [
+        {"type": "string", "minLength": 1},
+        {"type": "null"}
+      ]
+    },
+    "subject_ref": {
+      "oneOf": [
+        {"type": "string", "minLength": 1},
+        {"type": "null"}
+      ]
+    },
+    "outcome": {
+      "oneOf": [
+        {"type": "string", "minLength": 1},
+        {"type": "null"}
+      ]
+    },
+    "refs": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/contentRef"}
+    },
+    "facts": {
+      "type": "object"
+    }
+  },
+  "$defs": {
+    "contentRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["blob_ref", "byte_length"],
+      "properties": {
+        "blob_ref": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "byte_length": {"type": "integer", "minimum": 0}
+      }
+    }
+  }
+}

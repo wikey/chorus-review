@@ -1,0 +1,314 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chorus-review.local/schemas/bundle-manifest-v2.schema.json",
+  "title": "chorus-review.bundle-manifest.v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "layout_version",
+    "release",
+    "source_layout_sha256",
+    "installed_assets",
+    "members"
+  ],
+  "properties": {
+    "schema": {
+      "const": "chorus-review.bundle-manifest.v2"
+    },
+    "layout_version": {
+      "const": 1
+    },
+    "release": {
+      "$ref": "#/$defs/release"
+    },
+    "source_layout_sha256": {
+      "$ref": "#/$defs/digest"
+    },
+    "installed_assets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "user_configuration_seed",
+        "managed_fixture",
+        "runner_contracts"
+      ],
+      "properties": {
+        "user_configuration_seed": {
+          "$ref": "#/$defs/memberGroup"
+        },
+        "managed_fixture": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "behavior_identity",
+            "members"
+          ],
+          "properties": {
+            "behavior_identity": {
+              "const": "chorus-review.managed-fixture-behavior.v1"
+            },
+            "members": {
+              "$ref": "#/$defs/memberPaths"
+            }
+          }
+        },
+        "runner_contracts": {
+          "$ref": "#/$defs/memberGroup"
+        }
+      }
+    },
+    "members": {
+      "type": "array",
+      "minItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/member"
+      }
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "canonicalPath": {
+      "allOf": [
+        {
+          "type": "string",
+          "pattern": "^(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+$"
+        },
+        {
+          "not": {
+            "pattern": "(^|/)\\.{1,2}(/|$)"
+          }
+        }
+      ]
+    },
+    "memberPaths": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/canonicalPath"
+      }
+    },
+    "memberGroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "members"
+      ],
+      "properties": {
+        "members": {
+          "$ref": "#/$defs/memberPaths"
+        }
+      }
+    },
+    "release": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "commit",
+        "operating_system",
+        "architecture",
+        "development"
+      ],
+      "properties": {
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "not": {
+            "const": "development"
+          }
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "operating_system": {
+          "type": "string",
+          "minLength": 1
+        },
+        "architecture": {
+          "type": "string",
+          "minLength": 1
+        },
+        "development": {
+          "const": false
+        },
+        "modified": {
+          "const": false
+        }
+      }
+    },
+    "member": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "kind",
+        "byte_length",
+        "mode",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/canonicalPath"
+        },
+        "kind": {
+          "enum": [
+            "binary",
+            "license",
+            "catalog",
+            "prompt",
+            "schema",
+            "policy",
+            "example",
+            "adapter",
+            "extension",
+            "support"
+          ]
+        },
+        "byte_length": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mode": {
+          "enum": [
+            "0644",
+            "0755"
+          ]
+        },
+        "sha256": {
+          "$ref": "#/$defs/digest"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "binary"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "path": {
+                "const": "bin/chorus-review"
+              },
+              "mode": {
+                "const": "0755"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "mode": {
+                "const": "0644"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "license"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "path": {
+                "enum": [
+                  "COPYRIGHTS",
+                  "LICENSE"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "path": {
+                "const": "bin/chorus-review"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "const": "binary"
+              }
+            }
+          },
+          "else": {
+            "if": {
+              "properties": {
+                "path": {
+                  "enum": [
+                    "COPYRIGHTS",
+                    "LICENSE"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "kind": {
+                  "const": "license"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "path": {
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "README.md",
+                        "docs/agent-operating-instructions.md"
+                      ]
+                    },
+                    {
+                      "pattern": "^share/chorus-review/"
+                    }
+                  ]
+                },
+                "kind": {
+                  "not": {
+                    "enum": [
+                      "binary",
+                      "license"
+                    ]
+                  }
+                }
+              },
+              "if": {
+                "properties": {
+                  "path": {
+                    "enum": [
+                      "README.md",
+                      "docs/agent-operating-instructions.md"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "const": "support"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

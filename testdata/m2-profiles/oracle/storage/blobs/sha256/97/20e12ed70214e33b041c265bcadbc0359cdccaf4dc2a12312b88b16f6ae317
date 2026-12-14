@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chorus-review.dev/schemas/terminal-response-facts-v1.schema.json",
+  "title": "Chorus Review terminal response interaction facts v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "facts_schema",
+    "implementation_brief_ref",
+    "implementation_brief",
+    "submission",
+    "matrix",
+    "coverage",
+    "risks",
+    "unique_risk_refs",
+    "duplicate_risk_refs",
+    "evidence_refs"
+  ],
+  "properties": {
+    "facts_schema": {"const": "chorus-review.terminal-response-facts.v1"},
+    "implementation_brief_ref": {"const": "implementation-brief-000001"},
+    "implementation_brief": {"$ref": "#/$defs/contentRef"},
+    "submission": {"$ref": "#/$defs/contentRef"},
+    "matrix": {"$ref": "#/$defs/contentRef"},
+    "coverage": {"$ref": "#/$defs/coverage"},
+    "risks": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/risk"}
+    },
+    "unique_risk_refs": {"$ref": "#/$defs/riskRefList"},
+    "duplicate_risk_refs": {"$ref": "#/$defs/riskRefList"},
+    "evidence_refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/typedArtifactRef"}
+    }
+  },
+  "$defs": {
+    "contentRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["blob_ref", "byte_length"],
+      "properties": {
+        "blob_ref": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "byte_length": {"type": "integer", "minimum": 0}
+      }
+    },
+    "typedArtifactRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "content"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "content": {"$ref": "#/$defs/contentRef"}
+      }
+    },
+    "elementRefList": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^element-[0-9]{6}$"}
+    },
+    "riskRefList": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^risk-[0-9]{6}$"}
+    },
+    "citation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "value"],
+      "properties": {
+        "kind": {"enum": ["code", "commit", "issue", "owner", "decision"]},
+        "value": {"type": "string", "minLength": 1}
+      }
+    },
+    "risk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["risk_ref", "statement", "citations"],
+      "properties": {
+        "risk_ref": {"type": "string", "pattern": "^risk-[0-9]{6}$"},
+        "statement": {"type": "string", "minLength": 1},
+        "citations": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/citation"}
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expected_count",
+        "received_count",
+        "missing_element_refs",
+        "duplicate_element_refs",
+        "unknown_element_refs",
+        "complete"
+      ],
+      "properties": {
+        "expected_count": {"type": "integer", "minimum": 0},
+        "received_count": {"type": "integer", "minimum": 0},
+        "missing_element_refs": {"$ref": "#/$defs/elementRefList"},
+        "duplicate_element_refs": {"$ref": "#/$defs/elementRefList"},
+        "unknown_element_refs": {"$ref": "#/$defs/elementRefList"},
+        "complete": {"type": "boolean"}
+      }
+    }
+  }
+}

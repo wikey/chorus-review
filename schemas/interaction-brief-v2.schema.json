@@ -1,0 +1,176 @@
+{
+  "$defs": {
+    "contentRef": {
+      "additionalProperties": false,
+      "properties": {
+        "blob_ref": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "byte_length": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "blob_ref",
+        "byte_length"
+      ],
+      "type": "object"
+    },
+    "typedArtifactRef": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_type": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "content": {
+          "$ref": "#/$defs/contentRef"
+        }
+      },
+      "required": [
+        "artifact_type",
+        "content"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "choices": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "choice_ref": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "evidence_refs": {
+            "items": {
+              "$ref": "#/$defs/typedArtifactRef"
+            },
+            "type": "array"
+          },
+          "label": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "response_value": {}
+        },
+        "required": [
+          "choice_ref",
+          "label",
+          "response_value",
+          "evidence_refs"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "display_prompt": {
+      "$ref": "#/$defs/contentRef"
+    },
+    "evidence_refs": {
+      "items": {
+        "$ref": "#/$defs/typedArtifactRef"
+      },
+      "type": "array"
+    },
+    "facts": {
+      "oneOf": [
+        {
+          "$ref": "review-control-facts-v2.schema.json"
+        },
+        {
+          "$ref": "review-control-facts-v3.schema.json"
+        },
+        {
+          "$ref": "assignment-recovery-facts-v1.schema.json"
+        },
+        {
+          "$ref": "assignment-recovery-facts-v2.schema.json"
+        },
+        {
+          "$ref": "onward-overlap-facts-v1.schema.json"
+        },
+        {
+          "$ref": "onward-overlap-facts-v2.schema.json"
+        },
+        {
+          "$ref": "v4-framing-interaction-facts-v1.schema.json"
+        },
+        {
+          "$ref": "v4-option-choice-facts-v1.schema.json"
+        },
+        {
+          "$ref": "implementation-disposition-facts-v1.schema.json"
+        },
+        {
+          "$ref": "terminal-response-facts-v1.schema.json"
+        }
+      ]
+    },
+    "facts_schema": {
+      "$ref": "#/$defs/contentRef"
+    },
+    "interaction_schema": {
+      "const": "chorus-review.interaction-brief.v2"
+    },
+    "label": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "number": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "type": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "number"
+      ],
+      "type": "object"
+    },
+    "response_schema": {
+      "$ref": "#/$defs/contentRef"
+    },
+    "stage_ref": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "target": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "interaction_ref": {
+          "pattern": "^interaction-[0-9]{6}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "interaction_ref"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "interaction_schema",
+    "label",
+    "target",
+    "stage_ref",
+    "facts_schema",
+    "facts",
+    "choices",
+    "response_schema",
+    "evidence_refs",
+    "display_prompt"
+  ],
+  "title": "Interaction brief v2",
+  "type": "object"
+}

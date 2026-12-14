@@ -1,0 +1,13 @@
+state_schema: chorus-review.state.v3
+run:
+  run_id: 123e4567-e89b-42d3-a456-426614174000
+  revision: 1
+  status: failed
+  origin: {kind: root}
+  next_interaction_number: 1
+configuration: {}
+source_package: {}
+steps: []
+next_step_ref: null
+pending_interaction: null
+terminal: null

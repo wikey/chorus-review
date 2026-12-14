@@ -1,0 +1,1 @@
+Generate at most the advertised candidate limit for the build group. Each candidate must be concrete, stress only advertised dimensions, respect applicable Decision Frame constraints, cite only advertised sources, and expose expected changes, verification, tradeoffs, and residual risks. Return only the stage schema.

@@ -1,0 +1,21 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "$id":"https://chorus-review.local/schemas/options-evaluation-result-v2.schema.json",
+ "type":"object","additionalProperties":false,
+ "required":["schema","unit_ref","member_ref","frame_content_ref","peer_candidate_refs","assignment_ref","request_ref","attempt_ref","admission_ref","selected_value_ref","authorship"],
+ "properties":{
+  "schema":{"const":"chorus-review.options-evaluation-result.v2"},
+  "unit_ref":{"type":"string","minLength":1},
+  "member_ref":{"type":"string","minLength":1},
+  "frame_content_ref":{"$ref":"#/$defs/ref"},
+  "peer_candidate_refs":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","minLength":1}},
+  "assignment_ref":{"$ref":"#/$defs/ref"},
+  "request_ref":{"$ref":"#/$defs/ref"},
+  "attempt_ref":{"$ref":"#/$defs/ref"},
+  "admission_ref":{"$ref":"#/$defs/ref"},
+  "selected_value_ref":{"$ref":"#/$defs/ref"},
+  "authorship":{"enum":["provider","operator"]},
+  "operator_response_ref":{"$ref":"#/$defs/ref"}
+ },
+ "$defs":{"ref":{"type":"object","additionalProperties":false,"required":["blob_ref","byte_length"],"properties":{"blob_ref":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},"byte_length":{"type":"integer","minimum":0}}}}
+}

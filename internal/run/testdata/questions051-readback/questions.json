@@ -1,0 +1,71 @@
+{
+  "questions": [
+    {
+      "question_ref": "q-filename",
+      "text": "Should this correction include the optional clearer download filename while the header helper is being edited, or leave that work deferred?",
+      "premise": "Two downloaded exports are hard to distinguish. The existing header helper offers a bounded place to change a display label. Only the product manager proposes doing it now; the architect has not prioritized it, rather than opposing it.",
+      "asking_now_reason": "This judgment adds or omits a concrete header/test change from the forthcoming work. It is independent of terminology coordination and the mandatory access and retention corrections.",
+      "finding_refs": ["f-filename"],
+      "support_refs": ["source:S1", "source:S2", "finding:f-filename"],
+      "offered_outcomes": [
+        {"outcome_ref":"filename-now","stance":"Include a bounded clearer filename in this correction.","consequences":["Counsel can propose the header-helper change and focused filename tests as optional selected work."],"conditions":["Keep opaque export identifiers unchanged.","Account isolation and retention remain required independently.","A date-bearing name needs an available, verified date basis; see the separate conditional question."],"uncertainty":"The plan supports a bounded header change, but does not establish timestamp availability or account timezone facilities."},
+        {"outcome_ref":"filename-later","stance":"Defer the optional filename change.","consequences":["Keep this correction's selected work on other outcomes and retain the known two-file display confusion."],"conditions":["Deferring a display improvement does not defer or waive account isolation or retention."],"uncertainty":"No evidence establishes when optional filename work will next be scheduled."}
+      ],
+      "role_positions": [
+        {"role_ref":"product_manager","ballot_refs":["ballot:product_manager"],"position":"Proposes a date-bearing name now because the existing header helper is already changing and the two-file confusion is reported.","qualifications":["The change is optional and independent of mandatory authorization.","Preserve opaque identifiers; defer if implementation expands into account timezone infrastructure."]},
+        {"role_ref":"systems_architect","ballot_refs":["ballot:systems_architect"],"position":"Withholds endorsement for this correction while prioritizing required work; does not oppose clearer filenames.","qualifications":["Acknowledges the reported confusion and the bounded helper change."]}
+      ],
+      "dependencies": []
+    },
+    {
+      "question_ref": "q-terminology",
+      "text": "Should Counsel include only an owner and review-lead-time inventory for a possible later terminology refresh, or leave even that assessment deferred?",
+      "premise": "Twelve separately maintained catalogs use inconsistent wording. Existing actions remain usable, no failed task is reported, and translator ownership, availability and lead times are not established. Neither role endorses an immediate full refresh.",
+      "asking_now_reason": "The choice determines whether to select a bounded coordination assessment now, rather than silently turn the finding into twelve catalog edits. Filename work can be selected independently.",
+      "finding_refs": ["f-terminology"],
+      "support_refs": ["source:S1", "source:S2", "finding:f-terminology"],
+      "offered_outcomes": [
+        {"outcome_ref":"terminology-assess","stance":"Authorize only an inventory of owners and expected review lead times.","consequences":["Select an information-gathering task that can inform a later refresh decision, not a translation rollout."],"conditions":["The assessment is optional and must not become a web-release prerequisite.","Actual contacts and evidence, not this preference, must establish availability."],"uncertainty":"User benefit beyond wording consistency, owner participation and review lead times remain unproved."},
+        {"outcome_ref":"terminology-defer","stance":"Defer the assessment and refresh.","consequences":["Select no terminology coordination work in this correction; preserve the inconsistency and its unknown coordination cost as unresolved."],"conditions":["Required account isolation and retention remain in scope.","Filename work does not depend on this decision."],"uncertainty":"No reported failed task establishes urgency, and deferral supplies no new availability evidence."}
+      ],
+      "role_positions": [
+        {"role_ref":"product_manager","ballot_refs":["ballot:product_manager"],"position":"Offers a bounded owner/lead-time inventory as an optional alternative to continuing deferral, not an endorsement of twelve catalog edits.","qualifications":["No reported failed task establishes urgency.","Operator selection does not prove translator availability."]},
+        {"role_ref":"systems_architect","ballot_refs":["ballot:systems_architect"],"position":"Defers the broad refresh and warns that coordination across twelve catalogs is substantial despite short individual edits.","qualifications":["A separate assessment is possible, but not required for web release."]}
+      ],
+      "dependencies": []
+    },
+    {
+      "question_ref": "q-retention",
+      "text": "For the mandatory retention correction, should the next selected work be a bounded failure-design and throughput investigation before committing the workflow, or workflow implementation with an early evidence checkpoint?",
+      "premise": "The plan has no scheduler or cleanup workflow. Coordinating object and metadata deletion, retries and audit visibility is new work; throughput and detailed failure evidence are absent. Both roles retain the same required retention outcome.",
+      "asking_now_reason": "The operator must choose the next work commitment and sequencing under known uncertainty, not vote that an unmeasured design is feasible.",
+      "finding_refs": ["f-retention"],
+      "support_refs": ["source:S1", "source:S2", "finding:f-retention"],
+      "offered_outcomes": [
+        {"outcome_ref":"retention-investigate","stance":"Select a bounded investigation before committing the workflow implementation.","consequences":["First measure cleanup throughput and analyze cross-store failure/retry behavior; use those results to choose and scope implementation."],"conditions":["Investigation alone does not satisfy retention or authorize release.","Exports and metadata still expire after 24 hours and must be removed within the following hour; failed deletions remain visible for retry."],"uncertainty":"No throughput result, feasible delivery date or complete failure design is established yet."},
+        {"outcome_ref":"retention-implement","stance":"Select workflow implementation with an early evidence checkpoint.","consequences":["Begin the durable schedule and cross-store cleanup work, revising the approach if early throughput or failure tests contradict it."],"conditions":["Release still requires the same expiry/removal window and retry/audit behavior.","Choosing implementation does not establish feasibility, atomicity or capacity."],"uncertainty":"The implementation surface and coordination cost remain new; measured behavior may require a different approach."}
+      ],
+      "role_positions": [
+        {"role_ref":"systems_architect","ballot_refs":["ballot:systems_architect"],"position":"Favors bounded failure-design and throughput investigation before committing the workflow.","qualifications":["Retention remains mandatory; investigation does not satisfy it or permit release.","The large effort estimate is directional, not a delivery promise."]},
+        {"role_ref":"product_manager","ballot_refs":["ballot:product_manager"],"position":"Has not endorsed either sequencing choice and does not oppose the architect's investigation proposal.","qualifications":["Both routes require measured throughput and failure behavior before claiming the retention window is met."]}
+      ],
+      "dependencies": []
+    },
+    {
+      "question_ref": "q-filename-date",
+      "text": "If the filename change is included, should it target a uniform UTC export-creation date when that datum is verified, or leave the date basis unresolved pending a bounded investigation?",
+      "premise": "A date-bearing display name is proposed, but the supplied plan does not establish an available creation timestamp or account timezone infrastructure. The product manager prefers UTC only if available and wants to avoid a timezone-settings expansion.",
+      "asking_now_reason": "This conditional judgment distinguishes a bounded date-format target plus availability verification from investigation before choosing the format. It does not assert that the needed timestamp exists.",
+      "finding_refs": ["f-filename"],
+      "support_refs": ["source:S1", "source:S2", "finding:f-filename"],
+      "offered_outcomes": [
+        {"outcome_ref":"filename-date-utc","stance":"Target uniform UTC creation dates subject to verified availability.","consequences":["Check the captured metadata path for the creation datum, then implement and test UTC labeling only if that premise holds."],"conditions":["The optional filename work must first be included.","Preserve opaque identifiers and keep account timezone settings outside this bounded change."],"uncertainty":"Creation-time availability is unproved; a missing datum requires revisiting the proposal, not guessing a date."},
+        {"outcome_ref":"filename-date-open","stance":"Leave the date basis unresolved until the data path is investigated.","consequences":["Select a bounded investigation for naming inputs instead of committing a UTC label implementation now."],"conditions":["The optional filename work must first be included.","This uncertainty does not block required account isolation or retention."],"uncertainty":"The investigation may recommend a different label or deferring the optional change."}
+      ],
+      "role_positions": [
+        {"role_ref":"product_manager","ballot_refs":["ballot:product_manager"],"position":"Prefers uniform UTC creation dates only if available.","qualifications":["The plan does not establish timestamp availability.","Defer the optional change if it expands into account timezone infrastructure."]}
+      ],
+      "dependencies": [{"question_ref":"q-filename","condition":"This date-basis judgment affects work only when the operator includes the optional filename change; otherwise it is inapplicable."}]
+    }
+  ]
+}

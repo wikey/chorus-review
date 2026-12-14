@@ -1,0 +1,115 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["findings"],
+  "properties": {
+    "findings": {
+      "type": "array",
+      "description": "An array of direct finding objects, never strings or JSON-encoded objects.",
+      "items": {
+        "description": "Use the exact property names declared here. Do not substitute kind for finding_type, impact for severity, correction for suggested_action, or strained_property for property_under_strain.",
+        "anyOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["finding_type", "severity", "title", "concern", "rationale", "evidence", "suggested_action"],
+            "properties": {
+              "finding_type": {"const": "defect"},
+              "severity": {"enum": ["critical", "high", "medium", "low"]},
+              "title": {"type": "string"},
+              "concern": {"type": "string"},
+              "rationale": {"type": "string"},
+              "evidence": {
+                "type": "array",
+                "description": "A nonempty array of evidence objects, not prose strings.",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["source_ref", "quote"],
+                      "properties": {
+                        "source_ref": {"type": "string"},
+                        "quote": {"type": "string"}
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["source_ref", "location"],
+                      "properties": {
+                        "source_ref": {"type": "string"},
+                        "location": {"type": "string"}
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["source_ref", "quote", "location"],
+                      "properties": {
+                        "source_ref": {"type": "string"},
+                        "quote": {"type": "string"},
+                        "location": {"type": "string"}
+                      }
+                    }
+                  ]
+                }
+              },
+              "suggested_action": {"type": "string", "description": "The smallest bounded correction; use suggested_action rather than correction."}
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["finding_type", "title", "concern", "rationale", "evidence", "suggested_action", "context_ref", "property_under_strain"],
+            "properties": {
+              "finding_type": {"const": "misalignment"},
+              "title": {"type": "string"},
+              "concern": {"type": "string"},
+              "rationale": {"type": "string"},
+              "evidence": {
+                "type": "array",
+                "description": "A nonempty array of evidence objects, not prose strings.",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["source_ref", "quote"],
+                      "properties": {
+                        "source_ref": {"type": "string"},
+                        "quote": {"type": "string"}
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["source_ref", "location"],
+                      "properties": {
+                        "source_ref": {"type": "string"},
+                        "location": {"type": "string"}
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["source_ref", "quote", "location"],
+                      "properties": {
+                        "source_ref": {"type": "string"},
+                        "quote": {"type": "string"},
+                        "location": {"type": "string"}
+                      }
+                    }
+                  ]
+                }
+              },
+              "suggested_action": {"type": "string", "description": "The smallest bounded correction; use suggested_action rather than correction."},
+              "context_ref": {"type": "string"},
+              "property_under_strain": {"type": "string", "description": "The property strained by a misalignment; use property_under_strain rather than strained_property."}
+            }
+          }
+        ]
+      }
+    }
+  }
+}

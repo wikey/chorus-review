@@ -1,0 +1,12 @@
+{
+  "stress_dimensions": [
+    {"dimension_ref": "stress-dimension-000001", "group_ref": "@group-ref@", "kind": "shared_frame", "statement": "Fixture shared stress dimension declared by the generator.", "evidence_refs": ["@finding:0@"]},
+    {"dimension_ref": "stress-dimension-000002", "group_ref": "@group-ref@", "kind": "contested_disposition", "statement": "Fixture contested stress dimension declared by the generator.", "evidence_refs": ["@finding:0@"]}
+  ],
+  "candidates": [
+    {"title": "Aria focused option 1", "implementation_path_summary": "Fixture implementation path for the first focused option.", "stress_dimension_refs": ["stress-dimension-000001"], "emphasis": "focused", "tradeoffs": ["Fixture tradeoff."], "expected_changes": ["Apply aria focused change 1."], "verification_expectations": ["Run fixture verification."], "residual_risks": [], "source_refs": ["@all-source-refs@"]},
+    {"title": "Aria focused option 2", "implementation_path_summary": "Fixture implementation path for the second focused option.", "stress_dimension_refs": ["stress-dimension-000001"], "emphasis": "focused", "tradeoffs": ["Fixture tradeoff."], "expected_changes": ["Apply aria focused change 2."], "verification_expectations": ["Run fixture verification."], "residual_risks": [], "source_refs": ["@all-source-refs@"]},
+    {"title": "Aria focused option 3", "implementation_path_summary": "Fixture implementation path for the third focused option.", "stress_dimension_refs": ["stress-dimension-000002"], "emphasis": "focused", "tradeoffs": ["Fixture tradeoff."], "expected_changes": ["Apply aria focused change 3."], "verification_expectations": ["Run fixture verification."], "residual_risks": [], "source_refs": ["@all-source-refs@"]},
+    {"title": "Aria open option 1", "implementation_path_summary": "Fixture implementation path for the open integrated option.", "stress_dimension_refs": ["stress-dimension-000001", "stress-dimension-000002"], "emphasis": "open", "tradeoffs": ["Fixture tradeoff."], "expected_changes": ["Apply aria open change 1."], "verification_expectations": ["Run fixture verification."], "residual_risks": [], "source_refs": ["@all-source-refs@"]}
+  ]
+}
