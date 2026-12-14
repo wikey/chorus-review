@@ -1,15 +1,23 @@
-# Production-shaped inference-client target catalog example
+# Partial target-catalog configuration reference
 # (chorus-review.target-catalog.v4; schema: schemas/target-catalog-v4.schema.json).
 #
-# Alias entries directly own one complete inference-model realization; list
-# order in profile roles expresses preference. Clients are the reusable
-# launch definitions: the registered executable path is the only identity pin;
-# per-attempt observed identity is evidence, never a gate. Limits are
-# process-custody bounds only — Chorus enforces no cost, token, or spend
-# budget.
+# Use this example to see client launch definitions, aliases that each own one
+# inference-model realization, and supported_projection_refs declaration shapes.
+# The paths, providers, models and projection lists are illustrative declarations,
+# not defaults or evidence of client or model capability.
 #
-# systems-architect-primary carries the current default GPT route (gpt-6.2-sol);
-# systems-architect-6.1-sol retains the prior GPT model for explicit selection.
+# No packaged stock profile can prepare targets with this catalog unchanged.
+# The aliases omit required Framing and Options projections, including
+# raw-finding-ballot-response-v2-shared.
+#
+# Before use, supply your installed client paths, chosen provider/model settings
+# and supported projections for every initial and fallback alias your profile
+# uses. Establish client/model support before declaring projections, and check
+# executable availability, credentials and provider access separately. Decoding
+# this file does not establish any of those capabilities.
+#
+# Launch limits bound process custody only. Chorus enforces no cost, token
+# or spend budget.
 catalog_version: 4
 clients:
   - client_ref: operator-claude

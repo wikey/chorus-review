@@ -140,8 +140,8 @@
     },
     {
       "source_path": "config/examples/production-target-catalog.yaml",
-      "source_byte_length": 10325,
-      "source_sha256": "df59f1cd4c34e49acca2e5509df4a224f97fc1eb04d77e81c7cca8710cc9bca2",
+      "source_byte_length": 10735,
+      "source_sha256": "03eff8eb7633c500fc24d2b1c7f237b75a514707fdbfa04c45fc7e146c893877",
       "bundle_path": "share/chorus-review/examples/production-target-catalog.yaml",
       "kind": "example",
       "mode": "0644"

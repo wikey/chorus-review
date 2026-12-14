@@ -201,6 +201,38 @@ func controlledCatalogV4(executable string) []byte {
 	return data
 }
 
+func TestProductionShapedExampleCannotPreparePackagedStockProfiles(t *testing.T) {
+	data, err := os.ReadFile(productPath(t, "config/examples/production-target-catalog.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	targets, err := DecodeTargetCatalogV4ForSource(data, TargetCatalogSourceUser)
+	if err != nil {
+		t.Fatal(err)
+	}
+	profilesData, err := os.ReadFile(productPath(t, "packaging/assets/user-config-seed/profiles.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	profiles, err := DecodeProfileCatalogV4(profilesData, SemanticSourceUser)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(profiles.Profiles) == 0 {
+		t.Fatal("packaged stock profiles are absent")
+	}
+	for _, profile := range profiles.Profiles {
+		t.Run(profile.ProfileID, func(t *testing.T) {
+			_, _, _, _, err := resolvePreparedTargetSetV3(profile, targets)
+			want := fmt.Sprintf("target alias %q lacks member projection %q", profile.ReviewChorus.Roles[0].OrderedTargetAliases[0], RawFindingBallotProjectionRef)
+			if err == nil || err.Error() != want {
+				t.Fatalf("stock target preparation error=%v, want %s", err, want)
+			}
+			t.Logf("stock target preparation refuses the partial example: %v", err)
+		})
+	}
+}
+
 func TestProductionShapedExampleClosesWithoutQualificationMetadata(t *testing.T) {
 	data, err := os.ReadFile("../../config/examples/production-target-catalog.yaml")
 	if err != nil {

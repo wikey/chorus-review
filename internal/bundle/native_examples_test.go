@@ -19,6 +19,10 @@ import (
 
 func TestNativeExamplesDecodeFromSourceAndRelocatedBundle(t *testing.T) {
 	repo, _ := filepath.Abs("../..")
+	productionCatalogBytes, err := os.ReadFile(filepath.Join(repo, "config/examples/production-target-catalog.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
 	checkNativeExamples(t, filepath.Join(repo, "packaging/assets/review-bundle-v1.example.yaml"), filepath.Join(repo, "config/examples/project-guidance-v1.yaml"), filepath.Join(repo, "config/examples/project-guidance-authoring-prompt.md"))
 	layoutBytes, _ := os.ReadFile(filepath.Join(repo, "config/bundle-layout-v1.json"))
 	layout, err := bundle.DecodeLayout(layoutBytes)
@@ -52,12 +56,19 @@ func TestNativeExamplesDecodeFromSourceAndRelocatedBundle(t *testing.T) {
 	}
 	examples := filepath.Join(relocated, "share/chorus-review/examples")
 	checkNativeExamples(t, filepath.Join(examples, "review-bundle.yaml"), filepath.Join(examples, "project-guidance-v1.yaml"), filepath.Join(examples, "project-guidance-authoring-prompt.md"))
+	relocatedCatalogBytes, err := os.ReadFile(filepath.Join(examples, "production-target-catalog.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(relocatedCatalogBytes, productionCatalogBytes) {
+		t.Fatal("relocated production target catalog differs from the exact source example bytes")
+	}
 	manifestBytes, _ := os.ReadFile(filepath.Join(relocated, "bundle-manifest.json"))
 	manifest, err := bundle.DecodeManifest(manifestBytes)
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, name := range []string{"review-bundle.yaml", "project-guidance-v1.yaml", "project-guidance-authoring-prompt.md"} {
+	for _, name := range []string{"review-bundle.yaml", "project-guidance-v1.yaml", "project-guidance-authoring-prompt.md", "production-target-catalog.yaml"} {
 		path := "share/chorus-review/examples/" + name
 		data, _ := os.ReadFile(filepath.Join(examples, name))
 		sum := sha256.Sum256(data)
