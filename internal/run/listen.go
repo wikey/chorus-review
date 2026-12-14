@@ -828,6 +828,17 @@ func collectEvidence(reader Reader, state State, interactions map[string]Reduced
 			return nil, err
 		}
 	}
+	// The pending assignment-recovery presentation roots only its brief in
+	// the step record; its operator answer contract stays a brief-linked
+	// captured record. Index the exact pending contract so a reader resolves
+	// it through the same evidence index instead of guessing a locator.
+	if state.PendingInteraction != nil {
+		if kind, ref := pendingRecoveryResponseContract(reader, *state.PendingInteraction); kind != "" {
+			if err := add(kind, ref); err != nil {
+				return nil, err
+			}
+		}
+	}
 	for _, step := range state.Steps {
 		for _, items := range [][]ArtifactRef{step.Inputs, step.Attempts, step.Outputs, step.Diagnostics} {
 			for _, item := range items {
@@ -872,4 +883,42 @@ func targetCatalogArtifactType(reader Reader, ref store.ContentRef) string {
 		return "chorus-review.target-catalog.v4"
 	}
 	return "chorus-review.target-catalog.v3"
+}
+
+// pendingRecoveryResponseContract locates the exact captured response
+// contract the pending assignment-recovery brief binds for its operator
+// answer. Only the two admitted recovery generations are indexed; older,
+// foreign or variant pending shapes, and presentations whose captured
+// contract is absent or unreadable, keep the existing index unchanged
+// rather than admitting or counting an artifact that is not exactly there.
+func pendingRecoveryResponseContract(reader Reader, pending PendingInteraction) (string, store.ContentRef) {
+	data, err := reader.ReadBlob(pending.Brief)
+	if err != nil {
+		return "", store.ContentRef{}
+	}
+	var brief genericBrief
+	if json.Unmarshal(data, &brief) != nil || brief.InteractionSchema != InteractionBriefArtifactV2 || brief.Label.Type != "assignment_recovery" || brief.Target.InteractionRef != pending.InteractionRef || brief.ResponseSchema.BlobRef == "" {
+		return "", store.ContentRef{}
+	}
+	shape, err := reader.ReadBlob(brief.ResponseSchema)
+	if err != nil {
+		return "", store.ContentRef{}
+	}
+	var contract struct {
+		Properties struct {
+			ResponseSchema struct {
+				Const string `json:"const"`
+			} `json:"response_schema"`
+		} `json:"properties"`
+	}
+	if json.Unmarshal(shape, &contract) != nil {
+		return "", store.ContentRef{}
+	}
+	switch contract.Properties.ResponseSchema.Const {
+	case "chorus-review.assignment-recovery-response.v1":
+		return "chorus-review.schema.assignment-recovery-response-v1.schema.json", brief.ResponseSchema
+	case scopedAssignmentRecoveryResponse:
+		return "chorus-review.schema.assignment-recovery-response-v2.schema.json", brief.ResponseSchema
+	}
+	return "", store.ContentRef{}
 }
