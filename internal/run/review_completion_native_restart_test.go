@@ -2,17 +2,90 @@ package run
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"errors"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"reflect"
 	"runtime"
+	"strings"
 	"testing"
 
 	"github.com/wikey/chorus-review/internal/buildinfo"
 	"github.com/wikey/chorus-review/internal/store"
 )
+
+// The supplemental captured-approval witness takes its legacy source from an
+// explicitly supplied operator export, never from an implicit dependency on
+// a private repository checkout. The export is pinned by exact size and
+// SHA-256 and authenticated before any trusted extraction or build.
+const (
+	legacyApprovalSourceTarEnv    = "CHORUS_REVIEW_LEGACY_APPROVAL_SOURCE_TAR"
+	legacyApprovalSourceTarBytes  = int64(17223680)
+	legacyApprovalSourceTarSHA256 = "6965681c2c58f04c6cdc6cad87c9b299e83aaa63e884b1603505f7f6fcc44a1b"
+)
+
+// Read, authenticate, and return one bounded byte snapshot. Tar must consume
+// this snapshot, not reopen the operator's path after the digest check.
+func readLegacyApprovalSourceTar(path string) ([]byte, error) {
+	if path == "" {
+		return nil, errors.New("explicitly set but empty: name the pinned legacy source tar")
+	}
+	info, err := os.Stat(path)
+	if err != nil {
+		return nil, fmt.Errorf("legacy source tar unavailable: %w", err)
+	}
+	if !info.Mode().IsRegular() || info.Size() != legacyApprovalSourceTarBytes {
+		return nil, errors.New("legacy source tar is not a regular file of the pinned export size")
+	}
+	file, err := os.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer file.Close()
+	wire, err := io.ReadAll(io.LimitReader(file, legacyApprovalSourceTarBytes+1))
+	if err != nil {
+		return nil, err
+	}
+	if int64(len(wire)) != legacyApprovalSourceTarBytes || fmt.Sprintf("%x", sha256.Sum256(wire)) != legacyApprovalSourceTarSHA256 {
+		return nil, errors.New("legacy source tar size or sha256 does not match the pinned export")
+	}
+	return wire, nil
+}
+
+// An explicit but unusable input never falls back to a different export.
+func TestReviewApprovalCapturedNativeSourceTarRefusal(t *testing.T) {
+	if _, err := readLegacyApprovalSourceTar(""); err == nil || !strings.Contains(err.Error(), "empty") {
+		t.Fatalf("empty explicit value not refused clearly: %v", err)
+	}
+	if _, err := readLegacyApprovalSourceTar(filepath.Join(t.TempDir(), "absent.tar")); err == nil || !strings.Contains(err.Error(), "unavailable") {
+		t.Fatalf("missing explicit input not refused clearly: %v", err)
+	}
+	small := filepath.Join(t.TempDir(), "small.tar")
+	if err := os.WriteFile(small, []byte("not the export"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := readLegacyApprovalSourceTar(small); err == nil || !strings.Contains(err.Error(), "pinned export") {
+		t.Fatalf("wrong-size explicit input not refused clearly: %v", err)
+	}
+	zero := filepath.Join(t.TempDir(), "zero.tar")
+	file, err := os.Create(zero)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := file.Truncate(legacyApprovalSourceTarBytes); err != nil {
+		t.Fatal(err)
+	}
+	if err := file.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := readLegacyApprovalSourceTar(zero); err == nil || !strings.Contains(err.Error(), "sha256") {
+		t.Fatalf("wrong-digest explicit input not refused clearly: %v", err)
+	}
+}
 
 // These are original log-line cuts from actual native CLI runs. They exercise
 // publication recovery, not a claim that a process died naturally at each cut.
@@ -150,20 +223,25 @@ func testNativeReviewCompletionRestartCuts(t *testing.T, installed, path, dir st
 // Produce the pending interaction with the accepted pre-S2 executable. No
 // current-generation root is relabeled to manufacture a historical contract.
 func TestReviewCompletionNativeCapturedApprovalCompatibility(t *testing.T) {
-	if runtime.GOOS == "darwin" {
-		t.Skip("requires the exact legacy producer whose bundle publisher uses Linux renameat2")
+	// Absence of the opt-in skips only this supplemental witness. An
+	// explicitly requested input that is empty, missing, or does not match the
+	// pinned export fails clearly; there is no quiet fallback or fetch.
+	sourceTar, requested := os.LookupEnv(legacyApprovalSourceTarEnv)
+	if !requested {
+		t.Skip("supplemental witness: set CHORUS_REVIEW_LEGACY_APPROVAL_SOURCE_TAR to the pinned legacy source export (size 17223680, sha256 6965681c...) to run it")
+	}
+	if runtime.GOOS != "linux" || runtime.GOARCH != "amd64" {
+		t.Fatalf("%s explicitly requested on %s/%s: the legacy producer and its renameat2 bundle publisher require linux/amd64", legacyApprovalSourceTarEnv, runtime.GOOS, runtime.GOARCH)
+	}
+	wire, err := readLegacyApprovalSourceTar(sourceTar)
+	if err != nil {
+		t.Fatalf("%s does not match the pinned legacy source export: %v", legacyApprovalSourceTarEnv, err)
 	}
 	const baseline = "527f91ec8c498fc946706b8c7ae292d9c62aae9c"
 	root := t.TempDir()
 	source := filepath.Join(root, "baseline")
 	if err := os.Mkdir(source, 0700); err != nil {
 		t.Fatal(err)
-	}
-	archive := exec.Command("git", "archive", baseline)
-	archive.Dir = productTestPath(t, ".")
-	wire, err := archive.Output()
-	if err != nil {
-		t.Fatal("accepted baseline is required for the captured-contract witness", err)
 	}
 	unpack := exec.Command("tar", "--numeric-owner", "--no-same-owner", "-xf", "-", "-C", source)
 	unpack.Stdin = bytes.NewReader(wire)
