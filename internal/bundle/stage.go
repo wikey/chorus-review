@@ -203,8 +203,13 @@ func writeFile(root, name string, data []byte, mode string) error {
 	if e != nil {
 		return e
 	}
-	if _, e = f.Write(data); e == nil {
-		e = f.Sync()
+	// The exclusive open above is subject to the process umask, so the
+	// declared mode is fixed on the descriptor itself. Chmod before the
+	// write keeps the mode change covered by the final sync below.
+	if e = f.Chmod(perm); e == nil {
+		if _, e = f.Write(data); e == nil {
+			e = f.Sync()
+		}
 	}
 	if closeErr := f.Close(); e == nil {
 		e = closeErr

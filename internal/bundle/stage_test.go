@@ -13,6 +13,7 @@ import (
 	"reflect"
 	"runtime"
 	"sort"
+	"strconv"
 	"strings"
 	"syscall"
 	"testing"
@@ -81,6 +82,110 @@ func TestStageDeterministicClosedBundle(t *testing.T) {
 		t.Fatal("existing output accepted")
 	}
 	if matches, _ := filepath.Glob(filepath.Join(filepath.Dir(outA), ".a.tmp-*")); len(matches) != 0 {
+		t.Fatalf("private tree leaked: %v", matches)
+	}
+}
+
+const stageUmaskProbeEnv = "CHORUS_REVIEW_STAGE_UMASK_PROBE"
+
+// TestStageDeliversDeclaredModesUnderIndependentUmask stages the closed bundle
+// in child test processes that each install their own umask, so the test
+// runner's process-wide mask is never modified. Each child reuses the same
+// end-to-end staging helpers as the other stage tests and asserts the exact
+// declared member, manifest, and directory modes on the staged tree.
+func TestStageDeliversDeclaredModesUnderIndependentUmask(t *testing.T) {
+	if mask := os.Getenv(stageUmaskProbeEnv); mask != "" {
+		stageDeclaredModesUnderUmask(t, mask)
+		return
+	}
+	for _, mask := range []string{"022", "077"} {
+		t.Run("umask_"+mask, func(t *testing.T) {
+			cmd := exec.Command(os.Args[0], "-test.run=^TestStageDeliversDeclaredModesUnderIndependentUmask$", "-test.count=1")
+			cmd.Env = append(os.Environ(), stageUmaskProbeEnv+"="+mask)
+			output, err := cmd.CombinedOutput()
+			if err != nil {
+				t.Fatalf("umask %s child: %v\n%s", mask, err, output)
+			}
+		})
+	}
+}
+
+func stageDeclaredModesUnderUmask(t *testing.T, mask string) {
+	t.Helper()
+	value, err := strconv.ParseInt(mask, 8, 16)
+	if err != nil {
+		t.Fatalf("invalid probe umask %q", mask)
+	}
+	previous := syscall.Umask(int(value))
+	defer syscall.Umask(previous)
+	repo, err := filepath.Abs("../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	release, binary := releaseBinary(t, repo)
+	layout := filepath.Join(repo, "config", "bundle-layout-v1.json")
+	out := filepath.Join(t.TempDir(), "bundle")
+	request := StageRequest{SourceRoot: repo, LayoutPath: layout, BinaryPath: binary, OutputRoot: out, Release: release}
+	result, err := Stage(request)
+	if err != nil {
+		t.Fatalf("stage under umask %s: %v", mask, err)
+	}
+	if result.MemberCount == 0 || result.ManifestSHA256 == "" {
+		t.Fatalf("result=%#v", result)
+	}
+	manifestBytes, err := os.ReadFile(filepath.Join(out, "bundle-manifest.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	manifest, err := DecodeManifest(manifestBytes)
+	if err != nil {
+		t.Fatal(err)
+	}
+	manifestInfo, err := os.Lstat(filepath.Join(out, "bundle-manifest.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !manifestInfo.Mode().IsRegular() || manifestInfo.Mode().Perm() != 0644 {
+		t.Errorf("manifest mode under umask %s = %04o, want 0644", mask, manifestInfo.Mode().Perm())
+	}
+	for _, member := range manifest.Members {
+		info, err := os.Lstat(filepath.Join(out, filepath.FromSlash(member.Path)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := os.FileMode(0644)
+		if member.Mode == "0755" {
+			want = 0755
+		}
+		if !info.Mode().IsRegular() || info.Mode().Perm() != want || info.Mode()&(os.ModeSetuid|os.ModeSetgid|os.ModeSticky) != 0 {
+			t.Errorf("member %s mode under umask %s = %04o, want %04o", member.Path, mask, info.Mode().Perm(), want)
+		}
+	}
+	err = filepath.WalkDir(out, func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if d.IsDir() {
+			info, err := os.Lstat(p)
+			if err != nil {
+				return err
+			}
+			if info.Mode().Perm() != 0755 || info.Mode()&(os.ModeSetuid|os.ModeSetgid|os.ModeSticky) != 0 {
+				t.Errorf("directory %s mode under umask %s = %04o, want 0755", p, mask, info.Mode().Perm())
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := VerifyRoot(out); err != nil {
+		t.Errorf("verification under umask %s: %v", mask, err)
+	}
+	if _, err := Stage(request); err == nil {
+		t.Error("existing output accepted")
+	}
+	if matches, _ := filepath.Glob(filepath.Join(filepath.Dir(out), ".bundle.tmp-*")); len(matches) != 0 {
 		t.Fatalf("private tree leaked: %v", matches)
 	}
 }
