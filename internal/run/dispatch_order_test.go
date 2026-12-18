@@ -371,12 +371,23 @@ func releaseHeld(t *testing.T, journey *heldFramingJourney, task string) {
 func waitHeldAttempt(t *testing.T, journey *heldFramingJourney, task string) {
 	t.Helper()
 	deadline := time.Now().Add(5 * time.Second)
+	logPath := filepath.Join(journey.run, store.RunLogV2Name)
+	lastSize := int64(-1)
 	for {
-		state := readRunState(t, journey.run)
-		step := stepByRef(&state, "framing_ballots")
-		if step != nil {
-			if _, ok := attemptsByTask(mustReader(t, journey.run), *step)[task]; ok {
-				return
+		// Length is a polling hint only. Avoid replaying the same prefix
+		// repeatedly while the writer is still publishing the next result.
+		info, err := os.Stat(logPath)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if info.Size() != lastSize {
+			lastSize = info.Size()
+			state := readRunState(t, journey.run)
+			step := stepByRef(&state, "framing_ballots")
+			if step != nil {
+				if _, ok := attemptsByTask(mustReader(t, journey.run), *step)[task]; ok {
+					return
+				}
 			}
 		}
 		if time.Now().After(deadline) {

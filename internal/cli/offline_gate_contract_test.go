@@ -14,7 +14,7 @@ func TestOfflineGateSelectsFakeclientBeforeFlags(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(data), `go test ./... ./internal/inference/testdata/fakeclient -count=1 "$@"`) {
+	if !strings.Contains(string(data), `go test ./... ./internal/inference/testdata/fakeclient -count=1 -skip "$HELD_TESTS" "$@"`) {
 		t.Fatal("testdata fixture must be in the original package list before test flags; later positional arguments are passed to test binaries")
 	}
 }
@@ -29,8 +29,11 @@ func TestOfflineGatePreservesCallerIdentity(t *testing.T) {
 		t.Fatal("offline gate elevates permission-fault witnesses to namespace root")
 	}
 	for _, command := range []string{
+		`CHORUS_SC006_OUTER_TRACE=1 "$CHORUS_OFFLINE_REAL_STRACE" -f`,
+		"unshare --net --map-current-user go test ./...",
 		"CHORUS_SC006_OUTER_TRACE=1 unshare --net --map-current-user",
-		`"$CHORUS_OFFLINE_REAL_STRACE" --seccomp-bpf -f`,
+		`go test ./internal/run -run "$HELD_TESTS"`,
+		`audit_trace "$HELD_TRACE"`,
 		"CHORUS_REQUIRE_OPEN_TRACE=1 CHORUS_REQUIRE_SOURCE_INTAKE_EFFECT_TRACE=1",
 		`unshare --net --map-current-user go test ./internal/cli ./internal/run -run "$WITNESS_TESTS"`,
 	} {

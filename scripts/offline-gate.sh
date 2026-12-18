@@ -137,14 +137,48 @@ audit_trace() {
   fi
 }
 
-# Trace inside the caller-preserving network namespace. Filter syscall stops
-# without reducing the audited syscall set. Keep the testdata package before
-# test flags because ./... does not discover it.
-echo 'offline gate: suite-wide trace'
+require_passes() {
+  results=$1
+  shift
+  for name; do
+    if ! grep -F -- "--- PASS: $name (" "$results"; then
+      echo "offline gate missing pass for required trace witness: $name" >&2
+      exit 1
+    fi
+  done
+  if grep -q -- '--- SKIP:' "$results"; then
+    echo 'offline gate skipped a required trace witness case' >&2
+    exit 1
+  fi
+}
+
+# Ordinary ptrace slows the 32-member publication fixtures beyond their
+# observation windows. Trace these two groups alone with syscall-stop
+# filtering, which does not change the audit events or the fixture timers.
+echo 'offline gate: traced held-capacity fixtures'
+HELD_TESTS='^Test(FramingAdditionalCapacities|ParallelCallsUnlimited32Held)$'
+HELD_TRACE="$OFFLINE_HOME/held-capacity.trace"
+HELD_RESULTS="$OFFLINE_HOME/held-capacity-tests.log"
+status=0
 CHORUS_SC006_OUTER_TRACE=1 unshare --net --map-current-user \
   "$CHORUS_OFFLINE_REAL_STRACE" --seccomp-bpf -f -qq -s 4096 \
+  -e "trace=$CHORUS_OFFLINE_AUDIT_CALLS" -e inject=io_uring_setup:error=EPERM -o "$HELD_TRACE" \
+  go test ./internal/run -run "$HELD_TESTS" -v -count=1 -timeout=5m >"$HELD_RESULTS" 2>&1 || status=$?
+if test "$status" -ne 0; then
+  head -c 131072 "$HELD_RESULTS" >&2
+  exit "$status"
+fi
+require_passes "$HELD_RESULTS" TestFramingAdditionalCapacities/6-at-9 \
+  TestFramingAdditionalCapacities/32-at-32 TestParallelCallsUnlimited32Held
+audit_trace "$HELD_TRACE"
+
+# Keep permission-fault witnesses unprivileged inside the network namespace.
+# Ordinary ptrace handles the broader suite's stopped-child fixtures. Keep
+# the explicit testdata package and omit only the groups already traced.
+echo 'offline gate: suite-wide trace'
+CHORUS_SC006_OUTER_TRACE=1 "$CHORUS_OFFLINE_REAL_STRACE" -f -qq -s 4096 \
   -e "trace=$CHORUS_OFFLINE_AUDIT_CALLS" -e inject=io_uring_setup:error=EPERM -o "$TRACE_PATH" \
-  go test ./... ./internal/inference/testdata/fakeclient -count=1 "$@"
+  unshare --net --map-current-user go test ./... ./internal/inference/testdata/fakeclient -count=1 -skip "$HELD_TESTS" "$@"
 audit_trace "$TRACE_PATH"
 
 # Ptrace allows one tracer per tracee. Keep Go's witness harness outside the
@@ -166,16 +200,8 @@ if test "$status" -ne 0; then
   head -c 131072 "$WITNESS_RESULTS" >&2
   exit "$status"
 fi
-for name in $(printf '%s' "$WITNESS_TESTS" | tr -d '^()$' | tr '|' ' '); do
-  if ! grep -F -- "--- PASS: $name (" "$WITNESS_RESULTS"; then
-    echo "offline gate missing pass for required trace witness: $name" >&2
-    exit 1
-  fi
-done
-if grep -q -- '--- SKIP:' "$WITNESS_RESULTS"; then
-  echo 'offline gate skipped a required trace witness case' >&2
-  exit 1
-fi
+# The selector uses only anchored literal names separated by |.
+require_passes "$WITNESS_RESULTS" $(printf '%s' "$WITNESS_TESTS" | tr -d '^()$' | tr '|' ' ')
 for receipt in "$CHORUS_OFFLINE_TRACE_DIR"/witness.*; do
   audit_trace "$receipt"
 done
