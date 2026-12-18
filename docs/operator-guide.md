@@ -214,9 +214,9 @@ missing or the archive is malformed rather than reconstructing it.
 ## Command forms
 
 ```text
-chorus-review sing --profile ID --focus ID --review-bundle CLEAN_ABSOLUTE
-chorus-review sing --run RUN
-chorus-review cue RUN --answer FILE
+chorus-review sing --profile ID --focus ID --review-bundle CLEAN_ABSOLUTE [--quiet]
+chorus-review sing --run RUN [--quiet]
+chorus-review cue RUN --answer FILE [--quiet]
 chorus-review listen [--format human|json] RUN-OR-ARCHIVE
 chorus-review archive RUN --output FILE.chorus
 chorus-review fork SOURCE --storage-root CLEAN_ABSOLUTE
@@ -228,9 +228,24 @@ chorus-review --version
 `--help` and `--version` need neither storage nor a bundle. `verify-bundle`
 checks the executable's bundle or a clean absolute `--bundle-root` without
 changing it. That option does not redirect other commands. Commands that change
-a run emit one compact JSON result line on stdout and send progress and
-diagnostics to stderr. `fork` currently refuses with
-`fork_restoration_deferred` without creating a child, for live or archived input.
+a run keep their compact JSON results on stdout and send diagnostics to stderr.
+`fork` currently refuses with `fork_restoration_deferred` without creating a
+child, for live or archived input.
+
+Fresh or continued `sing` and `cue` also try to show human-readable progress on
+stderr. Use `--quiet` to suppress progress only. It does not change stdout
+results, exit behavior, diagnostics, or required messages about recovery or
+continuing work. Progress is available on supported terminals. Linux also
+supports eligible anonymous stderr pipes, but macOS does not support ordinary
+stderr pipes. Redirecting stderr to a regular file, or using an unsupported
+destination or one Chorus cannot verify, omits progress without a fallback or
+extra warning. Ordinary diagnostics and results remain available. Progress is
+best effort and does not wait for a full or closed destination to drain, so
+some lines may be missing. Progress and diagnostics share capacity. A progress
+line can take space a later diagnostic needs. If the reader stops consuming
+stderr, that diagnostic and the command's return can wait. `--quiet` avoids
+progress writes but cannot unblock a diagnostic already waiting on a stalled
+reader.
 
 `--catalog fixture` is for the [fixed-input developer exercise](developer-guide.md#optionally-run-the-fixture).
 
