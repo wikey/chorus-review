@@ -1471,6 +1471,11 @@ func TestAttachedReentryBoundaries(t *testing.T) {
 // with the existing TestCompositionNativeBatchMatrix held controls in
 // internal/run, which run real local clients; nothing here replaces them.
 func TestAttachedUninterruptedSafety(t *testing.T) {
+	testAttachedUninterruptedSafety(t, nil)
+}
+
+func testAttachedUninterruptedSafety(t *testing.T, checkOnward func(*testing.T, string, string)) {
+	t.Helper()
 	helper := filepath.Join(t.TempDir(), "fakeclient")
 	if output, err := (exec.Command("go", "build", "-o", helper, "../inference/testdata/fakeclient")).CombinedOutput(); err != nil {
 		t.Fatalf("build offline fakeclient: %v\n%s", err, output)
@@ -1917,6 +1922,9 @@ func TestAttachedUninterruptedSafety(t *testing.T) {
 			t.Fatal(err)
 		}
 		assertProgressNativePendingPair(t, j.path, "Onward overlap", "native_onward_overlap")
+		if checkOnward != nil {
+			checkOnward(t, j.binary, j.path)
+		}
 		assertOnlyRetry()
 		_, diagnostic, err := cueAnswer(j, "stale-onward", map[string]any{
 			"response_schema": "chorus-review.onward-overlap-response.v1", "action": "proceed", "revision": offered.Facts.Revision - 1, "scope_digest": offered.Facts.ScopeDigest,

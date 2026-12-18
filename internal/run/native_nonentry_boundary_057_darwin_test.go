@@ -46,8 +46,17 @@ func testDarwinCancelledLeaderOnward057(t *testing.T, afterSelection bool) {
 	if entered.start == nil || entered.native == nil || entered.Status != "complete" || nativeOrdinaryCoverage(prefix.State.RunID, entered) {
 		t.Fatal("cancelled leader gained reusable non-entry or cleanup authority")
 	}
-	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+	deadline, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
+	capture := newReviewProgressCapture()
+	ctx := attachReviewProgressCapture(deadline, capture)
+	defer AttachedProgress(ctx).Close()
+	assertNoUnadmittedProgress := func() {
+		t.Helper()
+		if got := capture.snapshot(); len(got) != 0 {
+			t.Fatalf("unlaunched onward work produced progress: %q", got)
+		}
+	}
 	opened, err := (Service{}).Continue(ctx, path)
 	if err != nil || opened.PendingInteraction == nil || len(heldStarts(t, journey.dir)) != 1 {
 		t.Fatal("fresh Continue did not reach a non-launch disclosure", err)
@@ -84,6 +93,7 @@ func testDarwinCancelledLeaderOnward057(t *testing.T, afterSelection bool) {
 	if _, err := (Service{}).Continue(ctx, path); err != nil || !bytes.Equal(before, questionAnswerLog051(t, path)) || len(heldStarts(t, journey.dir)) != 1 {
 		t.Fatal("unanswered onward scope did not reopen inertly", err)
 	}
+	assertNoUnadmittedProgress()
 	digest, err := prepareWaveJSON(&scope)
 	if err != nil {
 		t.Fatal(err)
@@ -144,6 +154,7 @@ func testDarwinCancelledLeaderOnward057(t *testing.T, afterSelection bool) {
 		if _, err := service.Continue(ctx, path); !errors.Is(err, os.ErrNotExist) || !bytes.Equal(before, questionAnswerLog051(t, path)) || len(heldStarts(t, journey.dir)) != 1 {
 			t.Fatal("reopened onward grant replayed, added a start, or concealed missing evidence", err)
 		}
+		assertNoUnadmittedProgress()
 		restore()
 		return
 	}
@@ -159,4 +170,5 @@ func testDarwinCancelledLeaderOnward057(t *testing.T, afterSelection bool) {
 	if result, err := (Service{}).Cue(ctx, CueInput{RunPath: path, AnswerPath: stop}); err != nil || result.FailureCode != nil || result.PendingInteraction != nil || len(heldStarts(t, journey.dir)) != 1 {
 		t.Fatal("Stop across native uncertainty created an effect", result, err)
 	}
+	assertNoUnadmittedProgress()
 }
