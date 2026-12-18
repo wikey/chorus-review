@@ -983,8 +983,9 @@ func TestReviewOffsetCancellationResumesOriginalSelectionHoles(t *testing.T) {
 		}
 		want = []string{"1/6 settled · Systems Architect — no response admitted\n"}
 	}
-	if len(frames) == 0 || frames[0] != "Review · 6 calls planned\n" || !slices.Equal(settlements, want) {
-		t.Fatalf("cancelled wave displayed facts other than the authorized plan and any admitted leader result: %q want %q", frames, want)
+	wantOpening := []string{"Implementation Readiness · Contrasto\n", "\n", "Review · 6 calls planned\n"}
+	if len(frames) < len(wantOpening) || !slices.Equal(frames[:len(wantOpening)], wantOpening) || !slices.Equal(settlements, want) {
+		t.Fatalf("cancelled wave must show the fresh heading, authorized plan, and only admitted settlements: got %q, want opening %q and settlements %q", frames, wantOpening, want)
 	}
 	interruptedPair := captureStoredReplayBoundary(t, journey.run, "Service.Continue", "review-interrupted/before-continuation")
 	inputs, _ := json.Marshal(reviewStep(&before).Inputs)
