@@ -3,6 +3,7 @@ package run
 import (
 	"errors"
 
+	"github.com/wikey/chorus-review/internal/progress"
 	"github.com/wikey/chorus-review/internal/store"
 )
 
@@ -32,6 +33,7 @@ type completionPublicationPosition struct {
 	Normalized wavePreparedBlob
 	Candidate  wavePreparedBlob
 	Record     ReviewCompletionRecordV1
+	Progress   progress.Milestone
 }
 
 // reviewCompletionPublicationBindingV8 reads the settled calls' admitted
@@ -99,7 +101,10 @@ func (reviewCompletionPublicationBindingV8) locateWaveOccurrence(reader *store.S
 	}
 	position.CompletionSatisfied = reviewCandidateCompletesReview(candidate)
 	record := newReviewCompletionRecordV1(selected.Ref)
-	position.Completion = &completionPublicationPosition{Normalized: normal, Candidate: selected, Record: record}
+	position.Completion = &completionPublicationPosition{
+		Normalized: normal, Candidate: selected, Record: record,
+		Progress: progress.Milestone{Kind: progress.ReviewComplete, Accepted: candidate.Composition.SelectedCount, Total: len(candidate.RoleBranches), Omitted: candidate.Composition.OmittedCount},
+	}
 	completionStep := stepByRef(&state, reviewCompletionStepRef)
 	if completionStep == nil {
 		return position, nil

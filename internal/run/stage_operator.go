@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/wikey/chorus-review/internal/progress"
 	"github.com/wikey/chorus-review/internal/store"
 )
 
@@ -61,6 +62,8 @@ type operatorPosition struct {
 	FinishOutcome         string
 	PublishTogether       bool
 	Pending               bool
+	InputProgress         progress.Milestone
+	ClosureProgress       progress.Milestone
 }
 
 type operatorActionKind uint8
@@ -353,7 +356,11 @@ func (ordinaryOperatorEffects) applyOperatorAction(run *waveRun, description Ope
 				return false, errors.New("Operator prepared bytes differ from their captured reference")
 			}
 		}
-		return true, emitAddedStepOutputsRunLogV2(run.writer, run.reader, run.runDir, run.service.now()(), description.StageRef, description.StepRef, len(position.Owner.Outputs), outputs)
+		err = emitAddedStepOutputsRunLogV2(run.writer, run.reader, run.runDir, run.service.now()(), description.StageRef, description.StepRef, len(position.Owner.Outputs), outputs)
+		if err == nil && position.InputProgress.Kind != 0 {
+			AttachedProgress(run.ctx).Mark(position.InputProgress)
+		}
+		return true, err
 	case operatorFinishOwner:
 		var result store.ContentRef
 		for _, output := range position.Owner.Outputs {
@@ -361,7 +368,11 @@ func (ordinaryOperatorEffects) applyOperatorAction(run *waveRun, description Ope
 				result = output.Content
 			}
 		}
-		return true, appendAdmittedRunLogV2(run.writer, run.reader, run.runDir, run.service.now()(), "stage_finished", stringPtr(description.StageRef), stringPtr(description.StepRef), []store.ContentRef{result}, map[string]string{"stage": description.StageRef, "step": description.StepRef, "outcome": position.FinishOutcome})
+		err := appendAdmittedRunLogV2(run.writer, run.reader, run.runDir, run.service.now()(), "stage_finished", stringPtr(description.StageRef), stringPtr(description.StepRef), []store.ContentRef{result}, map[string]string{"stage": description.StageRef, "step": description.StepRef, "outcome": position.FinishOutcome})
+		if err == nil && position.ClosureProgress.Kind != 0 {
+			AttachedProgress(run.ctx).Mark(position.ClosureProgress)
+		}
+		return true, err
 	default:
 		return false, errors.New("Operator effect lacks its selected action")
 	}

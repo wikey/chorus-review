@@ -57,7 +57,8 @@ func attachedProgressData(ctx context.Context) *attachedProgressState {
 	return value
 }
 
-func attachedProgress(ctx context.Context) *progress.Session {
+// AttachedProgress returns the session already owned by the invocation, if any.
+func AttachedProgress(ctx context.Context) *progress.Session {
 	if data := attachedProgressData(ctx); data != nil {
 		return data.session
 	}
@@ -445,7 +446,11 @@ func (ordinaryWaveEffects) applyWaveAction(run *waveRun, description OperationDe
 		// After the committing event the restart finishes successors only:
 		// the close records the step's result and outcome, then the walk
 		// continues to the next-input or terminal seam.
-		return true, appendAdmittedRunLogV2(run.writer, run.reader, run.runDir, at, "stage_finished", stringPtr(description.StageRef), stringPtr(description.StepRef), []store.ContentRef{record}, map[string]string{"stage": description.StageRef, "step": description.StepRef, "outcome": "completed"})
+		err := appendAdmittedRunLogV2(run.writer, run.reader, run.runDir, at, "stage_finished", stringPtr(description.StageRef), stringPtr(description.StepRef), []store.ContentRef{record}, map[string]string{"stage": description.StageRef, "step": description.StepRef, "outcome": "completed"})
+		if err == nil {
+			AttachedProgress(run.ctx).Mark(position.Completion.Progress)
+		}
+		return true, err
 	default:
 		return false, errors.New("wave effect lacks its described typed construction")
 	}
@@ -672,7 +677,7 @@ func dispatchCapturedWave(run *waveRun, description OperationDescription, positi
 	} else if source, ok := binding.(waveProgressBinding); ok {
 		family = source.progressFamily()
 	}
-	display := attachedProgress(ctx)
+	display := AttachedProgress(ctx)
 	if family == 0 {
 		display = nil
 	}

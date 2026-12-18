@@ -220,7 +220,7 @@ func validateBundleCustody(binding BundleBindingV1, adapterPath string) error {
 func (s Service) cueAnswer(ctx context.Context, runPath string, answerBytes []byte) (result SingResult, err error) {
 	var admittedRun string
 	var supplied, omitted []string
-	if display := attachedProgress(ctx); display != nil {
+	if display := AttachedProgress(ctx); display != nil {
 		// Registered before the writer's Close, so stderr is outside the
 		// admission owner and its custody. Repair paths never populate this.
 		defer func() {
@@ -848,8 +848,74 @@ func resultForState(command string, reader *store.Store, runDir string, state St
 		}
 		result.NativeRecovery = projection
 	}
+	if !interrupted {
+		result.AttachedBoundary = attachedBoundary(state, admitted)
+	}
 	return result, nil
 }
+
+// attachedBoundary uses only the result's existing admitted operands. A
+// legacy or unavailable coordinate can justify a generic wait, not a guess.
+func attachedBoundary(state State, admitted []ReducedRunLog) progress.Milestone {
+	if state.Run.Status == "awaiting_input" && state.PendingInteraction != nil {
+		m := progress.Milestone{Kind: progress.Waiting}
+		if len(admitted) == 0 {
+			return m
+		}
+		pending := state.PendingInteraction
+		log := admitted[0]
+		if log.RunID != state.Run.RunID || log.Status != state.Run.Status || log.PendingInteraction == nil || *log.PendingInteraction != *pending {
+			return m
+		}
+		interaction := log.Interactions[pending.InteractionRef]
+		if !interaction.Open || interaction.Requested == nil || interaction.Presented == nil || *interaction.Presented != pending.Brief {
+			return m
+		}
+		switch {
+		case interaction.Onward != nil:
+			m.Decision = progress.OnwardOverlap
+		case interaction.Recovery != nil:
+			m.Decision = progress.AssignmentRecovery
+		default:
+			presentation, _ := interaction.Presentation.(string)
+			if interaction.Requested.Step == "review" && presentation == "review-control" {
+				m.Decision = progress.ReviewControl
+				return m
+			}
+			if interaction.Requested.Step != presentation {
+				return m
+			}
+			switch presentation {
+			case "framing_input":
+				m.Decision = progress.FramingInput
+			case "framing_questions":
+				m.Decision = progress.FramingQuestions
+			case "framing_portfolio":
+				m.Decision = progress.ProblemPortfolio
+			case "options_input":
+				m.Decision = progress.OptionsDecision
+			case "option_choice":
+				m.Decision = progress.OptionChoice
+			case "implementation_report":
+				m.Decision = progress.ImplementationReport
+			}
+		}
+		return m
+	}
+	if state.Run.Status == "terminal" && state.Terminal != nil && len(admitted) != 0 {
+		log := admitted[0]
+		if log.RunID == state.Run.RunID && log.Status == state.Run.Status && log.Terminal != nil && *log.Terminal == *state.Terminal && log.TerminalDisposition == "completed" {
+			for _, ref := range []string{"framing_portfolio", "options_input"} {
+				if step := log.Steps[ref]; step.Status == "closed" && step.Outcome == "no_build" {
+					return progress.Milestone{Kind: progress.NoBuild}
+				}
+			}
+			return progress.Milestone{Kind: progress.RunComplete}
+		}
+	}
+	return progress.Milestone{}
+}
+
 func openLockedRun(path string) (*store.RunWriter, *store.Store, State, []store.Warning, string, error) {
 	writer, reader, warnings, runDir, err := openRunCustody(path)
 	if err != nil {

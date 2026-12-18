@@ -13,6 +13,7 @@ import (
 	"github.com/wikey/chorus-review/internal/normalize"
 	"github.com/wikey/chorus-review/internal/plansupport"
 	"github.com/wikey/chorus-review/internal/prepareinstalled"
+	"github.com/wikey/chorus-review/internal/progress"
 	"github.com/wikey/chorus-review/internal/request"
 	"github.com/wikey/chorus-review/internal/review"
 	"github.com/wikey/chorus-review/internal/store"
@@ -49,6 +50,7 @@ type SingResult struct {
 	FailureDiagnostic  string              `json:"-"`
 	Interrupted        bool                `json:"-"`
 	Warnings           []store.Warning     `json:"-"`
+	AttachedBoundary   progress.Milestone  `json:"-"` // presentation from the exact returned snapshot
 	continueAfterCue   bool
 }
 

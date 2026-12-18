@@ -147,8 +147,14 @@ func TestProgressOptionsOpenAndBound(t *testing.T) {
 		ctx := attachReviewProgressCapture(t.Context(), sink)
 		testCompositionChorusOptionsInputWithInputs(t, false, chorusOptionsFixtureInputs051{atPending: func(t *testing.T, root, installed, path string, before State, brief problemOptionsInputBriefWireV1, work deliberate.ProblemPortfolioV1) {
 			assertDirectChosenJourney(t, root, installed, path, before, brief, work, ctx)
-			if frames := sink.snapshot(); len(frames) != 0 {
-				t.Fatalf("all bound manufactured progress for call activity: %q", frames)
+			count := len(work.Problems)
+			problem, answer := "Problems", "answers"
+			if count == 1 {
+				problem, answer = "Problem", "answer"
+			}
+			want := fmt.Sprintf("Options input recorded · %d %s bound by your %s\nPlanning brief ready\n", count, problem, answer)
+			if frames := strings.Join(sink.snapshot(), ""); frames != want {
+				t.Fatalf("all bound manufactured activity or omitted its actual handoff: %q want %q", frames, want)
 			}
 		}})
 	})

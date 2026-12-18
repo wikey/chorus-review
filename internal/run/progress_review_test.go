@@ -94,8 +94,8 @@ func assertReviewProgressOrder(t *testing.T, sink *reviewProgressCapture, roster
 		}
 		k++
 	}
-	if len(frames)-k != len(settled) {
-		t.Fatalf("settlement count: %q want %v", frames, settled)
+	if len(frames)-k != len(settled)+2 || frames[len(frames)-2] != "\n" || frames[len(frames)-1] != fmt.Sprintf("Review complete · responses accepted for %d of %d roles\n", len(settled), len(roster)) {
+		t.Fatalf("settlement count or durable close: %q want %v", frames, settled)
 	}
 	for i, role := range settled {
 		want := fmt.Sprintf("%d/%d settled · %s — response accepted\n", i+1, len(roster), expectedReviewTestLabel(role))

@@ -12,6 +12,7 @@ import (
 
 	"github.com/wikey/chorus-review/internal/bundle"
 	"github.com/wikey/chorus-review/internal/inference"
+	"github.com/wikey/chorus-review/internal/progress"
 	"github.com/wikey/chorus-review/internal/request"
 	"github.com/wikey/chorus-review/internal/responsecontract"
 	"github.com/wikey/chorus-review/internal/store"
@@ -159,8 +160,8 @@ func testNativeOnwardPublisherForMode057(t *testing.T, catalogOwner bool, pinned
 		}
 	}
 	attached, err := resultForState("sing", r, dir, stateFromReducedRunLogV2(p.state), nil, false, p.state)
-	if err != nil || attached.NativeRecovery == nil {
-		t.Fatalf("attached view omitted the native choice: %v", err)
+	if err != nil || attached.NativeRecovery == nil || attached.AttachedBoundary.Kind != progress.Waiting || attached.AttachedBoundary.Decision != progress.OnwardOverlap {
+		t.Fatalf("attached view omitted the exact native choice: %v", err)
 	}
 	if err := w.Close(); err != nil {
 		t.Fatal(err)

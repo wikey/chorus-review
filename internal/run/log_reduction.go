@@ -28,6 +28,7 @@ type ReducedRunLog struct {
 	// run keeps its earlier captured graph.
 	CapturedGraphIdentity                    string
 	Terminal                                 *ArtifactRef
+	TerminalDisposition                      string `json:"-"`
 	RootCaptureRef                           *store.ContentRef
 	ConfigurationRefs                        []store.ContentRef
 	Configuration                            ConfigurationState
@@ -1340,7 +1341,8 @@ func reduceRevisionRecorded(state *ReducedRunLog, e store.RunLogEntryV2) error {
 }
 
 func reduceRunTerminal(state *ReducedRunLog, e store.RunLogEntryV2) error {
-	if _, err := factString(e, "disposition", false); err != nil {
+	disposition, err := factString(e, "disposition", false)
+	if err != nil {
 		return err
 	}
 	status, err := factString(e, "run_status", false)
@@ -1378,5 +1380,6 @@ func reduceRunTerminal(state *ReducedRunLog, e store.RunLogEntryV2) error {
 		return errors.New("blocked root terminal requires one complete failed Review step")
 	}
 	state.Status, state.NextStepRef = status, nil
+	state.TerminalDisposition = disposition
 	return nil
 }

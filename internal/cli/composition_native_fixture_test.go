@@ -1916,6 +1916,8 @@ func TestAttachedUninterruptedSafety(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		assertProgressNativePendingPair(t, j.path, "Onward overlap", "native_onward_overlap")
+		assertOnlyRetry()
 		_, diagnostic, err := cueAnswer(j, "stale-onward", map[string]any{
 			"response_schema": "chorus-review.onward-overlap-response.v1", "action": "proceed", "revision": offered.Facts.Revision - 1, "scope_digest": offered.Facts.ScopeDigest,
 		})

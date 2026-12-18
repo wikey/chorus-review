@@ -6,15 +6,17 @@ import (
 	"errors"
 	"flag"
 	"fmt"
-	"github.com/wikey/chorus-review/internal/buildinfo"
-	"github.com/wikey/chorus-review/internal/bundle"
-	"github.com/wikey/chorus-review/internal/catalog"
-	runpkg "github.com/wikey/chorus-review/internal/run"
-	"github.com/wikey/chorus-review/internal/store"
 	"io"
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/wikey/chorus-review/internal/buildinfo"
+	"github.com/wikey/chorus-review/internal/bundle"
+	"github.com/wikey/chorus-review/internal/catalog"
+	"github.com/wikey/chorus-review/internal/progress"
+	runpkg "github.com/wikey/chorus-review/internal/run"
+	"github.com/wikey/chorus-review/internal/store"
 )
 
 // Run dispatches one public command, writes only through the supplied streams,
@@ -244,7 +246,7 @@ func (h Handler) runSing(ctx context.Context, args []string, stdout, stderr io.W
 			}
 			return emitServiceFailure("sing", "sing_failed", stdout, stderr, result, err)
 		}
-		return emitSuccess(result, stdout, stderr)
+		return emitSuccess(ctx, result, stdout, stderr)
 	}
 	if profile.count != 1 || focus.count != 1 || reviewBundle.count != 1 || catalogSelection.count > 1 || profile.value == "" || focus.value == "" || reviewBundle.value == "" {
 		fmt.Fprintln(stderr, "initial sing requires exactly one --profile, --focus, and --review-bundle and at most one --catalog fixture")
@@ -276,7 +278,7 @@ func (h Handler) runSing(ctx context.Context, args []string, stdout, stderr io.W
 		}
 		return emitServiceFailure("sing", "sing_failed", stdout, stderr, result, err)
 	}
-	return emitSuccess(result, stdout, stderr)
+	return emitSuccess(ctx, result, stdout, stderr)
 }
 func emitSingFailure(stdout, stderr io.Writer, cause error) int {
 	return emitCommandFailure("sing", "sing_failed", stdout, stderr, cause)
@@ -299,12 +301,23 @@ func emitServiceFailure(command, code string, stdout, stderr io.Writer, result r
 	}
 	return 1
 }
-func emitSuccess(result runpkg.SingResult, stdout, stderr io.Writer) int {
+func emitSuccess(ctx context.Context, result runpkg.SingResult, stdout, stderr io.Writer) int {
+	display := runpkg.AttachedProgress(ctx)
+	boundary := result.AttachedBoundary
+	if result.Interrupted || result.Outcome != "succeeded" {
+		boundary = progress.Milestone{}
+	}
 	if result.Outcome == "failed" && result.FailureDiagnostic != "" {
 		fmt.Fprintf(stderr, "%s: %s\n", result.Command, result.FailureDiagnostic)
 	}
 	writeWarnings(stderr, result.Warnings)
 	if result.NativeRecovery != nil {
+		if boundary.Kind == progress.Waiting && result.NativeRecovery.Disclosure != nil {
+			// The safety disclosure keeps its original place relative to baseline
+			// warnings and report publication; its wait must precede it.
+			display.Mark(boundary)
+			boundary = progress.Milestone{}
+		}
 		var text strings.Builder
 		result.NativeRecovery.WriteHuman(&text)
 		fmt.Fprint(stderr, text.String())
@@ -320,6 +333,9 @@ func emitSuccess(result runpkg.SingResult, stdout, stderr io.Writer) int {
 	}
 	if result.Outcome != "succeeded" {
 		return 1
+	}
+	if result.Report != nil {
+		display.Mark(boundary)
 	}
 	return 0
 }
@@ -362,7 +378,7 @@ func (h Handler) runCue(ctx context.Context, args []string, stdout, stderr io.Wr
 		}
 		return emitServiceFailure("cue", "cue_failed", stdout, stderr, result, err)
 	}
-	return emitSuccess(result, stdout, stderr)
+	return emitSuccess(ctx, result, stdout, stderr)
 }
 func runListen(args []string, stdout, stderr io.Writer) int {
 	if hasSingleDashFlag(args, "format") {

@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/wikey/chorus-review/internal/deliberate"
+	"github.com/wikey/chorus-review/internal/progress"
 	"github.com/wikey/chorus-review/internal/responsecontract"
 	"github.com/wikey/chorus-review/internal/store"
 	productschema "github.com/wikey/chorus-review/schemas"
@@ -28,8 +29,10 @@ func TestChosenAnswersAllBoundOptionsJourney(t *testing.T) {
 			}
 			body := map[string]any{"response_schema": deliberate.ProblemOptionsInputResponseV2Schema, "framing_output_ref": brief.FramingOutputRef, "action": "authorize_complete_options_input", "portfolio": work, "inputs": []any{}, "chosen_answers": []any{}}
 			file := writeStructuredCue(t, root, "066-zero-build.yaml", brief.InteractionRef, body)
-			if wire, err := parallelFixtureCLI(t.Context(), installed, "cue", path, "--answer", file); err != nil {
-				t.Fatalf("zero-build refusal: %s %v", wire, err)
+			sink := newReviewProgressCapture()
+			result, err := (Service{}).Cue(attachReviewProgressCapture(t.Context(), sink), CueInput{RunPath: path, AnswerPath: file})
+			if err != nil || result.AttachedBoundary.Kind != progress.NoBuild || result.PendingInteraction != nil || len(sink.snapshot()) != 0 {
+				t.Fatalf("zero-build transition misclassified or invented Options work: %+v %v %q", result, err, sink.snapshot())
 			}
 			state := readRunState(t, path)
 			reader := mustReader(t, path)
@@ -54,8 +57,9 @@ func assertDirectChosenJourney(t *testing.T, root, installed, path string, befor
 	}
 	file := writeStructuredCue(t, root, "066-all-bound.yaml", presented.InteractionRef, map[string]any{"response_schema": deliberate.ProblemOptionsInputResponseV2Schema, "framing_output_ref": presented.FramingOutputRef, "action": "authorize_selected_refinement", "base_ref": presented.PresentedWorkRef, "inputs": []any{}, "chosen_answers": list})
 	if observed != nil {
-		if _, err := (Service{}).Cue(observed, CueInput{RunPath: path, AnswerPath: file}); err != nil {
-			t.Fatalf("observed all-bound cue was refused: %v", err)
+		result, err := (Service{}).Cue(observed, CueInput{RunPath: path, AnswerPath: file})
+		if err != nil || result.PendingInteraction == nil || result.AttachedBoundary.Kind != progress.Waiting || result.AttachedBoundary.Decision != progress.ImplementationReport {
+			t.Fatalf("all-bound did not yield its actual Report boundary: %+v %v", result, err)
 		}
 	} else if wire, err := parallelFixtureCLI(t.Context(), installed, "cue", path, "--answer", file); err != nil {
 		t.Fatalf("all-bound cue was refused: %s %v", wire, err)

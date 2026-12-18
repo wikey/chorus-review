@@ -5,6 +5,7 @@ import (
 	"errors"
 
 	"github.com/wikey/chorus-review/internal/deliberate"
+	"github.com/wikey/chorus-review/internal/progress"
 	"github.com/wikey/chorus-review/internal/store"
 )
 
@@ -52,6 +53,7 @@ func (optionsInputRecordedBindingV8) locateOperator(reader *store.Store, state S
 		if _, published := publishedOperatorOutput(position, operatorOutputSlot{ArtifactType: deliberate.ImplementationBriefV4}); published {
 			position.OutputTypes = []string{problemPortfolioArtifactV1, optionsFrameV2, problemOptionsOutcomeV1, deliberate.ImplementationBriefV4}
 			position.FinishOutcome = "brief_ready"
+			position.ClosureProgress = progress.Milestone{Kind: progress.BriefReady}
 			return position, nil
 		}
 	}
@@ -65,11 +67,15 @@ func (optionsInputRecordedBindingV8) locateOperator(reader *store.Store, state S
 	}
 	position.OutputTypes = append(position.OutputTypes, optionsFrameV2, problemOptionsOutcomeV1)
 	position.FinishOutcome = "completed"
+	if action != "stop" {
+		position.InputProgress = progress.Milestone{Kind: progress.OptionsInput, Open: len(value.Inputs), Bound: len(value.ChosenAnswers)}
+	}
 	if len(value.Inputs) == 0 {
 		position.FinishOutcome = "no_build"
 		if log.CapturedGraphIdentity == RunChosenAnswersGraphIdentityV1 && len(value.ChosenAnswers) != 0 {
 			position.OutputTypes = append(position.OutputTypes, deliberate.ImplementationBriefV4)
 			position.FinishOutcome = "brief_ready"
+			position.ClosureProgress = progress.Milestone{Kind: progress.BriefReady}
 		}
 	}
 	if action == "stop" {

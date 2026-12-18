@@ -7,8 +7,10 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 
+	"github.com/wikey/chorus-review/internal/progress"
 	"github.com/wikey/chorus-review/internal/store"
 )
 
@@ -277,6 +279,46 @@ func TestReviewCompletionJourneyPublishesRecordWithoutOperatorTurn(t *testing.T)
 	again, err := executeReviewCompletionGraph(t, path)
 	if err != nil || again.Kind != StageTerminal || !bytes.Equal(before, reviewCompletionManagedBytes(t, path)) {
 		t.Fatalf("completed journey re-entry changed the run: kind=%v err=%v", again.Kind, err)
+	}
+}
+
+func TestProgressReviewClosureNotArtifactAndNotReplayed(t *testing.T) {
+	path, _, _ := reviewCompletionJourneyFixture(t)
+	base, err := (Service{}).Continue(t.Context(), path)
+	if err != nil || base.Status == nil || *base.Status != "terminal" {
+		t.Fatalf("did not build the original complete Review: %+v %v", base, err)
+	}
+	cutReviewCompletionLog(t, path, "stage_finished", reviewCompletionStepRef, "")
+	before := reviewCompletionLog(t, path).State
+	if owner := before.Steps[reviewCompletionStepRef]; owner.Status != "open" || len(owner.Outputs) != 1 || owner.Outputs[0].ArtifactType != ReviewCompletionArtifactV1 {
+		t.Fatalf("test needs a real published record with unfinished closure: %+v", owner)
+	}
+	fault := fmt.Errorf("synthetic preclosure refusal")
+	prior := reviewProgressAppendTestFault
+	t.Cleanup(func() { reviewProgressAppendTestFault = prior })
+	reviewProgressAppendTestFault = func(e store.RunLogEntryV2) error {
+		if e.Kind == "stage_finished" && e.StepRef != nil && *e.StepRef == reviewCompletionStepRef {
+			return fault
+		}
+		return nil
+	}
+	sink := newReviewProgressCapture()
+	if _, err := (Service{}).Continue(attachReviewProgressCapture(t.Context(), sink), path); err == nil || !strings.Contains(err.Error(), fault.Error()) || len(sink.snapshot()) != 0 {
+		t.Fatalf("artifact-only prefix announced completion: %v %q", err, sink.snapshot())
+	}
+	reviewProgressAppendTestFault = prior
+	sink = newReviewProgressCapture()
+	completed, err := (Service{}).Continue(attachReviewProgressCapture(t.Context(), sink), path)
+	if err != nil || completed.AttachedBoundary.Kind != progress.RunComplete || strings.Count(strings.Join(sink.snapshot(), ""), "Review complete · ") != 1 {
+		t.Fatalf("repair did not observe newly durable closure exactly once: %+v %v %q", completed, err, sink.snapshot())
+	}
+	after := reviewCompletionLog(t, path).State
+	if owner := after.Steps[reviewCompletionStepRef]; owner.Status != "closed" || !reflect.DeepEqual(owner.Outputs, before.Steps[reviewCompletionStepRef].Outputs) || len(after.Attempts) != len(before.Attempts) {
+		t.Fatal("repair did not preserve original evidence and calls")
+	}
+	sink = newReviewProgressCapture()
+	if _, err := (Service{}).Continue(attachReviewProgressCapture(t.Context(), sink), path); err != nil || len(sink.snapshot()) != 0 {
+		t.Fatalf("reopened closure replayed a milestone: %v %q", err, sink.snapshot())
 	}
 }
 

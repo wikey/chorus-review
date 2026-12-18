@@ -360,9 +360,14 @@ func TestFallbackJourneyLaunchRefusedAdvances(t *testing.T) {
 	requireLegacyAutomaticFallback(t)
 	root := t.TempDir()
 	selection := fallbackSelection(t, root, buildFixture(t), "launch-refused", 1)
-	result, err := (Service{}).Sing(context.Background(), newCurrentReviewFixture(t, filepath.Join(root, "storage"), selection).Input)
+	sink := newReviewProgressCapture()
+	result, err := (Service{}).Sing(attachReviewProgressCapture(t.Context(), sink), newCurrentReviewFixture(t, filepath.Join(root, "storage"), selection).Input)
 	if err != nil {
 		t.Fatal(err)
+	}
+	frames := strings.Join(sink.snapshot(), "")
+	if !strings.Contains(frames, "Review · Configured fallback · 1 call planned\n") || strings.Count(frames, "Review complete · ") != 1 || !strings.HasSuffix(frames, "Review complete · responses accepted for 1 of 1 role\n") {
+		t.Fatalf("successful fallback did not newly close Review in the same invocation: %q", frames)
 	}
 	state := readRunState(t, *result.Run)
 	attempts := roleAttempts(t, *result.Run)
