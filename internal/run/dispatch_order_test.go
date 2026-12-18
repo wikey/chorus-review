@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 	"syscall"
@@ -39,7 +40,9 @@ func TestReviewExplicitOnePolicyIsCompletionOrdered(t *testing.T) {
 	}
 	selection.Profile.ReviewChorus.MaxParallelCalls = 1
 	selection.Profile.FramingChorus, selection.Profile.OptionsChorus, selection.Deliberation = nil, nil, nil
-	initial, err := (Service{}).Sing(context.Background(), newCurrentReviewFixture(t, filepath.Join(root, "storage"), selection).Input)
+	sink := newReviewProgressCapture()
+	ctx := attachReviewProgressCapture(context.Background(), sink)
+	initial, err := (Service{}).Sing(ctx, newCurrentReviewFixture(t, filepath.Join(root, "storage"), selection).Input)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -53,6 +56,7 @@ func TestReviewExplicitOnePolicyIsCompletionOrdered(t *testing.T) {
 		expected = append(expected, "start review "+role, "finish review "+role)
 	}
 	assertFixtureCompletionOrder(t, guardDir, expected)
+	assertReviewProgressOrder(t, sink, roles, roles)
 }
 
 func TestDownstreamExplicitOneIsCompletionOrdered(t *testing.T) {
@@ -901,7 +905,10 @@ func TestReviewOffsetCancellationResumesOriginalSelectionHoles(t *testing.T) {
 	}
 	input := newCurrentReviewFixture(t, filepath.Join(root, "storage"), selection).Input
 	journey := &heldFramingJourney{dir: dir}
-	startHeldCommand(journey, func(ctx context.Context) (SingResult, error) { return (Service{}).Sing(ctx, input) })
+	sink := newReviewProgressCapture()
+	startHeldCommand(journey, func(ctx context.Context) (SingResult, error) {
+		return (Service{}).Sing(attachReviewProgressCapture(ctx, sink), input)
+	})
 	t.Cleanup(func() {
 		journey.cancel()
 		if !journey.consumed {
@@ -923,6 +930,27 @@ func TestReviewOffsetCancellationResumesOriginalSelectionHoles(t *testing.T) {
 		t.Fatal("offset cancellation launched a waiting follower")
 	}
 	before := readRunState(t, journey.run)
+	var settlements []string
+	frames := sink.snapshot()
+	for _, line := range frames {
+		if strings.Contains(line, " settled · ") {
+			settlements = append(settlements, line)
+		}
+	}
+	var want []string
+	for _, item := range reviewStep(&before).Attempts {
+		if item.ArtifactType != ReviewAttemptArtifactV3 {
+			continue
+		}
+		attempt, err := readJSON[reviewAttemptWire](mustReader(t, journey.run), item.Content)
+		if err != nil || attempt.Role != selection.Roles[0].Role.RoleID || attempt.ParseStatus == "parsed" || len(want) != 0 {
+			t.Fatalf("unexpected captured result after cancellation: role=%q err=%v", attempt.Role, err)
+		}
+		want = []string{"1/6 settled · Systems Architect — no response admitted\n"}
+	}
+	if len(frames) == 0 || frames[0] != "Review · 6 calls planned\n" || !slices.Equal(settlements, want) {
+		t.Fatalf("cancelled wave displayed facts other than the authorized plan and any admitted leader result: %q want %q", frames, want)
+	}
 	interruptedPair := captureStoredReplayBoundary(t, journey.run, "Service.Continue", "review-interrupted/before-continuation")
 	inputs, _ := json.Marshal(reviewStep(&before).Inputs)
 	if err := os.WriteFile(filepath.Join(dir, "release-all"), nil, 0600); err != nil {
@@ -1046,6 +1074,11 @@ func beginHeldReview(t *testing.T, limit int, cooperative ...bool) *heldFramingJ
 // decision surface's reachability belongs to the S3 recovery slice.
 func beginHeldReviewFallback(t *testing.T, limit int, fallback bool, cooperative ...bool) *heldFramingJourney {
 	t.Helper()
+	return beginHeldReviewFixture(t, limit, fallback, nil, nil, cooperative...)
+}
+
+func beginHeldReviewFixture(t *testing.T, limit int, fallback bool, prepare func(*catalog.Prepared), wrap func(context.Context) context.Context, cooperative ...bool) *heldFramingJourney {
+	t.Helper()
 	root := os.Getenv("CHORUS_SC006_TRACE_ROOT")
 	if root == "" {
 		root = t.TempDir()
@@ -1072,6 +1105,9 @@ func beginHeldReviewFallback(t *testing.T, limit int, fallback bool, cooperative
 			}
 		}
 	}
+	if prepare != nil {
+		prepare(&selection)
+	}
 	dir := filepath.Join(root, "review-held")
 	for i, role := range selection.Roles {
 		environment := []string{"CHORUS_FIXTURE_PARALLEL_DIR=" + filepath.Join(dir, role.Role.RoleID)}
@@ -1095,7 +1131,12 @@ func beginHeldReviewFallback(t *testing.T, limit int, fallback bool, cooperative
 	input := fixture.Input
 	materializeTraceCaptureOrigins(t, root, &input, fixture.InputPaths)
 	journey := &heldFramingJourney{dir: dir, roles: reviewRoleOrder(selection)}
-	startHeldCommand(journey, func(ctx context.Context) (SingResult, error) { return (Service{}).Sing(ctx, input) })
+	startHeldCommand(journey, func(ctx context.Context) (SingResult, error) {
+		if wrap != nil {
+			ctx = wrap(ctx)
+		}
+		return (Service{}).Sing(ctx, input)
+	})
 	t.Cleanup(func() {
 		journey.cancel()
 		if !journey.consumed {

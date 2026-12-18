@@ -692,8 +692,11 @@ type parallelContinuationEffects[T any] struct {
 	PlanRef        store.ContentRef
 	Captured       []parallelCapturedContinuation
 	NativeDeferred func(ParallelPlannedCallV1) bool
-	Before         func(ParallelCallPlanV1, ParallelCallBatchV1) error
-	Closed         func(parallelClosedMember[T]) (*parallelCapturedContinuation, error)
+	// AfterPublish consumes invocation-local observations, even when an error
+	// followed a durable fact. It runs after the publication and capacity locks.
+	AfterPublish func()
+	Before       func(ParallelCallPlanV1, ParallelCallBatchV1) error
+	Closed       func(parallelClosedMember[T]) (*parallelCapturedContinuation, error)
 }
 
 // Preparation failures leave closed-peer publication available. A failed
@@ -1019,11 +1022,17 @@ func executeParallelBatches[T any](ctx context.Context, plan ParallelCallPlanV1,
 					if err := capacity.settleScoped(physicalCall(work), result.Call.AssignmentRef, result.native, result.Cleanup, commit); err != nil {
 						fail(err, true)
 					}
+					if commit != nil && effects.AfterPublish != nil {
+						effects.AfterPublish()
+					}
 					continue
 				}
 				if writable {
 					if err := publish(result); err != nil {
 						fail(err, true)
+					}
+					if effects.AfterPublish != nil {
+						effects.AfterPublish()
 					}
 				}
 				if result.Cleanup.State != inference.CleanupActive {

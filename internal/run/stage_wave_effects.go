@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/wikey/chorus-review/internal/inference"
+	"github.com/wikey/chorus-review/internal/progress"
 	"github.com/wikey/chorus-review/internal/request"
 	"github.com/wikey/chorus-review/internal/store"
 )
@@ -25,6 +26,22 @@ type waveCallV8 struct {
 }
 
 func (c waveCallV8) nativePrepared() bool { return c.nativeCatalog || c.nativeRecipe != nil }
+
+type attachedProgressKey struct{}
+
+// WithAttachedProgress supplies the already acquired, invocation-owned renderer.
+// This attachment conveys no run or dispatch authority. Its caller owns Close.
+func WithAttachedProgress(ctx context.Context, session *progress.Session) context.Context {
+	if session == nil {
+		return ctx
+	}
+	return context.WithValue(ctx, attachedProgressKey{}, session)
+}
+
+func attachedProgress(ctx context.Context) *progress.Session {
+	session, _ := ctx.Value(attachedProgressKey{}).(*progress.Session)
+	return session
+}
 
 type wavePresentationSchemas struct {
 	Facts, Response store.ContentRef
@@ -604,8 +621,23 @@ func dispatchCapturedWave(run *waveRun, description OperationDescription, positi
 		return err
 	}
 	step := stepByRef(state, description.StepRef)
+	// The beforeBatch/publishClosed owner is the parallel controller, not the
+	// worker goroutines. Carry only the coordinate for its current root batch.
+	// A descendant uses its own publication and is not part of this count.
+	display := attachedProgress(ctx)
+	if description.StageRef != "review" || position.Plan.Mode != "profile_policy" || retry != nil || onward != nil {
+		display = nil
+	}
+	var observed reviewProgressCohort
+	var whole *progress.PlannedWave
+	if display != nil && len(position.Continuations) == 0 {
+		whole = fullReviewProgressPlan(position, batches, work)
+	}
 	var writerMu sync.Mutex
 	beforeBatch := func(batch ParallelCallBatchV1) error {
+		if whole == nil {
+			observed = reviewProgressCohort{}
+		}
 		filtered := batch
 		filtered.Calls = nil
 		for _, call := range batch.Calls {
@@ -617,10 +649,27 @@ func dispatchCapturedWave(run *waveRun, description OperationDescription, positi
 			return nil
 		}
 		writerMu.Lock()
-		defer writerMu.Unlock()
 		batchRun := *run
 		batchRun.ctx = ctx
-		return publishCapturedWaveBatch(&batchRun, description, position, state, work, filtered, retry)
+		err := publishCapturedWaveBatch(&batchRun, description, position, state, work, filtered, retry)
+		var frame *progress.PlannedWave
+		if err == nil && display != nil {
+			if whole != nil {
+				if observed.id == "" {
+					frame = whole
+				}
+			} else {
+				frame = batchReviewProgressPlan(position.WaveRef, filtered, work)
+			}
+			if frame != nil {
+				observed = reviewProgressCohort{id: frame.Cohort, calls: frame.Calls}
+			}
+		}
+		writerMu.Unlock()
+		if frame != nil {
+			display.Plan(*frame)
+		}
+		return err
 	}
 	var reviewStarts sync.Map
 	var workMu sync.RWMutex
@@ -658,6 +707,9 @@ func dispatchCapturedWave(run *waveRun, description OperationDescription, positi
 		result := executeStage(child, run.reader, call.call, call.envelope, call.wire, call.requestRef)
 		return indexedParallelResult[stageResult]{Call: planned, Launched: result.ClientStarted, Skipped: result.Skipped || (native != nil && !native.binding.Valid()), Value: result, Err: result.Err, Cleanup: result.Cleanup, CleanupDone: result.CleanupDone, native: native}
 	}
+	// The controller consumes the single value immediately after publication
+	// and any native capacity scope check. Workers never access this value.
+	var observation progress.SettledAttempt
 	publishClosed := func(result indexedParallelResult[stageResult]) (publishErr error) {
 		writerMu.Lock()
 		defer writerMu.Unlock()
@@ -698,6 +750,9 @@ func dispatchCapturedWave(run *waveRun, description OperationDescription, positi
 			published, err := publishReviewAttempt(run.writer, run.reader, run.runDir, state, roles, *result.Value.Review, run.service.now())
 			if err == nil {
 				*result.Value.Review = published
+				if display != nil && published.Attempt.AssignmentWaveRef == position.WaveRef && published.Attempt.AssignmentRef == result.Call.AssignmentRef {
+					observation = observed.settled(published)
+				}
 			}
 			return err
 		}
@@ -709,6 +764,15 @@ func dispatchCapturedWave(run *waveRun, description OperationDescription, positi
 		defer workMu.RUnlock()
 		return work[planned.AssignmentRef].nativePrepared()
 	}}
+	if display != nil {
+		continuation.AfterPublish = func() {
+			if observation.Cohort != "" {
+				fact := observation
+				observation = progress.SettledAttempt{}
+				display.Settle(fact)
+			}
+		}
+	}
 	if _, supports := description.Wave.(waveContinuationBinding); supports && onward == nil {
 		for _, slot := range position.Continuations {
 			if !containsRef(action.Members, slot.RootAssignment) {
@@ -774,6 +838,86 @@ func dispatchCapturedWave(run *waveRun, description OperationDescription, positi
 	}
 	_, err = executeParallelBatches(ctx, *position.Plan, batches, beforeBatch, execute, publishClosed, continuation)
 	return err
+}
+
+type reviewProgressCohort struct {
+	id    string
+	calls int
+}
+
+func (p reviewProgressCohort) settled(result attemptResult) progress.SettledAttempt {
+	outcome := progress.NotAdmitted
+	if result.AdmissionOutcome == "accepted" {
+		outcome = progress.Accepted
+	}
+	a := result.Attempt
+	return progress.SettledAttempt{Cohort: p.id, Assignment: a.AssignmentRef.BlobRef, Attempt: a.AttemptRef, Denominator: p.calls, Role: progressRoleLabel(a.Role), Outcome: outcome}
+}
+
+// The captured catalog carries role IDs rather than separate display labels.
+// Use fixed spellings for the built-ins and the admitted ID for custom roles.
+func progressRoleLabel(id string) string {
+	switch id {
+	case "systems_architect":
+		return "Systems Architect"
+	case "product_manager":
+		return "Product Manager"
+	case "documentation_writer":
+		return "Documentation Writer"
+	case "qa_contracts_engineer":
+		return "QA Contracts Engineer"
+	case "runtime_reliability_engineer":
+		return "Runtime Reliability Engineer"
+	case "radical_pragmatist":
+		return "Radical Pragmatist"
+	case "security_researcher":
+		return "Security Researcher"
+	case "engineering_manager":
+		return "Engineering Manager"
+	case "generalist":
+		return "Generalist"
+	}
+	return id
+}
+
+func fullReviewProgressPlan(position wavePosition, selected []ParallelCallBatchV1, work map[store.ContentRef]waveCallV8) *progress.PlannedWave {
+	if len(selected) != len(position.Plan.Batches) {
+		return nil
+	}
+	plan := progress.PlannedWave{Cohort: position.WaveRef.BlobRef, Family: progress.Review}
+	for idx, batch := range selected {
+		original := position.Plan.Batches[idx]
+		// selectParallelBatches can only remove calls; equal positions and sizes
+		// establish the whole authorized root plan without scanning the suffix.
+		if batch.BatchIndex != original.BatchIndex || len(batch.Calls) != len(original.Calls) {
+			return nil
+		}
+		for i := range min(len(batch.Calls), max(0, progress.MaxRoster-plan.Calls)) {
+			call := work[batch.Calls[i].AssignmentRef].Review
+			if call == nil {
+				return nil
+			}
+			plan.Roster[plan.Calls+i] = progress.Member{Role: progressRoleLabel(call.Role.RoleID), Target: call.Target.TargetRef}
+		}
+		plan.Calls += len(batch.Calls)
+	}
+	if plan.Calls == 0 || plan.Calls != len(work) {
+		return nil
+	}
+	plan.RosterSize = plan.Calls
+	return &plan
+}
+
+func batchReviewProgressPlan(wave store.ContentRef, batch ParallelCallBatchV1, work map[store.ContentRef]waveCallV8) *progress.PlannedWave {
+	plan := progress.PlannedWave{Cohort: fmt.Sprintf("%s/batch/%d", wave.BlobRef, batch.BatchIndex), Family: progress.Review, Batch: true, Calls: len(batch.Calls), RosterSize: len(batch.Calls)}
+	for i := range min(len(batch.Calls), progress.MaxRoster) {
+		call := work[batch.Calls[i].AssignmentRef].Review
+		if call == nil {
+			return nil
+		}
+		plan.Roster[i] = progress.Member{Role: progressRoleLabel(call.Role.RoleID), Target: call.Target.TargetRef}
+	}
+	return &plan
 }
 
 func waveCallAttemptID(call waveCallV8) string {

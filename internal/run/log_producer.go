@@ -96,7 +96,15 @@ func (producer *runLogProducer) checkAppendCleanup(entry store.RunLogEntryV2) er
 	return nil
 }
 
+// Set only by serial fault-injection tests of Review publication.
+var reviewProgressAppendTestFault func(store.RunLogEntryV2) error
+
 func (producer *runLogProducer) appendChecked(writer *store.RunWriter, entry store.RunLogEntryV2) error {
+	if reviewProgressAppendTestFault != nil {
+		if err := reviewProgressAppendTestFault(entry); err != nil {
+			return err
+		}
+	}
 	var admitted ReducedRunLog
 	_, err := writer.AppendRunLogV2(entry, nil, func(candidate store.RunLogEntryV2) error {
 		admitted = cloneReducedLog(producer.state)
