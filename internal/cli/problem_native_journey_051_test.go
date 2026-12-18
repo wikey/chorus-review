@@ -11,6 +11,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -78,8 +79,18 @@ func Test051NativeProblemOptionsJourney(t *testing.T) {
 			}
 			configPath := installUserConfig(t, root, directCatalogYAML("/forbidden/external-client", []string{"generalist-primary"}))
 			fixtureErrors := 0
+			var observeZeroCallAnswer bool
+			var observedZeroCall progressBaselineCapture
 			command := func(argv ...string) map[string]any {
 				t.Helper()
+				if observeZeroCallAnswer && argv[0] == "cue" {
+					if runtime.GOOS == "linux" {
+						observedZeroCall = spawnProgressJourneyCLI(t, binary, argv...)
+					} else {
+						observedZeroCall, _ = captureBoundaryProgress(t.Context(), argv, true, nil)
+					}
+					return decodeResult(t, []byte(observedZeroCall.Stdout))
+				}
 				var out, errors bytes.Buffer
 				cmd := exec.CommandContext(context.Background(), binary, argv...)
 				cmd.Stdout = &out
@@ -716,7 +727,13 @@ func Test051NativeProblemOptionsJourney(t *testing.T) {
 							t.Fatalf("bundled operator display omitted a notice: %s %v", wire, err)
 						}
 						chosen := deliberate.ChosenProblemAnswerV2{Problem: authored, Solution: deliberate.OptionSolutionV3{Title: "Verify the selected plan correction", Approach: "Check the observed result against an independently fixed expectation.", ImplementationCommitments: []string{"Record the independently fixed result before running the fixture."}, VerificationExpectations: []string{"Compare the result with the fixed expectation."}, Tradeoffs: []string{}, ResidualRisks: []string{}, SourceRefs: []string{"selected-problem", "original-counsel-1"}}}
+						observeZeroCallAnswer = true
 						answer(fmt.Sprintf("native051-%02d", i), map[string]any{"response_schema": deliberate.ProblemOptionsInputResponseV2Schema, "framing_output_ref": brief["framing_output_ref"], "action": "authorize_selected_refinement", "base_ref": brief["presented_work_ref"], "inputs": []any{}, "chosen_answers": []deliberate.ChosenProblemAnswerV2{chosen}})
+						observeZeroCallAnswer = false
+						assertWaitingProgressWire(t, observedZeroCall, path, "cue")
+						if observedZeroCall.Stderr != "Options input recorded · 1 Problem bound by your answer\nPlanning brief ready\nWaiting for your decision · Implementation Report\n" {
+							t.Fatalf("all-bound path must show only its admitted handoff: %q", observedZeroCall.Stderr)
+						}
 						continue
 					}
 					if tc.variant == "stop" {
@@ -741,7 +758,13 @@ func Test051NativeProblemOptionsJourney(t *testing.T) {
 						problem.Disposition, problem.DispositionRationale, problem.Instructions = "defer", "The operator defers this test-owned harness implementation.", nil
 						portfolio.Problems = []deliberate.ProblemV1{problem}
 						portfolio.Strategy, portfolio.ProblemCountRationale = "Retain the evidence goal and defer its harness implementation.", "One deferred Problem retains the selected findings."
-						answer(fmt.Sprintf("native051-%02d", i), map[string]any{"response_schema": "chorus-review.problem-options-input-response.v2", "framing_output_ref": brief["framing_output_ref"], "action": "authorize_complete_options_input", "portfolio": portfolio, "inputs": []any{}, "preparation": "manual"})
+						observeZeroCallAnswer = true
+						returned := answer(fmt.Sprintf("native051-%02d", i), map[string]any{"response_schema": "chorus-review.problem-options-input-response.v2", "framing_output_ref": brief["framing_output_ref"], "action": "authorize_complete_options_input", "portfolio": portfolio, "inputs": []any{}, "preparation": "manual"})
+						observeZeroCallAnswer = false
+						validateCLIJSON(t, "../../schemas/command-result-v2.schema.json", []byte(observedZeroCall.Stdout))
+						if observedZeroCall.Exit != 0 || !strings.HasSuffix(observedZeroCall.Stdout, "}\n") || returned["pending_interaction"] != nil || returned["status"] != "terminal" || observedZeroCall.Stderr != "No build work selected · run complete\n" {
+							t.Fatalf("no-build path must not depict an Options wave or Report wait: %+v", observedZeroCall)
+						}
 						continue
 					}
 					submitted = deliberate.ProblemOptionsInputV1{Problem: problem, Guidance: journey051Guidance(problem.ProblemRef), Exclusions: journey051Exclusions(problem.ProblemRef)}

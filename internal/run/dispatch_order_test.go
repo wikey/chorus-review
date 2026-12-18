@@ -56,7 +56,7 @@ func TestReviewExplicitOnePolicyIsCompletionOrdered(t *testing.T) {
 		expected = append(expected, "start review "+role, "finish review "+role)
 	}
 	assertFixtureCompletionOrder(t, guardDir, expected)
-	assertReviewProgressOrder(t, sink, roles, roles)
+	assertReviewProgressOrder(t, sink.snapshot(), roles, roles, "ordered")
 }
 
 func TestDownstreamExplicitOneIsCompletionOrdered(t *testing.T) {
@@ -143,6 +143,7 @@ type heldFramingOutcome struct {
 }
 type heldFramingJourney struct {
 	dir, run string
+	binary   string
 	roles    []string
 	tasks    []string
 	cancel   context.CancelFunc
@@ -1113,6 +1114,16 @@ func beginHeldReviewFallback(t *testing.T, limit int, fallback bool, cooperative
 
 func beginHeldReviewFixture(t *testing.T, limit int, fallback bool, prepare func(*catalog.Prepared), wrap func(context.Context) context.Context, cooperative ...bool) *heldFramingJourney {
 	t.Helper()
+	return beginHeldReviewOnPort(t, limit, fallback, prepare, func(ctx context.Context, input SingInput) (SingResult, error) {
+		if wrap != nil {
+			ctx = wrap(ctx)
+		}
+		return (Service{}).Sing(ctx, input)
+	}, cooperative...)
+}
+
+func beginHeldReviewOnPort(t *testing.T, limit int, fallback bool, prepare func(*catalog.Prepared), invoke func(context.Context, SingInput) (SingResult, error), cooperative ...bool) *heldFramingJourney {
+	t.Helper()
 	root := os.Getenv("CHORUS_SC006_TRACE_ROOT")
 	if root == "" {
 		root = t.TempDir()
@@ -1164,13 +1175,8 @@ func beginHeldReviewFixture(t *testing.T, limit int, fallback bool, prepare func
 	fixture := newCurrentReviewFixture(t, filepath.Join(root, "storage"), selection)
 	input := fixture.Input
 	materializeTraceCaptureOrigins(t, root, &input, fixture.InputPaths)
-	journey := &heldFramingJourney{dir: dir, roles: reviewRoleOrder(selection)}
-	startHeldCommand(journey, func(ctx context.Context) (SingResult, error) {
-		if wrap != nil {
-			ctx = wrap(ctx)
-		}
-		return (Service{}).Sing(ctx, input)
-	})
+	journey := &heldFramingJourney{dir: dir, binary: input.ExecutablePath, roles: reviewRoleOrder(selection)}
+	startHeldCommand(journey, func(ctx context.Context) (SingResult, error) { return invoke(ctx, input) })
 	t.Cleanup(func() {
 		journey.cancel()
 		if !journey.consumed {

@@ -15,6 +15,9 @@ func TestSingResultV2DoesNotPublishStateCache(t *testing.T) {
 		t.Fatalf("fixture sing: %d %s", code, diag.String())
 	}
 	validateCLIJSON(t, "../../schemas/command-result-v2.schema.json", out.Bytes())
+	if !bytes.HasSuffix(out.Bytes(), []byte("}\n")) {
+		t.Fatalf("command result lost exact LF framing: %q", out.Bytes())
+	}
 	result := decodeResult(t, out.Bytes())
 	if result["schema_version"] != "chorus-review.command-result.v2" {
 		t.Fatalf("stale command result schema: %v", result["schema_version"])
@@ -44,5 +47,10 @@ func TestSingResultV2DoesNotPublishStateCache(t *testing.T) {
 	}
 	if _, ok := failed["state"]; ok {
 		t.Fatal("failed cue exposed removed state member")
+	}
+	out.Reset()
+	diag.Reset()
+	if code := Run(context.Background(), []string{"cue", "--answer", filepath.Join(root, "must-not-read.json")}, &out, &diag); code != 2 || out.Len() != 0 || diag.String() != "cue requires one run path before --answer\n" {
+		t.Fatalf("usage error crossed into result/progress or changed exact diagnostic: %d %q %q", code, out.Bytes(), diag.Bytes())
 	}
 }

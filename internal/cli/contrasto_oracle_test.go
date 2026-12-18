@@ -141,23 +141,32 @@ profiles:
 	}
 	activateInstalledTestBundle(t)
 	reviewBundle := writeManagedFixtureReviewBundle(t, root)
-	var stdout, stderr bytes.Buffer
-	code := Run(context.Background(), []string{"sing", "--profile", "custom-fallback", "--focus", "implementation-readiness", "--review-bundle", reviewBundle}, &stdout, &stderr)
+	observed, _ := captureBoundaryProgress(t.Context(), []string{"sing", "--profile", "custom-fallback", "--focus", "implementation-readiness", "--review-bundle", reviewBundle}, true, nil)
 	if runtime.GOOS == "darwin" {
-		assertNativeFallbackRemainsGated(t, code, stdout.Bytes(), stderr.String(), launchCounter)
+		assertNativeFallbackRemainsGated(t, observed.Exit, []byte(observed.Stdout), observed.Stderr, launchCounter)
 		return
 	}
-	if code != 0 {
-		t.Fatalf("fallback code=%d stdout=%q stderr=%q", code, stdout.String(), stderr.String())
+	const fallbackProgress = "Implementation Readiness · custom-fallback\n\n" +
+		"Review · 1 call planned\n  reviewer — fallback-primary\n\n" +
+		"1/1 settled · reviewer — no response admitted\n\n" +
+		"Review · Configured fallback · 1 call planned\n  reviewer — fallback-secondary\n" +
+		"1/1 settled · reviewer — response accepted\n\n" +
+		"Review complete · responses accepted for 1 of 1 role\nRun complete\n"
+	if observed.Exit != 0 || observed.Stderr != fallbackProgress || !strings.HasSuffix(observed.Stdout, "}\n") {
+		t.Fatalf("fallback streams: %+v want stderr %q", observed, fallbackProgress)
 	}
+	validateCLIJSON(t, "../../schemas/command-result-v2.schema.json", []byte(observed.Stdout))
 	var result struct {
 		Run    string `json:"run"`
 		Status string `json:"status"`
 	}
-	if err := json.Unmarshal(stdout.Bytes(), &result); err != nil || result.Run == "" || result.Status != "terminal" {
-		t.Fatalf("fallback result=%s err=%v", stdout.String(), err)
+	if err := json.Unmarshal([]byte(observed.Stdout), &result); err != nil || result.Run == "" || result.Status != "terminal" {
+		t.Fatalf("fallback result=%s err=%v", observed.Stdout, err)
 	}
 	state := readState(t, result.Run)
+	if state.ReviewControl.CompletedReviewRef == nil || state.ReviewControl.ApprovedReviewRecordRef != nil {
+		t.Fatal("same invocation failed to publish the factual Review closure")
+	}
 	reader, _, err := store.OpenReader(result.Run)
 	if err != nil {
 		t.Fatal(err)

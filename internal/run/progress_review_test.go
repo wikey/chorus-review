@@ -1,14 +1,18 @@
 package run
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"os/exec"
 	"path/filepath"
 	"runtime"
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -75,15 +79,19 @@ func expectedReviewTestLabel(id string) string {
 	return id
 }
 
-func assertReviewProgressOrder(t *testing.T, sink *reviewProgressCapture, roster, settled []string) {
+func assertReviewProgressOrder(t *testing.T, frames, roster, settled []string, commonTarget string) {
 	t.Helper()
-	frames := sink.snapshot()
-	if len(frames) == 0 || frames[0] != fmt.Sprintf("Review · %d calls planned\n", len(roster)) {
-		t.Fatalf("missing authorized Review heading: %q", frames)
+	if len(frames) < 3 || frames[0] != "Implementation Readiness · Contrasto\n" || frames[1] != "\n" || frames[2] != fmt.Sprintf("Review · %d calls planned\n", len(roster)) {
+		t.Fatalf("missing fresh orientation or authorized Review heading: %q", frames)
 	}
-	k := 1
+	k := 3
 	for _, role := range roster[:min(len(roster), 12)] {
-		if k >= len(frames) || !strings.HasPrefix(frames[k], "  "+expectedReviewTestLabel(role)+" — ") {
+		target := commonTarget
+		if target == "" {
+			target = "held-" + strings.ReplaceAll(role, "_", "＿")
+		}
+		want := "  " + expectedReviewTestLabel(role) + " — " + target + "\n"
+		if k >= len(frames) || frames[k] != want {
 			t.Fatalf("roster frame %d should name %s: %q", k, role, frames)
 		}
 		k++
@@ -94,6 +102,10 @@ func assertReviewProgressOrder(t *testing.T, sink *reviewProgressCapture, roster
 		}
 		k++
 	}
+	if k >= len(frames) || frames[k] != "\n" {
+		t.Fatalf("first Review plan did not keep its settlement separator: %q", frames)
+	}
+	k++
 	if len(frames)-k != len(settled)+2 || frames[len(frames)-2] != "\n" || frames[len(frames)-1] != fmt.Sprintf("Review complete · responses accepted for %d of %d roles\n", len(settled), len(roster)) {
 		t.Fatalf("settlement count or durable close: %q want %v", frames, settled)
 	}
@@ -180,10 +192,73 @@ func TestProgressSettlementOrderAndAdmission(t *testing.T) {
 			}
 			assertTerminalReviewSemantics(t, journey)
 			if sink != nil {
-				assertReviewProgressOrder(t, sink, journey.roles, settled)
+				assertReviewProgressOrder(t, sink.snapshot(), journey.roles, settled, "")
 			}
 		})
 	}
+}
+
+// progressCLILines adapts an exec copy goroutine, not the product writer.
+// Tests receive only full lines even when a pipe read splits a frame.
+// The finite fixture emits fewer lines than the capture channel capacity.
+type progressCLILines struct {
+	sink *reviewProgressCapture
+	tail string
+}
+
+func (w *progressCLILines) Write(p []byte) (int, error) {
+	w.tail += string(p)
+	for {
+		line, tail, ok := strings.Cut(w.tail, "\n")
+		if !ok {
+			return len(p), nil
+		}
+		w.tail = tail
+		w.sink.TryFrame(line + "\n")
+	}
+}
+
+func TestPackagedLinuxHeldReviewProgress062(t *testing.T) {
+	if runtime.GOOS != "linux" {
+		t.Skip("a packaged Linux anonymous-pipe witness")
+	}
+	sink := newReviewProgressCapture()
+	stderr := &progressCLILines{sink: sink}
+	var stdout bytes.Buffer
+	journey := beginHeldReviewOnPort(t, 2, false, nil, func(ctx context.Context, input SingInput) (SingResult, error) {
+		sel := input.Selection
+		cmd := exec.CommandContext(ctx, input.ExecutablePath, "sing", "--profile", sel.ProfileID, "--focus", sel.FocusID, "--review-bundle", sel.ReviewBundlePath)
+		cmd.Stdout, cmd.Stderr = &stdout, stderr
+		var result SingResult
+		if err := cmd.Run(); err != nil {
+			return result, err
+		}
+		err := json.Unmarshal(stdout.Bytes(), &result)
+		return result, err
+	})
+	var settled []string
+	for start := 0; start < len(journey.roles); start += 2 {
+		end := min(start+2, len(journey.roles))
+		if starts := waitReviewHeldStarts(t, journey, end); len(starts) != end {
+			t.Fatalf("batch refilled before the held peer finished: %v", starts)
+		}
+		for i := end - 1; i >= start; i-- {
+			role := journey.roles[i]
+			releaseReviewHeld(t, journey, role)
+			settled = append(settled, role)
+			awaitReviewProgress(t, sink, fmt.Sprintf("%d/%d settled · %s — response accepted\n", len(settled), len(journey.roles), expectedReviewTestLabel(role)))
+			if i > start && len(reviewHeldStarts(t, journey)) != end {
+				t.Fatal("observing the peer before releasing the leader changed the launch barrier")
+			}
+		}
+	}
+	assertTerminalReviewSemantics(t, journey)
+	assertPackagedTerminalProgress062(t, stdout.String(), "sing", journey.run)
+	frames := sink.snapshot()
+	if len(frames) == 0 || frames[len(frames)-1] != "Run complete\n" || stderr.tail != "" {
+		t.Fatalf("unexpected final stream: %q tail=%q", frames, stderr.tail)
+	}
+	assertReviewProgressOrder(t, frames[:len(frames)-1], journey.roles, settled, "")
 }
 
 func assertTerminalReviewSemantics(t *testing.T, journey *heldFramingJourney) {
@@ -262,7 +337,10 @@ func TestProgressReviewDurableOutcome(t *testing.T) {
 			if cell.scopeFault && (faultHits != 1 || result.NativeRecovery == nil || result.Status == nil || *result.Status != "terminal") {
 				t.Fatalf("late scope refusal did not reach terminal non-launch recovery: hits=%d result=%+v", faultHits, result)
 			}
-			want := "Review · 1 call planned\n  Generalist — fixture\n1/1 settled · Generalist — " + cell.line + "\n"
+			want := "Implementation Readiness · Aria\n\nReview · 1 call planned\n  Generalist — fixture\n\n1/1 settled · Generalist — " + cell.line + "\n"
+			if cell.scopeFault {
+				want += "\nReview complete · responses accepted for 1 of 1 role\n"
+			}
 			if got := strings.Join(sink.snapshot(), ""); got != want {
 				t.Fatalf("got %q want %q", got, want)
 			}
@@ -289,9 +367,11 @@ func TestProgressReviewFailedAdmissionIsNotDisplayed(t *testing.T) {
 	for _, at := range []string{"attempt_started", "attempt_artifacts_recorded"} {
 		t.Run(at, func(t *testing.T) {
 			failure := errors.New("synthetic Review append refusal")
+			var faultSeen atomic.Bool
 			previous := reviewProgressAppendTestFault
 			reviewProgressAppendTestFault = func(entry store.RunLogEntryV2) error {
 				if entry.Kind == at && entry.StepRef != nil && *entry.StepRef == "review" {
+					faultSeen.Store(true)
 					return failure
 				}
 				return nil
@@ -305,15 +385,29 @@ func TestProgressReviewFailedAdmissionIsNotDisplayed(t *testing.T) {
 				waitReviewHeldStarts(t, journey, wantStarts)
 				releaseReviewHeld(t, journey, journey.roles[1])
 			}
-			if outcome := finishHeld(t, journey); outcome.err == nil || !strings.Contains(outcome.err.Error(), failure.Error()) {
-				t.Fatalf("did not retain original append failure: %v", outcome.err)
+			outcome := finishHeld(t, journey)
+			// The scoped path can return the durable association guard instead
+			// of the injected leaf error; require the actual fault either way.
+			native := runtime.GOOS == "darwin" && runtime.GOARCH == "arm64"
+			nativeGuard := native && at == "attempt_artifacts_recorded" && outcome.err != nil && strings.Contains(outcome.err.Error(), "holds captured artifacts without its recorded association")
+			if !faultSeen.Load() || (!errors.Is(outcome.err, failure) && !nativeGuard && (outcome.err == nil || !strings.Contains(outcome.err.Error(), failure.Error()))) {
+				t.Fatalf("did not retain original append failure or its native guard: %v", outcome.err)
 			}
 			if got := len(reviewHeldStarts(t, journey)); got != wantStarts {
 				t.Fatalf("append failure allowed extra starts: %d want %d", got, wantStarts)
 			}
 			frames := strings.Join(sink.snapshot(), "")
-			if strings.Contains(frames, " settled · ") || (at == "attempt_started" && frames != "") {
-				t.Fatalf("display claimed unadmitted plan or settlement: %q", frames)
+			if strings.Contains(frames, " settled · ") || strings.Contains(frames, "Review complete") {
+				t.Fatalf("display claimed unadmitted settlement or closure: %q", frames)
+			}
+			if at == "attempt_started" {
+				const orient = "Implementation Readiness · Contrasto\n"
+				if !native && frames != orient {
+					t.Fatalf("legacy publication cut displayed an unadmitted plan: %q", frames)
+				}
+				if native && (!strings.HasPrefix(frames, orient+"\nReview · 6 calls planned\n") || len(readRunState(t, journey.run).AssignmentExecution.Waves) != 1) {
+					t.Fatalf("scoped entry refusal did not retain just its prior admitted plan: %q", frames)
+				}
 			}
 			if at == "attempt_artifacts_recorded" {
 				log, err := ReadReducedRunLogV2(mustReader(t, journey.run), journey.run)

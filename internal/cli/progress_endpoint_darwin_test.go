@@ -369,6 +369,13 @@ func TestPackagedDarwinOnwardProgress062(t *testing.T) {
 	}
 }
 
+func TestPackagedDarwinScopedRetryProgress062(t *testing.T) {
+	exerciseProgressRecoveryStreams062(t, true, false, func(t *testing.T, binary string, argv ...string) progressBaselineCapture {
+		master, slave, _ := darwinProgressPTY(t)
+		return runDarwinProgressCLI(t, binary, master, slave, argv...)
+	})
+}
+
 func TestPackagedDarwinProgress062(t *testing.T) {
 	t.Run("native waiting disclosure, quiet, no launch", func(t *testing.T) {
 		argv := append([]string{"sing"}, fixtureArgs(t, t.TempDir(), "malformed")...)

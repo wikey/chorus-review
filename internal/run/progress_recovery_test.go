@@ -4,9 +4,11 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -24,7 +26,8 @@ func TestProgressRecoveryZeroCall(t *testing.T) {
 		root := t.TempDir()
 		selection := contrastoSelection(t, root, buildFixture(t), nil, "")
 		selection.Profile.FramingChorus, selection.Profile.OptionsChorus, selection.Deliberation = nil, nil, nil
-		initial, err := (Service{}).Sing(t.Context(), newCurrentReviewFixture(t, filepath.Join(root, "storage"), selection).Input)
+		fixture := newCurrentReviewFixture(t, filepath.Join(root, "storage"), selection)
+		initial, err := (Service{}).Sing(t.Context(), fixture.Input)
 		if err != nil || initial.Run == nil {
 			t.Fatalf("Review: %+v %v", initial, err)
 		}
@@ -44,16 +47,50 @@ func TestProgressRecoveryZeroCall(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if accepted, err := (Service{}).cueAnswer(ctx, path, wire); err != nil || !accepted.continueAfterCue {
-			t.Fatalf("omission not admitted: %+v %v", accepted, err)
+		const omission = "Review role omitted · Product Manager\n"
+		if runtime.GOOS == "linux" {
+			cmd := exec.CommandContext(t.Context(), fixture.Input.ExecutablePath, "cue", path, "--answer", answer)
+			var stdout, stderr bytes.Buffer
+			cmd.Stdout, cmd.Stderr = &stdout, &stderr
+			if err := cmd.Run(); err != nil {
+				t.Fatalf("packaged omission not admitted: %v %q %q", err, stdout.String(), stderr.String())
+			}
+			assertPackagedTerminalProgress062(t, stdout.String(), "cue", path)
+			if got := stderr.String(); got != omission+"\nReview complete · 5 responses accepted · 1 role omitted\nRun complete\n" {
+				t.Fatalf("packaged omission lost exact returned progress: %q", got)
+			}
+		} else {
+			if accepted, err := (Service{}).cueAnswer(ctx, path, wire); err != nil || !accepted.continueAfterCue {
+				t.Fatalf("omission not admitted: %+v %v", accepted, err)
+			}
+			walkRetainedReviewSurface(t, path)
 		}
-		walkRetainedReviewSurface(t, path)
 		if _, err := (Service{}).cueAnswer(ctx, path, wire); err == nil {
 			t.Fatal("stale omission was accepted")
 		}
 		middle := readRunState(t, path)
-		candidate := readCandidate(t, mustReader(t, path), middle)
-		if len(roleAttempts(t, path)) != attempts || candidate.Composition.OmittedCount != 1 || strings.Join(sink.snapshot(), "") != "Review role omitted · Product Manager\n" {
+		reader := mustReader(t, path)
+		var candidate reviewCandidateWire
+		wantInjected := omission
+		if runtime.GOOS == "linux" {
+			wantInjected = "" // the stale Cue is the only injected command
+			if middle.ReviewControl.CompletedReviewRef == nil {
+				t.Fatal("packaged omission has no final completion record")
+			}
+			// The retained CurrentCandidateRef is what the operator saw before
+			// answering. The new completion record owns the final candidate.
+			completed, err := readJSON[ReviewCompletionRecordV1](reader, *middle.ReviewControl.CompletedReviewRef)
+			if err != nil {
+				t.Fatal(err)
+			}
+			candidate, err = readJSON[reviewCandidateWire](reader, completed.FinalCandidateRef)
+			if err != nil || candidate.Composition.SelectedCount != 5 {
+				t.Fatalf("invalid adjusted final candidate: %+v %v", candidate.Composition, err)
+			}
+		} else {
+			candidate = readCandidate(t, reader, middle)
+		}
+		if len(roleAttempts(t, path)) != attempts || candidate.Composition.OmittedCount != 1 || strings.Join(sink.snapshot(), "") != wantInjected {
 			t.Fatalf("omission produced calls, stale progress or incorrect output: %+v %q", candidate.Composition, sink.snapshot())
 		}
 	})
@@ -222,20 +259,58 @@ func TestProgressSavedOnlyOnActualContinuation(t *testing.T) {
 	if len(reviewHeldStarts(t, journey)) != 4 {
 		t.Fatal("fixture did not retain exactly four earlier calls")
 	}
-	sink := newReviewProgressCapture()
+	var stdout, stderr bytes.Buffer
 	startHeldCommand(journey, func(ctx context.Context) (SingResult, error) {
-		return (Service{}).Continue(attachReviewProgressCapture(ctx, sink), journey.run)
+		cmd := exec.CommandContext(ctx, journey.binary, "sing", "--run", journey.run)
+		cmd.Stdout, cmd.Stderr = &stdout, &stderr
+		var result SingResult
+		if err := cmd.Run(); err != nil {
+			return result, err
+		}
+		err := json.Unmarshal(stdout.Bytes(), &result)
+		return result, err
 	})
 	waitReviewHeldStarts(t, journey, 6)
-	awaitReviewProgress(t, sink, "Using saved Review responses · 4 roles\n")
 	for _, role := range journey.roles[4:] {
 		releaseReviewHeld(t, journey, role)
 	}
 	if outcome := finishHeld(t, journey); outcome.err != nil || len(reviewHeldStarts(t, journey)) != 6 {
-		t.Fatalf("saved progress changed actual continuation: %v", outcome.err)
+		t.Fatalf("saved progress changed actual continuation: %v\n%s\n%s", outcome.err, stdout.String(), stderr.String())
 	}
-	frames := strings.Join(sink.snapshot(), "")
-	if strings.Count(frames, "Using saved Review responses") != 1 || !strings.Contains(frames, "Review · Batch · 2 calls planned\n") || strings.Contains(frames, "Retry authorized") || !strings.Contains(frames, "2/2 settled") {
-		t.Fatalf("saved reuse did not remain separate from newly admitted work:\n%s", frames)
+	assertPackagedTerminalProgress062(t, stdout.String(), "sing", journey.run)
+	const initial = "Using saved Review responses · 4 roles\n\nReview · Batch · 2 calls planned\n"
+	const end = "\nReview complete · responses accepted for 6 of 6 roles\nRun complete\n"
+	text := stderr.String()
+	if !strings.HasPrefix(text, initial) || !strings.HasSuffix(text, end) {
+		t.Fatalf("saved reuse did not remain separate from newly admitted work: %q", text)
+	}
+	lines := strings.Split(strings.TrimSuffix(strings.TrimPrefix(text, initial), end), "\n")
+	if len(lines) != 5 || lines[4] != "" {
+		t.Fatalf("expected exact roster and two settlements: %q", lines)
+	}
+	want := map[string]bool{}
+	for i, role := range journey.roles[4:] {
+		label := expectedReviewTestLabel(role)
+		target := "held-" + strings.ReplaceAll(role, "_", "＿")
+		if lines[i] != "  "+label+" — "+target {
+			t.Fatalf("resumed roster changed: %q", lines[i])
+		}
+		want[label] = true
+	}
+	for i, line := range lines[2:4] {
+		role, prefixed := strings.CutPrefix(line, fmt.Sprintf("%d/2 settled · ", i+1))
+		role, suffixed := strings.CutSuffix(role, " — response accepted")
+		if !prefixed || !suffixed || !want[role] {
+			t.Fatalf("wrong recovered wave settlement: %q", line)
+		}
+		delete(want, role)
+	}
+}
+
+func assertPackagedTerminalProgress062(t *testing.T, stdout, command, path string) {
+	t.Helper()
+	want := `{"schema_version":"chorus-review.command-result.v2","command":"` + command + `","outcome":"succeeded","run":"/fixture/run","status":"terminal","log":"/fixture/run/run-log.jsonl","report":"/fixture/run/report.md","pending_interaction":null,"failure_code":null}` + "\n"
+	if strings.ReplaceAll(stdout, path, "/fixture/run") != want {
+		t.Fatalf("lost exact %s terminal result: %q", command, stdout)
 	}
 }

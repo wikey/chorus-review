@@ -106,6 +106,19 @@ func TestProgressEndBoundaryAndDiagnosticSeparation(t *testing.T) {
 				if capture.Exit != 1 || x["report"] != nil || x["failure_code"] != reportPublishFailedCode || r <= i || strings.Contains(capture.Stderr, "Waiting for your decision") {
 					t.Fatalf("incorrect fresh report refusal: %+v", capture)
 				}
+				if runtime.GOOS == "linux" {
+					const fresh = "design-review-fixture · aria-fixture\n\nReview · 1 call planned\n  Generalist — generalist-primary\n\n" +
+						"1/1 settled · Generalist — response accepted\n\nReview complete · responses accepted for 1 of 1 role\n"
+					if strings.Join(frames, "") != fresh || !strings.HasPrefix(capture.Stderr, fresh) {
+						t.Fatalf("wrong progress before a fresh report failure: %q", capture.Stderr)
+					}
+					// The fresh-stage fault and re-entry fault have different
+					// histories but the same released failure wire variant.
+					want := readLinuxProgressOracle(t)["pending_report_failure"]
+					ordinary := capture
+					ordinary.Stderr = strings.TrimPrefix(capture.Stderr, fresh)
+					checkProgressBaseline(t, ordinary, want, "", path, brief, "")
+				}
 			} else if capture.Exit != 0 || x["report"] != filepath.Join(path, "report.md") || !strings.HasSuffix(capture.Stderr, wait) {
 				t.Fatalf("incorrect successful return: %+v", capture)
 			}
@@ -156,6 +169,14 @@ func TestProgressEndBoundaryAndDiagnosticSeparation(t *testing.T) {
 		if got.Exit != 130 || got.Stdout != "" || !strings.HasSuffix(got.Stderr, "interrupted after bounded cleanup\n") || strings.Contains(strings.Join(frames, ""), "complete") || strings.Contains(strings.Join(frames, ""), "Waiting") {
 			t.Fatalf("incorrect interrupted composition: %+v", got)
 		}
+		quietArgv := append(append([]string{}, argv...), "--quiet")
+		quiet, quietFrames := captureBoundaryProgress(ctx, quietArgv, true, nil)
+		if quiet != got || len(quietFrames) != 0 || len(frames) != 0 {
+			t.Fatalf("interruption changed with --quiet: enabled=%+v quiet=%+v", got, quiet)
+		}
+		if runtime.GOOS == "linux" {
+			checkProgressBaseline(t, got, readLinuxProgressOracle(t)["interrupted_before_dispatch"], "", "", "", "")
+		}
 	})
 
 	t.Run("admitted failed run with unchanged warning", func(t *testing.T) {
@@ -171,8 +192,11 @@ func TestProgressEndBoundaryAndDiagnosticSeparation(t *testing.T) {
 		got, frames := captureBoundaryProgress(t.Context(), argv, true, nil)
 		data := decodeResult(t, []byte(got.Stdout))
 		warning := "warning: existing managed path " + storage + " has broader mode 0755; unchanged\n"
-		if got.Exit != 0 || data["status"] != "failed" || data["outcome"] != "succeeded" || !strings.HasSuffix(got.Stderr, warning) || strings.Contains(strings.Join(frames, ""), "complete") || strings.Contains(strings.Join(frames, ""), "Waiting") {
+		if got.Exit != 0 || data["status"] != "failed" || data["outcome"] != "succeeded" || !strings.HasSuffix(got.Stderr, warning) || len(frames) != 0 {
 			t.Fatalf("failed run lost its ordinary result and diagnostic: %+v", got)
+		}
+		if runtime.GOOS == "linux" {
+			checkProgressBaseline(t, got, readLinuxProgressOracle(t)["storage_warning"], "", data["run"].(string), "", storage)
 		}
 	})
 }

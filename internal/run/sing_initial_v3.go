@@ -10,6 +10,7 @@ import (
 	"github.com/wikey/chorus-review/internal/bundle"
 	"github.com/wikey/chorus-review/internal/catalog"
 	"github.com/wikey/chorus-review/internal/plansupport"
+	"github.com/wikey/chorus-review/internal/progress"
 	"github.com/wikey/chorus-review/internal/request"
 	"github.com/wikey/chorus-review/internal/store"
 	productschema "github.com/wikey/chorus-review/schemas"
@@ -425,5 +426,37 @@ func (s Service) singInitialV3(ctx context.Context, input SingInput, p catalog.P
 	if err != nil {
 		return SingResult{}, err
 	}
+	if display := AttachedProgress(ctx); display != nil && ctx.Err() == nil {
+		// Both selected IDs already belong to the durable root. Do not
+		// resolve display labels again or add a presentation dependency.
+		display.Orient(progress.Orientation{
+			Focus:   progressReviewFocus(p.Focus.FocusID),
+			Profile: progressReviewProfile(p.Profile.ProfileID),
+		})
+	}
 	return s.runBuiltinStageGraph(ctx, writer, storage, runDir, warnings, resolution, freshRunGraphIdentity, nil)
+}
+
+func progressReviewFocus(id string) string {
+	switch id {
+	case "design-review":
+		return "Design Review"
+	case "implementation-readiness":
+		return "Implementation Readiness"
+	default:
+		return id
+	}
+}
+
+func progressReviewProfile(id string) string {
+	switch id {
+	case "aria":
+		return "Aria"
+	case "contrasto":
+		return "Contrasto"
+	case "ode":
+		return "Ode"
+	default:
+		return id
+	}
 }

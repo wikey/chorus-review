@@ -1,9 +1,13 @@
 package run
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
+	"os/exec"
+	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -103,6 +107,75 @@ func TestProgressCounselAdmittedAndAbsent(t *testing.T) {
 	}
 }
 
+func TestPackagedLinuxMixedOptionsStreams062(t *testing.T) {
+	if runtime.GOOS != "linux" {
+		t.Skip("packaged progress for a piped stderr is a Linux cell")
+	}
+	t.Setenv("CHORUS_FIXTURE_PRODUCTION_SHAPE", "chosen-answers")
+	t.Setenv("CHORUS_TEST_OPTIONS_CROSS", "1")
+	t.Setenv("CHORUS_TEST_OPTIONS_HELD_CAP", "2")
+	testCompositionChorusOptionsInputWithInputs(t, true, chorusOptionsFixtureInputs051{mixedChosen: true, selectedCue: func(t *testing.T, binary, path, file string) {
+		cmd := exec.CommandContext(t.Context(), binary, "cue", path, "--answer", file)
+		var out, diag bytes.Buffer
+		cmd.Stdout, cmd.Stderr = &out, &diag
+		if err := cmd.Run(); err != nil {
+			t.Fatalf("packaged mixed answer failed: %s %v", diag.String(), err)
+		}
+		state := readRunState(t, path)
+		if state.PendingInteraction == nil || state.NextStepRef == nil || *state.NextStepRef != "option_choice" {
+			t.Fatalf("mixed answer must park at the actual Option choice: %+v", state.PendingInteraction)
+		}
+		brief, err := mustReader(t, path).BlobPath(state.PendingInteraction.Brief)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := fmt.Sprintf(`{"schema_version":"chorus-review.command-result.v2","command":"cue","outcome":"succeeded","run":%q,"status":"awaiting_input","log":%q,"report":%q,"pending_interaction":%q,"failure_code":null}`+"\n", path, filepath.Join(path, store.RunLogV2Name), filepath.Join(path, "report.md"), brief)
+		if out.String() != want {
+			t.Fatalf("mixed answer lost exact captured checkpoint: got %q want %q", out.String(), want)
+		}
+		const initial = "Options input recorded · 2 open Problems · 3 bound by your answers\n\n"
+		const wait = "Waiting for your decision · Option choice\n"
+		text := diag.String()
+		if !strings.HasPrefix(text, initial) || !strings.HasSuffix(text, wait) {
+			t.Fatalf("mixed physical transcript lost exact partition or wait: %q", text)
+		}
+		gen, ev, ok := strings.Cut(strings.TrimSuffix(strings.TrimPrefix(text, initial), wait), "\n\n")
+		if !ok {
+			t.Fatalf("missing unique separation of gen/eval blocks: %q", text)
+		}
+		assertMixedOptionsBlock062(t, gen+"\n", "Generation", "response accepted")
+		assertMixedOptionsBlock062(t, ev, "Evaluation", "evaluation accepted")
+	}}, func(t *testing.T, root, installed, path string, _ store.ContentRef) {
+		assertMixedChosenJourney(t, root, installed, path, 2)
+	})
+}
+
+func assertMixedOptionsBlock062(t *testing.T, text, family, outcome string) {
+	t.Helper()
+	head := "Options · " + family + " · 2 open Problems × 2 members · 4 calls planned\n" +
+		"  Systems Architect — systems-architect-primary\n  Product Manager — product-manager-primary\n"
+	if !strings.HasPrefix(text, head) || !strings.HasSuffix(text, "\n") {
+		t.Fatalf("wrong %s heading or frame boundary: %q", family, text)
+	}
+	settlements := strings.Split(strings.TrimSuffix(strings.TrimPrefix(text, head), "\n"), "\n")
+	if len(settlements) != 4 {
+		t.Fatalf("wrong %s cohort size: %q", family, settlements)
+	}
+	want := map[string]bool{}
+	for _, ordinal := range []int{2, 4} {
+		for _, role := range []string{"Systems Architect", "Product Manager"} {
+			want[fmt.Sprintf("Problem %d · %s — %s", ordinal, role, outcome)] = true
+		}
+	}
+	for i, line := range settlements {
+		fact, ok := strings.CutPrefix(line, fmt.Sprintf("%d/4 settled · ", i+1))
+		if !ok || !want[fact] {
+			t.Fatalf("wrong, duplicate or misattributed %s settlement %q", family, line)
+		}
+		delete(want, fact)
+	}
+}
+
 func TestProgressOptionsOpenAndBound(t *testing.T) {
 	t.Run("mixed", func(t *testing.T) {
 		t.Setenv("CHORUS_FIXTURE_PRODUCTION_SHAPE", "chosen-answers")
@@ -110,7 +183,7 @@ func TestProgressOptionsOpenAndBound(t *testing.T) {
 		t.Setenv("CHORUS_TEST_OPTIONS_HELD_CAP", "2")
 		sink := newReviewProgressCapture()
 		ctx := attachReviewProgressCapture(t.Context(), sink)
-		inputs := chorusOptionsFixtureInputs051{mixedChosen: true, selectedCue: func(t *testing.T, path, file string) {
+		inputs := chorusOptionsFixtureInputs051{mixedChosen: true, selectedCue: func(t *testing.T, _ string, path, file string) {
 			if _, err := (Service{}).Cue(ctx, CueInput{RunPath: path, AnswerPath: file}); err != nil {
 				t.Fatal(err)
 			}
