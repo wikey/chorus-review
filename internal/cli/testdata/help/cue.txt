@@ -1,1 +1,1 @@
-Usage: chorus-review cue RUN --answer FILE
+Usage: chorus-review cue RUN --answer FILE [--quiet]

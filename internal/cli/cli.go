@@ -25,9 +25,29 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	return (Handler{}).Run(ctx, args, stdout, stderr)
 }
 
+// RunProcess is the physical CLI entry. Only this entry can qualify the
+// inherited stderr descriptor, and only after attached argument validation.
+func RunProcess(ctx context.Context, args []string) int {
+	h := Handler{openProgress: func() progress.Sink { return openAttachedProgress(2) }}
+	return h.Run(ctx, args, os.Stdout, os.Stderr)
+}
+
 type Handler struct {
 	Service        runpkg.Service
 	ExecutablePath func() (string, error)
+	openProgress   func() progress.Sink
+}
+
+func (h Handler) attachProgress(ctx context.Context, quiet bool) (context.Context, *progress.Session) {
+	if quiet {
+		return runpkg.WithAttachedProgress(ctx, nil), nil
+	}
+	if h.openProgress != nil {
+		if display := progress.New(h.openProgress()); display != nil {
+			return runpkg.WithAttachedProgress(ctx, display), display
+		}
+	}
+	return ctx, nil
 }
 
 func (h Handler) Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
@@ -83,7 +103,7 @@ Usage: chorus-review <command> [options]
 Commands: sing, listen, cue, fork, archive, verify-bundle, mcp-submit
 
 Initial review:
-  chorus-review sing --profile ID --focus ID --review-bundle CLEAN_ABSOLUTE [--catalog fixture]
+  chorus-review sing --profile ID --focus ID --review-bundle CLEAN_ABSOLUTE [--catalog fixture] [--quiet]
 
 Initial sing discovers chorus-review/config.yaml beneath the user configuration directory and uses its storage_root. The Review Bundle supplies presented review sources and does not select storage. --catalog fixture uses verified fixture targets while retaining the selected profile and focus identities.
 
@@ -95,8 +115,7 @@ Ordinary target catalogs can launch operator-configured runtimes. Those runtimes
 	}
 	switch command {
 	case "sing":
-		fmt.Fprint(out, `Usage: chorus-review sing --profile ID --focus ID --review-bundle CLEAN_ABSOLUTE [--catalog fixture]
-       chorus-review sing --run RUN
+		fmt.Fprint(out, singUsage+`
 
 Initial sing discovers chorus-review/config.yaml beneath the user configuration directory and uses its storage_root. The Review Bundle supplies presented review sources and does not select storage. --catalog fixture uses verified fixture targets while retaining the selected profile and focus identities.
 
@@ -107,7 +126,7 @@ Ordinary target catalogs can launch operator-configured runtimes. Those runtimes
 	case "listen":
 		fmt.Fprint(out, "Usage: chorus-review listen [--format human|json] RUN-OR-ARCHIVE\n")
 	case "cue":
-		fmt.Fprint(out, "Usage: chorus-review cue RUN --answer FILE\n")
+		fmt.Fprintln(out, cueUsage)
 	case "fork":
 		fmt.Fprint(out, "Usage: chorus-review fork SOURCE --storage-root CLEAN_ABSOLUTE\n")
 	case "archive":
@@ -211,14 +230,48 @@ func hasSingleDashFlag(args []string, names ...string) bool {
 
 var executablePath = os.Executable
 
+const singUsage = "Usage: chorus-review sing --profile ID --focus ID --review-bundle CLEAN_ABSOLUTE [--catalog fixture] [--quiet]\n       chorus-review sing --run RUN [--quiet]"
+const cueUsage = "Usage: chorus-review cue RUN --answer FILE [--quiet]"
+
+// Quiet is a presence-only long flag. Consumed values of existing selectors
+// are not mistaken for flag tokens.
+func invalidQuiet(args []string, valueFlags ...string) bool {
+	seen := false
+	for i := 0; i < len(args) && args[i] != "--"; i++ {
+		name, _, hasValue := strings.Cut(args[i], "=")
+		switch name {
+		case "-quiet":
+			return true
+		case "--quiet":
+			if seen || hasValue {
+				return true
+			}
+			seen = true
+		default:
+			for _, flag := range valueFlags {
+				if !hasValue && name == "--"+flag {
+					i++
+					break
+				}
+			}
+		}
+	}
+	return false
+}
+
 func (h Handler) runSing(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	if hasSingleDashFlag(args, "run", "profile", "focus", "review-bundle", "catalog") {
 		fmt.Fprintln(stderr, "sing selectors require double-dash flags")
 		return 2
 	}
+	if invalidQuiet(args, "run", "profile", "focus", "review-bundle", "catalog") {
+		fmt.Fprintln(stderr, "sing accepts --quiet once, without a value")
+		return 2
+	}
 	flags := flag.NewFlagSet("sing", flag.ContinueOnError)
 	flags.SetOutput(stderr)
-	setFlagUsage(flags, stderr, "Usage: chorus-review sing --profile ID --focus ID --review-bundle CLEAN_ABSOLUTE [--catalog fixture]\n       chorus-review sing --run RUN")
+	setFlagUsage(flags, stderr, singUsage)
+	quiet := flags.Bool("quiet", false, "suppress progress")
 	var runPath, profile, focus, reviewBundle, catalogSelection exactStringFlag
 	flags.Var(&runPath, "run", "continue one existing live run")
 	flags.Var(&profile, "profile", "installed profile id")
@@ -237,7 +290,8 @@ func (h Handler) runSing(ctx context.Context, args []string, stdout, stderr io.W
 			fmt.Fprintln(stderr, "sing --run is mutually exclusive with initial selectors")
 			return 2
 		}
-		fmt.Fprintln(stderr, "continuing captured run")
+		ctx, display := h.attachProgress(ctx, *quiet)
+		defer display.Close()
 		result, err := h.Service.ContinueNativeCLI(ctx, runPath.value)
 		if err != nil {
 			if ctx.Err() != nil {
@@ -269,7 +323,8 @@ func (h Handler) runSing(ctx context.Context, args []string, stdout, stderr io.W
 	if err != nil {
 		return emitSingFailure(stdout, stderr, err)
 	}
-	fmt.Fprintln(stderr, "dispatching selected targets")
+	ctx, display := h.attachProgress(ctx, *quiet)
+	defer display.Close()
 	result, err := h.Service.Sing(ctx, runpkg.SingInput{ExecutablePath: executable, Selection: selection})
 	if err != nil {
 		if ctx.Err() != nil {
@@ -357,9 +412,14 @@ func (h Handler) runCue(ctx context.Context, args []string, stdout, stderr io.Wr
 		fmt.Fprintln(stderr, "cue requires --answer")
 		return 2
 	}
+	if invalidQuiet(args, "answer") {
+		fmt.Fprintln(stderr, "cue accepts --quiet once, without a value")
+		return 2
+	}
 	flags := flag.NewFlagSet("cue", flag.ContinueOnError)
 	flags.SetOutput(stderr)
-	setFlagUsage(flags, stderr, "Usage: chorus-review cue RUN --answer FILE")
+	setFlagUsage(flags, stderr, cueUsage)
+	quiet := flags.Bool("quiet", false, "suppress progress")
 	var answer exactStringFlag
 	flags.Var(&answer, "answer", "typed answer file")
 	if err := flags.Parse(args); err != nil {
@@ -369,7 +429,8 @@ func (h Handler) runCue(ctx context.Context, args []string, stdout, stderr io.Wr
 		fmt.Fprintln(stderr, "cue requires one run path and --answer")
 		return 2
 	}
-	fmt.Fprintln(stderr, "applying operator cue")
+	ctx, display := h.attachProgress(ctx, *quiet)
+	defer display.Close()
 	result, err := h.Service.Cue(ctx, runpkg.CueInput{RunPath: runPath, AnswerPath: answer.value})
 	if err != nil {
 		if ctx.Err() != nil {

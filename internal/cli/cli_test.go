@@ -30,7 +30,7 @@ func TestSingStdoutAndListenAreExactAndReadOnly(t *testing.T) {
 	if code := Run(context.Background(), append([]string{"sing"}, args...), &stdout, &stderr); code != 0 {
 		t.Fatalf("sing code=%d stdout=%q stderr=%q", code, stdout.String(), stderr.String())
 	}
-	if bytes.Count(stdout.Bytes(), []byte("\n")) != 1 || !strings.Contains(stderr.String(), "dispatching selected targets") {
+	if bytes.Count(stdout.Bytes(), []byte("\n")) != 1 || stderr.Len() != 0 {
 		t.Fatalf("stream contract stdout=%q stderr=%q", stdout.String(), stderr.String())
 	}
 	validateCLIJSON(t, "../../schemas/command-result-v2.schema.json", stdout.Bytes())

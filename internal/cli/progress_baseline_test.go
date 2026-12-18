@@ -53,12 +53,13 @@ func checkProgressBaselinePending(t *testing.T, result map[string]any, scoped bo
 	return locator
 }
 
-// The release banners are the only intentionally replaced stderr bytes here.
-// Remove only the single, exact prefix for this invocation. Dedicated attached
-// progress tests own the candidate's required progress and absence of banners.
+// The committed release oracle already excludes the single legacy banner.
+// The stream-generic candidate must match exactly, with no such banner.
 func checkProgressBaseline(t *testing.T, got, want progressBaselineCapture, banner, run, pending, storage string) {
 	t.Helper()
-	got.Stderr = strings.TrimPrefix(got.Stderr, banner)
+	if banner != "" && strings.HasPrefix(got.Stderr, banner) {
+		t.Fatalf("candidate replayed the replaced release banner %q", banner)
+	}
 	if pending != "" {
 		got.Stdout = strings.ReplaceAll(got.Stdout, pending, "/fixture/run/blobs/sha256/aa/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
 	}
@@ -196,7 +197,7 @@ func TestProgressReleaseNativeDisclosure(t *testing.T) {
 	// Fill only digest locators, from the held briefing and assigned attempt
 	// as authenticated above. All other diagnostic bytes are fixed.
 	want := strings.NewReplacer("{wave}", view.Outstanding[0].Wave.BlobRef, "{assignment}", view.Outstanding[0].Assignment.BlobRef, "{brief}", view.Disclosure.Brief.BlobRef).Replace(string(golden))
-	if diag := strings.TrimPrefix(got.Stderr, "dispatching selected targets\n"); diag != want {
+	if diag := got.Stderr; diag != want {
 		t.Fatalf("native disclosure changed\ngot  %q\nwant %q", diag, want)
 	}
 }

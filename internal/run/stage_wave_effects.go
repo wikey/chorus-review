@@ -47,7 +47,7 @@ type optionsWaveProgress struct {
 // This attachment conveys no run or dispatch authority. Its caller owns Close.
 func WithAttachedProgress(ctx context.Context, session *progress.Session) context.Context {
 	if session == nil {
-		return ctx
+		return context.WithValue(ctx, attachedProgressKey{}, (*attachedProgressState)(nil))
 	}
 	return context.WithValue(ctx, attachedProgressKey{}, &attachedProgressState{session: session})
 }

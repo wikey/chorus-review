@@ -1,5 +1,5 @@
-Usage: chorus-review sing --profile ID --focus ID --review-bundle CLEAN_ABSOLUTE [--catalog fixture]
-       chorus-review sing --run RUN
+Usage: chorus-review sing --profile ID --focus ID --review-bundle CLEAN_ABSOLUTE [--catalog fixture] [--quiet]
+       chorus-review sing --run RUN [--quiet]
 
 Initial sing discovers chorus-review/config.yaml beneath the user configuration directory and uses its storage_root. The Review Bundle supplies presented review sources and does not select storage. --catalog fixture uses verified fixture targets while retaining the selected profile and focus identities.
 
