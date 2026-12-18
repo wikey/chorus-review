@@ -70,12 +70,14 @@ func hydrateOptionsCallFromOwnerV8(reader *store.Store, row AssignmentState, own
 		if err = json.Unmarshal(envelope.RequestSuffixParts[1].Content, &task); err != nil {
 			return fail(err)
 		}
+		call.progressProblem = task.UnitRef
 		call.Parse, call.Semantic = optionsGenerationParsersV8(call.Contract, call.ContextRef, task)
 	case "options_evaluate":
 		var task request.OptionsEvaluationInputV8
 		if err = json.Unmarshal(envelope.RequestSuffixParts[1].Content, &task); err != nil {
 			return fail(err)
 		}
+		call.progressProblem = task.UnitRef
 		call.Parse, call.Semantic = optionsEvaluationParsersV8(call.Contract, task)
 	default:
 		return fail(errors.New("Options captured call has an unknown recorded stage"))

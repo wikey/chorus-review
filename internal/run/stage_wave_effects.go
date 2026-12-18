@@ -29,18 +29,42 @@ func (c waveCallV8) nativePrepared() bool { return c.nativeCatalog || c.nativeRe
 
 type attachedProgressKey struct{}
 
+type attachedProgressState struct {
+	session *progress.Session
+	// This value is populated and consumed only by the invocation controller.
+	// No worker reads or publishes the Options roster.
+	optionsWave store.ContentRef
+	optionsPlan optionsWaveProgress
+}
+
+type optionsWaveProgress struct {
+	ordinals      map[string]int
+	open, members int
+}
+
 // WithAttachedProgress supplies the already acquired, invocation-owned renderer.
 // This attachment conveys no run or dispatch authority. Its caller owns Close.
 func WithAttachedProgress(ctx context.Context, session *progress.Session) context.Context {
 	if session == nil {
 		return ctx
 	}
-	return context.WithValue(ctx, attachedProgressKey{}, session)
+	return context.WithValue(ctx, attachedProgressKey{}, &attachedProgressState{session: session})
+}
+
+func attachedProgressData(ctx context.Context) *attachedProgressState {
+	value, _ := ctx.Value(attachedProgressKey{}).(*attachedProgressState)
+	return value
 }
 
 func attachedProgress(ctx context.Context) *progress.Session {
-	session, _ := ctx.Value(attachedProgressKey{}).(*progress.Session)
-	return session
+	if data := attachedProgressData(ctx); data != nil {
+		return data.session
+	}
+	return nil
+}
+
+type waveProgressBinding interface {
+	progressFamily() progress.Family
 }
 
 type wavePresentationSchemas struct {
@@ -81,6 +105,9 @@ type waveInitialRecipe struct {
 	BaseInputCount                int
 	RequireCompleteRecordedRoster bool
 	Members                       []waveInitialMember
+	// Build display coordinates only from typed Options selection and only
+	// when a renderer is attached. Never read a captured artifact for this.
+	optionsProgress func() optionsWaveProgress
 }
 
 type preparedCapturedWaveInputs struct {
@@ -624,19 +651,31 @@ func dispatchCapturedWave(run *waveRun, description OperationDescription, positi
 	// The beforeBatch/publishClosed owner is the parallel controller, not the
 	// worker goroutines. Carry only the coordinate for its current root batch.
 	// A descendant uses its own publication and is not part of this count.
+	var family progress.Family
+	if description.StageRef == "review" {
+		family = progress.Review
+	} else if source, ok := binding.(waveProgressBinding); ok {
+		family = source.progressFamily()
+	}
 	display := attachedProgress(ctx)
-	if description.StageRef != "review" || position.Plan.Mode != "profile_policy" || retry != nil || onward != nil {
+	if family == 0 || position.Plan.Mode != "profile_policy" || retry != nil || onward != nil {
 		display = nil
 	}
-	var observed reviewProgressCohort
+	var options optionsWaveProgress
+	if display != nil {
+		if data := attachedProgressData(ctx); data.optionsWave == position.WaveRef {
+			options = data.optionsPlan
+		}
+	}
+	var observed waveProgressCohort
 	var whole *progress.PlannedWave
 	if display != nil && len(position.Continuations) == 0 {
-		whole = fullReviewProgressPlan(position, batches, work)
+		whole = fullWaveProgressPlan(family, options, position, batches, work)
 	}
 	var writerMu sync.Mutex
 	beforeBatch := func(batch ParallelCallBatchV1) error {
 		if whole == nil {
-			observed = reviewProgressCohort{}
+			observed = waveProgressCohort{}
 		}
 		filtered := batch
 		filtered.Calls = nil
@@ -659,10 +698,10 @@ func dispatchCapturedWave(run *waveRun, description OperationDescription, positi
 					frame = whole
 				}
 			} else {
-				frame = batchReviewProgressPlan(position.WaveRef, filtered, work)
+				frame = batchWaveProgressPlan(family, position.WaveRef, filtered, work)
 			}
 			if frame != nil {
-				observed = reviewProgressCohort{id: frame.Cohort, calls: frame.Calls}
+				observed = waveProgressCohort{id: frame.Cohort, calls: frame.Calls}
 			}
 		}
 		writerMu.Unlock()
@@ -751,12 +790,19 @@ func dispatchCapturedWave(run *waveRun, description OperationDescription, positi
 			if err == nil {
 				*result.Value.Review = published
 				if display != nil && published.Attempt.AssignmentWaveRef == position.WaveRef && published.Attempt.AssignmentRef == result.Call.AssignmentRef {
-					observation = observed.settled(published)
+					observation = observed.reviewSettled(published)
 				}
 			}
 			return err
 		}
 		_, err := run.service.publishStageAttempt(run.writer, run.reader, run.runDir, state, step, result.Value)
+		a := result.Value.Attempt
+		if err == nil && display != nil && a.AssignmentWaveRef == position.WaveRef && a.AssignmentRef == result.Call.AssignmentRef {
+			workMu.RLock()
+			unit := work[a.AssignmentRef].call.progressProblem
+			workMu.RUnlock()
+			observation = observed.stageSettled(result.Value, unit, options.ordinals[unit])
+		}
 		return err
 	}
 	continuation := parallelContinuationEffects[stageResult]{PlanRef: position.PlanRef, NativeDeferred: func(planned ParallelPlannedCallV1) bool {
@@ -840,18 +886,29 @@ func dispatchCapturedWave(run *waveRun, description OperationDescription, positi
 	return err
 }
 
-type reviewProgressCohort struct {
+type waveProgressCohort struct {
 	id    string
 	calls int
 }
 
-func (p reviewProgressCohort) settled(result attemptResult) progress.SettledAttempt {
+func (p waveProgressCohort) reviewSettled(result attemptResult) progress.SettledAttempt {
 	outcome := progress.NotAdmitted
 	if result.AdmissionOutcome == "accepted" {
 		outcome = progress.Accepted
 	}
 	a := result.Attempt
 	return progress.SettledAttempt{Cohort: p.id, Assignment: a.AssignmentRef.BlobRef, Attempt: a.AttemptRef, Denominator: p.calls, Role: progressRoleLabel(a.Role), Outcome: outcome}
+}
+
+func (p waveProgressCohort) stageSettled(result stageResult, problem string, ordinal int) progress.SettledAttempt {
+	outcome := progress.NotAdmitted
+	if result.Interrupted {
+		outcome = progress.Interrupted
+	} else if result.Admission.Outcome == "accepted" && result.Attempt.StructuredValueRef != nil {
+		outcome = progress.Accepted
+	}
+	a := result.Attempt
+	return progress.SettledAttempt{Cohort: p.id, Assignment: a.AssignmentRef.BlobRef, Attempt: a.AttemptRef, Problem: problem, ProblemOrdinal: ordinal, Denominator: p.calls, Role: progressRoleLabel(a.Role), Outcome: outcome}
 }
 
 // The captured catalog carries role IDs rather than separate display labels.
@@ -880,11 +937,11 @@ func progressRoleLabel(id string) string {
 	return id
 }
 
-func fullReviewProgressPlan(position wavePosition, selected []ParallelCallBatchV1, work map[store.ContentRef]waveCallV8) *progress.PlannedWave {
+func fullWaveProgressPlan(family progress.Family, options optionsWaveProgress, position wavePosition, selected []ParallelCallBatchV1, work map[store.ContentRef]waveCallV8) *progress.PlannedWave {
 	if len(selected) != len(position.Plan.Batches) {
 		return nil
 	}
-	plan := progress.PlannedWave{Cohort: position.WaveRef.BlobRef, Family: progress.Review}
+	plan := progress.PlannedWave{Cohort: position.WaveRef.BlobRef, Family: family}
 	for idx, batch := range selected {
 		original := position.Plan.Batches[idx]
 		// selectParallelBatches can only remove calls; equal positions and sizes
@@ -893,11 +950,11 @@ func fullReviewProgressPlan(position wavePosition, selected []ParallelCallBatchV
 			return nil
 		}
 		for i := range min(len(batch.Calls), max(0, progress.MaxRoster-plan.Calls)) {
-			call := work[batch.Calls[i].AssignmentRef].Review
-			if call == nil {
+			call, ok := work[batch.Calls[i].AssignmentRef]
+			if !ok {
 				return nil
 			}
-			plan.Roster[plan.Calls+i] = progress.Member{Role: progressRoleLabel(call.Role.RoleID), Target: call.Target.TargetRef}
+			plan.Roster[plan.Calls+i] = call.progressMember()
 		}
 		plan.Calls += len(batch.Calls)
 	}
@@ -905,19 +962,32 @@ func fullReviewProgressPlan(position wavePosition, selected []ParallelCallBatchV
 		return nil
 	}
 	plan.RosterSize = plan.Calls
+	if options.open > 0 && options.members > 0 && plan.Calls/options.open == options.members && plan.Calls%options.open == 0 {
+		plan.OpenProblems, plan.Members = options.open, options.members
+		// The freshly selected unit-major plan repeats the same captured
+		// crew for each open Problem. Show the crew once, not once per unit.
+		plan.RosterSize = options.members
+	}
 	return &plan
 }
 
-func batchReviewProgressPlan(wave store.ContentRef, batch ParallelCallBatchV1, work map[store.ContentRef]waveCallV8) *progress.PlannedWave {
-	plan := progress.PlannedWave{Cohort: fmt.Sprintf("%s/batch/%d", wave.BlobRef, batch.BatchIndex), Family: progress.Review, Batch: true, Calls: len(batch.Calls), RosterSize: len(batch.Calls)}
+func batchWaveProgressPlan(family progress.Family, wave store.ContentRef, batch ParallelCallBatchV1, work map[store.ContentRef]waveCallV8) *progress.PlannedWave {
+	plan := progress.PlannedWave{Cohort: fmt.Sprintf("%s/batch/%d", wave.BlobRef, batch.BatchIndex), Family: family, Batch: true, Calls: len(batch.Calls), RosterSize: len(batch.Calls)}
 	for i := range min(len(batch.Calls), progress.MaxRoster) {
-		call := work[batch.Calls[i].AssignmentRef].Review
-		if call == nil {
+		call, ok := work[batch.Calls[i].AssignmentRef]
+		if !ok {
 			return nil
 		}
-		plan.Roster[i] = progress.Member{Role: progressRoleLabel(call.Role.RoleID), Target: call.Target.TargetRef}
+		plan.Roster[i] = call.progressMember()
 	}
 	return &plan
+}
+
+func (call waveCallV8) progressMember() progress.Member {
+	if review := call.Review; review != nil {
+		return progress.Member{Role: progressRoleLabel(review.Role.RoleID), Target: review.Target.TargetRef}
+	}
+	return progress.Member{Role: progressRoleLabel(call.call.Role), Target: call.call.Target.TargetRef}
 }
 
 func waveCallAttemptID(call waveCallV8) string {
@@ -1233,7 +1303,13 @@ func prepareInitialWave(run *waveRun, description OperationDescription, state *S
 	if err := emitExecutionMutationRunLogV2(run.writer, run.reader, run.runDir, at, before, state.AssignmentExecution); err != nil {
 		return err
 	}
-	return emitAddedStepInputsRunLogV2(run.writer, run.reader, run.runDir, at, description.StageRef, description.StepRef, recipe.BaseInputCount, step.Inputs[recipe.BaseInputCount:])
+	if err := emitAddedStepInputsRunLogV2(run.writer, run.reader, run.runDir, at, description.StageRef, description.StepRef, recipe.BaseInputCount, step.Inputs[recipe.BaseInputCount:]); err != nil {
+		return err
+	}
+	if display := attachedProgressData(run.ctx); display != nil && recipe.optionsProgress != nil {
+		display.optionsWave, display.optionsPlan = waveRef, recipe.optionsProgress()
+	}
+	return nil
 }
 
 // Shared-owner presentation retains the Wave module's settlement checks. The

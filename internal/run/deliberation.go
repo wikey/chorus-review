@@ -30,6 +30,7 @@ type stageCall struct {
 	ResolvedTargetRef, ResolvedClientRef  store.ContentRef
 	Recovery                              *stageRecoveryAuthority
 	Fresh, LegacyFramingPrompt            bool
+	progressProblem                       string // typed UnitRef from the admitted Options task
 }
 type stageResult struct {
 	Review                              *attemptResult                      `json:"-"`

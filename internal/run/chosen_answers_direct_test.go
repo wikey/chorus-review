@@ -2,6 +2,7 @@ package run
 
 import (
 	"bytes"
+	"context"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -16,7 +17,9 @@ import (
 func TestChosenAnswersAllBoundOptionsJourney(t *testing.T) {
 	t.Run("direct and interrupted handoff", func(t *testing.T) {
 		t.Setenv("CHORUS_TEST_OPTIONS_CROSS", "1")
-		testCompositionChorusOptionsInputWithInputs(t, false, chorusOptionsFixtureInputs051{atPending: assertDirectChosenJourney})
+		testCompositionChorusOptionsInputWithInputs(t, false, chorusOptionsFixtureInputs051{atPending: func(t *testing.T, root, installed, path string, before State, presented problemOptionsInputBriefWireV1, work deliberate.ProblemPortfolioV1) {
+			assertDirectChosenJourney(t, root, installed, path, before, presented, work, nil)
+		}})
 	})
 	t.Run("zero build still terminates separately", func(t *testing.T) {
 		testCompositionChorusOptionsInputWithInputs(t, false, chorusOptionsFixtureInputs051{atPending: func(t *testing.T, root, installed, path string, before State, brief problemOptionsInputBriefWireV1, work deliberate.ProblemPortfolioV1) {
@@ -39,7 +42,7 @@ func TestChosenAnswersAllBoundOptionsJourney(t *testing.T) {
 	})
 }
 
-func assertDirectChosenJourney(t *testing.T, root, installed, path string, before State, presented problemOptionsInputBriefWireV1, work deliberate.ProblemPortfolioV1) {
+func assertDirectChosenJourney(t *testing.T, root, installed, path string, before State, presented problemOptionsInputBriefWireV1, work deliberate.ProblemPortfolioV1, observed context.Context) {
 	t.Helper()
 	if presented.ChosenAnswers == nil {
 		t.Fatal("no direct handoff notice was captured")
@@ -50,7 +53,11 @@ func assertDirectChosenJourney(t *testing.T, root, installed, path string, befor
 		list = append(list, deliberate.ChosenProblemAnswerV2{Problem: problem, Solution: deliberate.OptionSolutionV3{Title: "Resolve " + problem.ProblemRef, Approach: "Apply the preselected change.", ImplementationCommitments: []string{"Implement the revision."}, VerificationExpectations: []string{"Check the recorded outcome."}, Tradeoffs: []string{}, ResidualRisks: []string{"A bounded uncertainty remains."}, SourceRefs: []string{"selected-problem", "original-counsel-1"}}})
 	}
 	file := writeStructuredCue(t, root, "066-all-bound.yaml", presented.InteractionRef, map[string]any{"response_schema": deliberate.ProblemOptionsInputResponseV2Schema, "framing_output_ref": presented.FramingOutputRef, "action": "authorize_selected_refinement", "base_ref": presented.PresentedWorkRef, "inputs": []any{}, "chosen_answers": list})
-	if wire, err := parallelFixtureCLI(t.Context(), installed, "cue", path, "--answer", file); err != nil {
+	if observed != nil {
+		if _, err := (Service{}).Cue(observed, CueInput{RunPath: path, AnswerPath: file}); err != nil {
+			t.Fatalf("observed all-bound cue was refused: %v", err)
+		}
+	} else if wire, err := parallelFixtureCLI(t.Context(), installed, "cue", path, "--answer", file); err != nil {
 		t.Fatalf("all-bound cue was refused: %s %v", wire, err)
 	}
 	reader := mustReader(t, path)

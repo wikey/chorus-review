@@ -19,6 +19,11 @@ import (
 
 func questionNativeCue051(t *testing.T, path, interaction string, response any) (SingResult, error) {
 	t.Helper()
+	return questionNativeCueContext051(t, context.Background(), path, interaction, response)
+}
+
+func questionNativeCueContext051(t *testing.T, ctx context.Context, path, interaction string, response any) (SingResult, error) {
+	t.Helper()
 	data, err := json.Marshal(map[string]any{"cue_schema": "chorus-review.cue-response.v2", "interaction_ref": interaction, "response": response})
 	if err != nil {
 		t.Fatal(err)
@@ -27,11 +32,15 @@ func questionNativeCue051(t *testing.T, path, interaction string, response any) 
 	if err := os.WriteFile(answer, data, 0600); err != nil {
 		t.Fatal(err)
 	}
-	return (Service{}).Cue(context.Background(), CueInput{RunPath: path, AnswerPath: answer})
+	return (Service{}).Cue(ctx, CueInput{RunPath: path, AnswerPath: answer})
 }
 
-func questionNativeToGeneration051(t *testing.T, profile string, zeroCap bool) (string, string, State) {
+func questionNativeToGeneration051(t *testing.T, profile string, zeroCap bool, contexts ...context.Context) (string, string, State) {
 	t.Helper()
+	ctx := context.Background()
+	if len(contexts) != 0 {
+		ctx = contexts[0]
+	}
 	root := t.TempDir()
 	input, _ := managedAuthoritySingInputFor(t, root, profile, "design-review")
 	if input.testPrepared != nil {
@@ -53,7 +62,7 @@ func questionNativeToGeneration051(t *testing.T, profile string, zeroCap bool) (
 			t.Fatal(err)
 		}
 	}
-	result, err := (Service{}).Sing(context.Background(), input)
+	result, err := (Service{}).Sing(ctx, input)
 	if err != nil || result.Run == nil {
 		t.Fatalf("Sing: %+v %v", result, err)
 	}
@@ -74,9 +83,9 @@ func questionNativeToGeneration051(t *testing.T, profile string, zeroCap bool) (
 				}
 				response = map[string]any{"response_schema": "chorus-review.framing-input-response.v2", "action": "use_presented", "presented_input_ref": brief.Facts.PresentedInputRef}
 			}
-			result, err = questionNativeCue051(t, path, state.PendingInteraction.InteractionRef, response)
+			result, err = questionNativeCueContext051(t, ctx, path, state.PendingInteraction.InteractionRef, response)
 		} else {
-			result, err = (Service{}).Continue(context.Background(), path)
+			result, err = (Service{}).Continue(ctx, path)
 		}
 		if err != nil {
 			t.Fatalf("boundary %d: %+v %v", boundary, result, err)

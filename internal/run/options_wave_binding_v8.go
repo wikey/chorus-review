@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/wikey/chorus-review/internal/catalog"
+	"github.com/wikey/chorus-review/internal/progress"
 	"github.com/wikey/chorus-review/internal/request"
 	"github.com/wikey/chorus-review/internal/store"
 	"time"
@@ -225,6 +226,17 @@ func prepareOptionsCapturedInitialV8(reader *store.Store, state State, log Reduc
 
 type optionsRecordedBindingV8 struct{ stepRef string }
 
+func (b optionsRecordedBindingV8) progressFamily() progress.Family {
+	switch b.stepRef {
+	case "options_generate":
+		return progress.OptionsGeneration
+	case "options_evaluate":
+		return progress.OptionsEvaluation
+	default:
+		return 0
+	}
+}
+
 func optionsGenerationOperationDescription() OperationDescription {
 	return OperationDescription{ID: "options-generate", StageRef: "options", StepRef: "options_generate", Kind: StepKindWave, Wave: optionsRecordedBindingV8{stepRef: "options_generate"}}
 }
@@ -335,6 +347,13 @@ func prepareOptionsInitialWaveV8(reader *store.Store, state State, stepRef strin
 		return fail(err)
 	}
 	recipe := waveInitialRecipe{Capacity: *resolution.EffectiveProfile.OptionsMaxParallelCalls, Mode: "profile_policy", BaseInputCount: rootCount, RequireCompleteRecordedRoster: true}
+	recipe.optionsProgress = func() optionsWaveProgress {
+		projection := optionsWaveProgress{ordinals: make(map[string]int, len(selected.Work.Problems)), open: len(selected.Contents), members: len(roles)}
+		for i, problem := range selected.Work.Problems {
+			projection.ordinals[problem.ProblemRef] = i + 1
+		}
+		return projection
+	}
 	for unitIndex := range selected.Contents {
 		unitRef := selected.Contents[unitIndex].Problem.ProblemRef
 		for memberIndex := range roles {

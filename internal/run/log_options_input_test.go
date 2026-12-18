@@ -266,6 +266,7 @@ type nativeOptionsEvaluationCutInputs051 struct {
 type chorusOptionsFixtureInputs051 struct {
 	atPending      func(*testing.T, string, string, string, State, problemOptionsInputBriefWireV1, deliberate.ProblemPortfolioV1)
 	mixedChosen    bool
+	selectedCue    func(*testing.T, string, string)
 	publicationCut string
 	answerCut      bool
 	evaluationCuts nativeOptionsEvaluationCutInputs051
@@ -455,7 +456,9 @@ func testCompositionChorusOptionsInputWithInputs(t *testing.T, accept bool, inpu
 				submitted = submitMixedChosenFixture(t, root, installed, path, state, presented, answerBody, submitted)
 			}
 			answer := writeStructuredCue(t, root, "select-authored-options.yaml", state.PendingInteraction.InteractionRef, answerBody)
-			if out, e := parallelFixtureCLI(context.Background(), installed, "cue", path, "--answer", answer); e != nil {
+			if inputs.selectedCue != nil {
+				inputs.selectedCue(t, path, answer)
+			} else if out, e := parallelFixtureCLI(context.Background(), installed, "cue", path, "--answer", answer); e != nil {
 				t.Fatalf("chorus selected Options frame could not complete before generation: %s %v", out, e)
 			}
 			state = readRunState(t, path)

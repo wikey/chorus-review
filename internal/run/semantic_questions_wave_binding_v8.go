@@ -5,10 +5,13 @@ import (
 	"time"
 
 	"github.com/wikey/chorus-review/internal/catalog"
+	"github.com/wikey/chorus-review/internal/progress"
 	"github.com/wikey/chorus-review/internal/store"
 )
 
 type semanticQuestionRecordedBindingV8 struct{}
+
+func (semanticQuestionRecordedBindingV8) progressFamily() progress.Family { return progress.Questions }
 
 func semanticQuestionOperationDescription() OperationDescription {
 	return OperationDescription{ID: "semantic-questions", StageRef: "framing", StepRef: "framing_questions", Kind: StepKindWave, Wave: semanticQuestionRecordedBindingV8{}, SharedOwner: true}

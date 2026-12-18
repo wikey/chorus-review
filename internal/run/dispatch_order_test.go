@@ -61,11 +61,15 @@ func TestReviewExplicitOnePolicyIsCompletionOrdered(t *testing.T) {
 
 func TestDownstreamExplicitOneIsCompletionOrdered(t *testing.T) {
 	// Same six-member/explicit-one contract through current Raw Ballot ingress.
-	assertHeldFramingFamily(t, 6, 1, "")
+	sink := newReviewProgressCapture()
+	assertHeldFramingFamily(t, 6, 1, "", sink)
 }
 
 func TestDownstreamCancellationStopsTailAndContinuationReusesCapturedSeries(t *testing.T) {
-	journey := beginHeldFraming(t, 6, 1, "", true)
+	sink := newReviewProgressCapture()
+	journey := beginHeldFramingObserved(t, 6, 1, "", func(ctx context.Context) context.Context {
+		return attachReviewProgressCapture(ctx, sink)
+	}, true)
 	waitHeldStarts(t, journey, 1)
 	journey.cancel()
 	outcome := finishHeld(t, journey)
@@ -76,6 +80,15 @@ func TestDownstreamCancellationStopsTailAndContinuationReusesCapturedSeries(t *t
 	step := stepByRef(&captured, "framing_ballots")
 	if step == nil || len(captured.AssignmentExecution.Assignments) != 12 {
 		t.Fatal("current Review/Raw family lost its twelve captured rows")
+	}
+	attempts := attemptsByTask(mustReader(t, journey.run), *step)
+	frames := strings.Join(sink.snapshot(), "")
+	if attempt, associated := attempts[journey.tasks[0]]; associated && attempt.AssignmentRef.BlobRef != "" {
+		if !strings.Contains(frames, "1/6 settled · "+expectedReviewTestLabel(journey.roles[0])+" — interrupted\n") || strings.Contains(frames, "2/6 settled") {
+			t.Fatalf("interrupted association or unentered tail misstated: %q", frames)
+		}
+	} else if strings.Contains(frames, " settled · ") {
+		t.Fatalf("unassociated interruption counted as a settlement: %q", frames)
 	}
 	inputs, _ := json.Marshal(step.Inputs)
 	startHeldCommand(journey, func(ctx context.Context) (SingResult, error) { return (Service{}).Continue(ctx, journey.run) })
@@ -175,6 +188,11 @@ func TestFramingAdditionalCapacities(t *testing.T) {
 
 func beginHeldFraming(t *testing.T, count, limit int, malformRole string, cooperative ...bool) *heldFramingJourney {
 	t.Helper()
+	return beginHeldFramingObserved(t, count, limit, malformRole, nil, cooperative...)
+}
+
+func beginHeldFramingObserved(t *testing.T, count, limit int, malformRole string, wrap func(context.Context) context.Context, cooperative ...bool) *heldFramingJourney {
+	t.Helper()
 	root := t.TempDir()
 	helper := buildFixture(t)
 	dir := filepath.Join(root, "held-clients")
@@ -240,6 +258,9 @@ func beginHeldFraming(t *testing.T, count, limit int, malformRole string, cooper
 	ctx, cancel := context.WithCancel(context.Background())
 	journey := &heldFramingJourney{dir: dir, run: *initial.Run, roles: roles, tasks: tasks, cancel: cancel, done: make(chan heldFramingOutcome, 1)}
 	go func() {
+		if wrap != nil {
+			ctx = wrap(ctx)
+		}
 		result, err := (Service{}).Cue(ctx, CueInput{RunPath: journey.run, AnswerPath: answer})
 		if err == nil && !result.Interrupted && ctx.Err() == nil && result.Status != nil && *result.Status == "running" {
 			result, err = (Service{}).Continue(ctx, journey.run)
@@ -388,9 +409,13 @@ func TestDownstreamOrdinaryFailurePreservesPeersAndLaterBatches(t *testing.T) {
 	assertHeldFramingFamily(t, 6, 3, "systems_architect")
 }
 
-func assertHeldFramingFamily(t *testing.T, count, limit int, malformRole string) {
+func assertHeldFramingFamily(t *testing.T, count, limit int, malformRole string, captures ...*reviewProgressCapture) {
 	t.Helper()
-	journey := beginHeldFraming(t, count, limit, malformRole)
+	var wrap func(context.Context) context.Context
+	if len(captures) != 0 {
+		wrap = func(ctx context.Context) context.Context { return attachReviewProgressCapture(ctx, captures[0]) }
+	}
+	journey := beginHeldFramingObserved(t, count, limit, malformRole, wrap)
 	batchSize := limit
 	if batchSize == 0 || batchSize > count {
 		batchSize = count
@@ -424,6 +449,9 @@ func assertHeldFramingFamily(t *testing.T, count, limit int, malformRole string)
 		}
 		releaseHeld(t, journey, journey.tasks[start])
 		waitHeldAttempt(t, journey, journey.tasks[start])
+		if len(captures) != 0 && batchSize == 1 {
+			awaitReviewProgress(t, captures[0], fmt.Sprintf("%d/%d settled · %s — ballot accepted\n", start+1, count, expectedReviewTestLabel(journey.roles[start])))
+		}
 	}
 	outcome := finishHeld(t, journey)
 	if outcome.err != nil || outcome.result.Status == nil || *outcome.result.Status != "awaiting_input" {

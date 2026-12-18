@@ -295,7 +295,7 @@ func (s *Session) Settle(f SettledAttempt) {
 		return
 	}
 	outcome := f.Outcome.label(c.family)
-	if outcome == "" || (c.family.isOptions() && (!validID(f.Problem) || f.ProblemOrdinal <= 0)) {
+	if outcome == "" || (c.family.isOptions() && f.Problem == "") {
 		return
 	}
 	key := attemptKey{f.Assignment, f.Attempt}
@@ -306,7 +306,9 @@ func (s *Session) Settle(f SettledAttempt) {
 	c.seen++
 	s.cohorts[f.Cohort] = c
 	label := fmt.Sprintf("%d/%d settled", c.seen, c.total)
-	if c.family.isOptions() {
+	// Captured continuations can carry the exact Problem without an
+	// available portfolio ordinal. Never print the opaque identity as copy.
+	if c.family.isOptions() && f.ProblemOrdinal > 0 {
 		label += fmt.Sprintf(" · Problem %d", f.ProblemOrdinal)
 	}
 	label = joinLabel(label, safeLabel(f.Role), " · ") + " — " + outcome

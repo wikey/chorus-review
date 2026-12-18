@@ -131,6 +131,18 @@ func TestProgressRendererOrderAndAttribution(t *testing.T) {
 	}
 }
 
+func TestProgressCapturedOptionsWithoutDisplayOrdinal(t *testing.T) {
+	sink := &frameCapture{}
+	s := New(sink)
+	s.Plan(wave("captured", OptionsGeneration, 1, Member{Role: "Architect", Target: "target-a"}))
+	fact := settlement("captured", "captured-member", 1, "Architect")
+	fact.Problem = strings.Repeat("opaque operator identity", 30)
+	s.Settle(fact)
+	if got := strings.Join(sink.lines, ""); got != "Options · Generation · 1 call planned\n  Architect — target-a\n1/1 settled · Architect — response accepted\n" {
+		t.Fatalf("opaque Problem identity or absent ordinal altered the captured settlement: %q", got)
+	}
+}
+
 func TestProgressSafeLabels(t *testing.T) {
 	const local = "/my work/Café"
 	sink := &frameCapture{}

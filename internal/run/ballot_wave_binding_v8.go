@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/wikey/chorus-review/internal/catalog"
+	"github.com/wikey/chorus-review/internal/progress"
 
 	"github.com/wikey/chorus-review/internal/deliberate"
 
@@ -12,6 +13,8 @@ import (
 )
 
 type rawBallotRecordedBindingV8 struct{}
+
+func (rawBallotRecordedBindingV8) progressFamily() progress.Family { return progress.RawBallots }
 
 func (rawBallotRecordedBindingV8) initialWave(reader *store.Store, state State) (waveInitialRecipe, error) {
 	step := stepByRef(&state, "framing_ballots")

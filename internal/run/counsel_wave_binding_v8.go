@@ -6,11 +6,14 @@ import (
 	"time"
 
 	"github.com/wikey/chorus-review/internal/catalog"
+	"github.com/wikey/chorus-review/internal/progress"
 	"github.com/wikey/chorus-review/internal/request"
 	"github.com/wikey/chorus-review/internal/store"
 )
 
 type counselRecordedBindingV8 struct{}
+
+func (counselRecordedBindingV8) progressFamily() progress.Family { return progress.ProblemCounsel }
 
 func counselOperationDescription() OperationDescription {
 	return OperationDescription{ID: "problem-counsel", StageRef: "framing", StepRef: "framing_counsel", Kind: StepKindWave, Wave: counselRecordedBindingV8{}}
