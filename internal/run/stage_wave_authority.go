@@ -98,7 +98,7 @@ func resolveCapturedWaveRecovery(reader *store.Store, log ReducedRunLog, descrip
 	if err := acceptedRecoveryPublicationJoins(reader, log, description, position, member, work.requestRef, waveIndex, accepted); err != nil {
 		return nil, err
 	}
-	return &stageRecoveryAuthority{InteractionRef: interactionID, Action: decision.Action, AnswerRef: *decision.AnswerRef, OperatorInputRef: *decision.OperatorInputRef, PredecessorAssignmentRef: *decision.PredecessorAssignmentRef, PredecessorAssignmentID: priorID}, nil
+	return &stageRecoveryAuthority{InteractionRef: interactionID, Action: decision.Action, AnswerRef: *decision.AnswerRef, OperatorInputRef: *decision.OperatorInputRef, PredecessorAssignmentRef: *decision.PredecessorAssignmentRef, PredecessorAssignmentID: priorID, TargetChanged: decision.Action == "dispatch_target"}, nil
 }
 
 func acceptedRecoveryPublicationJoins(reader *store.Store, log ReducedRunLog, description OperationDescription, position wavePosition, member waveMemberPosition, requestRef store.ContentRef, waveIndex int, accepted ReducedLogInteraction) error {

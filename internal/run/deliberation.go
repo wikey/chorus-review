@@ -50,6 +50,8 @@ type stageRecoveryAuthority struct {
 	InteractionRef, Action                                string
 	AnswerRef, OperatorInputRef, PredecessorAssignmentRef store.ContentRef
 	PredecessorAssignmentID                               string
+	// Review adjustment can explicitly dispatch to the existing target too.
+	TargetChanged bool
 }
 
 type inferenceAttemptWire struct {

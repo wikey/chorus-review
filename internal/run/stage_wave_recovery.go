@@ -54,6 +54,8 @@ type preparedWaveRecovery struct {
 	Capture   wavePreparedBlob
 	Blobs     []wavePreparedBlob
 	Timestamp time.Time
+	// Display facts for the fresh Cue only; accepted-effect repair does not replay them.
+	progressSupplied []string
 }
 
 type waveSupplyBinding interface {
@@ -295,6 +297,9 @@ func prepareWaveRecoveryAnswer(reader *store.Store, description OperationDescrip
 				return fail("private supply differs from its originally admitted structured selection")
 			}
 			prepared.Answer.Supplies = append(prepared.Answer.Supplies, AcceptedRecoverySupply{AssignmentIndex: original.AssignmentIndex, AdmissionFactRef: *member.AdmissionFactRef})
+			if description.StageRef == "review" && description.StepRef == "review" {
+				prepared.progressSupplied = append(prepared.progressSupplied, owner.RoleID)
+			}
 		}
 		if len(expectedInputs) != len(member.Inputs) {
 			return fail("private recovery input addresses differ from their prepared member")

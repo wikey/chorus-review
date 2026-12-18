@@ -8,11 +8,12 @@ import (
 )
 
 type preparedOperatorAnswer struct {
-	RecordRevision bool
-	Canonical      []byte
-	PrivateBlobs   [][]byte
-	Action         string
-	RootInput      bool
+	RecordRevision  bool
+	Canonical       []byte
+	PrivateBlobs    [][]byte
+	Action          string
+	RootInput       bool
+	progressOmitted []string // roles in this fresh admitted Review adjustment only
 }
 
 type operatorAnswerBinding interface {

@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"github.com/wikey/chorus-review/internal/bundle"
 	"github.com/wikey/chorus-review/internal/catalog"
+	"github.com/wikey/chorus-review/internal/progress"
 	"github.com/wikey/chorus-review/internal/request"
 	"github.com/wikey/chorus-review/internal/review"
 	"github.com/wikey/chorus-review/internal/store"
@@ -218,6 +219,22 @@ func validateBundleCustody(binding BundleBindingV1, adapterPath string) error {
 
 func (s Service) cueAnswer(ctx context.Context, runPath string, answerBytes []byte) (result SingResult, err error) {
 	var admittedRun string
+	var supplied, omitted []string
+	if display := attachedProgress(ctx); display != nil {
+		// Registered before the writer's Close, so stderr is outside the
+		// admission owner and its custody. Repair paths never populate this.
+		defer func() {
+			if err != nil {
+				return
+			}
+			for _, role := range supplied {
+				display.Mark(progress.Milestone{Kind: progress.OperatorSupplied, Role: progressRoleLabel(role)})
+			}
+			for _, role := range omitted {
+				display.Mark(progress.Milestone{Kind: progress.Omitted, Role: progressRoleLabel(role)})
+			}
+		}()
+	}
 	defer func() {
 		if err != nil && admittedRun != "" {
 			result = failedRunResult("cue", "cue_failed", admittedRun)
@@ -282,6 +299,9 @@ func (s Service) cueAnswer(ctx context.Context, runPath string, answerBytes []by
 			return SingResult{}, err
 		}
 		result, err := s.publishPreparedFreshRecoveryCue(writer, reader, runDir, warnings, *preparedRecovery)
+		if err == nil {
+			supplied = preparedRecovery.Prepared.progressSupplied
+		}
 		if err == nil && preparedRecovery.ResponseIdentity == scopedAssignmentRecoveryResponse && result.continueAfterCue && ctx.Err() != nil {
 			// Admission is durable, but a cancelled cue must not enter any
 			// native retry or cleanup observation. Continue can reopen it.
@@ -293,7 +313,11 @@ func (s Service) cueAnswer(ctx context.Context, runPath string, answerBytes []by
 		if _, err = withRestoredCleanup(ctx, writer, reader, runDir); err != nil {
 			return SingResult{}, err
 		}
-		return s.publishPreparedOperatorCue(writer, reader, runDir, warnings, state, *prepared)
+		result, err := s.publishPreparedOperatorCue(writer, reader, runDir, warnings, state, *prepared)
+		if err == nil {
+			omitted = prepared.Answer.progressOmitted
+		}
+		return result, err
 	}
 	return SingResult{}, errors.New("cue has no current described operator or recovery owner")
 }

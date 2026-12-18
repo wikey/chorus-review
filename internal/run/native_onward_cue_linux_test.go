@@ -43,6 +43,7 @@ func TestNativeOnwardLockedCue057(t *testing.T) {
 			t.Fatal(err)
 		}
 		answer := nativeOnwardResponse{nativeOnwardResponseSchema, "stop", revision, blob.Ref.BlobRef}
+		sink := newReviewProgressCapture()
 		cue := func(answer nativeOnwardResponse) (SingResult, error) {
 			t.Helper()
 			body, err := json.Marshal(answer)
@@ -53,7 +54,7 @@ func TestNativeOnwardLockedCue057(t *testing.T) {
 			if err := os.WriteFile(answerPath, []byte(wire), 0600); err != nil {
 				t.Fatal(err)
 			}
-			return (Service{}).Cue(t.Context(), CueInput{RunPath: dir, AnswerPath: answerPath})
+			return (Service{}).Cue(attachReviewProgressCapture(t.Context(), sink), CueInput{RunPath: dir, AnswerPath: answerPath})
 		}
 		logPath := filepath.Join(dir, store.RunLogV2Name)
 		before, err := os.ReadFile(logPath)
@@ -81,6 +82,9 @@ func TestNativeOnwardLockedCue057(t *testing.T) {
 		if err != nil || prefix.FirstUnreadable != nil || prefix.State.PendingInteraction != nil || len(prefix.State.Attempts) != 1 {
 			t.Fatalf("locked stop changed existing attempts or left its choice open: %v %v", prefix.FirstUnreadable, err)
 		}
+		if frames := sink.snapshot(); len(frames) != 0 {
+			t.Fatalf("onward refusal or Stop fabricated call activity: %q", frames)
+		}
 	})
 	t.Run("proceed on the exact recorded graph", func(t *testing.T) {
 		testNativeOnwardPublisher057(t, pinned, func(dir string, scope nativeOnwardScope, id string, revision int64) {
@@ -107,8 +111,10 @@ func TestNativeOnwardLockedCue057(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
+			sink := newReviewProgressCapture()
+			ctx := attachReviewProgressCapture(t.Context(), sink)
 			recipeID = "new-recipe-outside-offered-scope"
-			if _, err := s.cueAnswer(t.Context(), dir, wire); err == nil || !strings.Contains(err.Error(), "eligibility or risk changed") {
+			if _, err := s.cueAnswer(ctx, dir, wire); err == nil || !strings.Contains(err.Error(), "eligibility or risk changed") {
 				t.Fatalf("recipe drift did not reach the exact locked refusal: %v", err)
 			}
 			after, err := os.ReadFile(logPath)
@@ -116,8 +122,8 @@ func TestNativeOnwardLockedCue057(t *testing.T) {
 				t.Fatalf("stale proceed added a recorded effect: %v", err)
 			}
 			recipeID = member.Assessment.RecipeID
-			accepted, err := s.cueAnswer(t.Context(), dir, wire)
-			if err != nil || !accepted.continueAfterCue || accepted.NativeRecovery == nil || accepted.NativeRecovery.Disclosure != nil {
+			accepted, err := s.cueAnswer(ctx, dir, wire)
+			if err != nil || !accepted.continueAfterCue || accepted.NativeRecovery == nil || accepted.NativeRecovery.Disclosure != nil || len(sink.snapshot()) != 0 {
 				t.Fatalf("exact locked proceed did not authorize its stored choice: %+v %v", accepted, err)
 			}
 			r, _, err := store.OpenReader(dir)

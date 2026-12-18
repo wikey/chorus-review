@@ -327,7 +327,7 @@ func resolveCapturedReviewAdjustmentV8(reader *store.Store, log ReducedRunLog, d
 	if err := acceptedPreparedPublicationJoins(reader, log, description, position, member, work.requestRef, waveIndex, *interaction.Answer); err != nil {
 		return nil, err
 	}
-	return &stageRecoveryAuthority{InteractionRef: id, Action: decision.Action, AnswerRef: raw, OperatorInputRef: raw, PredecessorAssignmentRef: *decision.PredecessorAssignmentRef, PredecessorAssignmentID: prior.AssignmentRef}, nil
+	return &stageRecoveryAuthority{InteractionRef: id, Action: decision.Action, AnswerRef: raw, OperatorInputRef: raw, PredecessorAssignmentRef: *decision.PredecessorAssignmentRef, PredecessorAssignmentID: prior.AssignmentRef, TargetChanged: prior.SelectedTargetRef != "" && prior.SelectedTargetRef != decision.SelectedTargetRef}, nil
 }
 
 func (reviewCallsRecordedBindingV8) waveRecoveryFailures(reader *store.Store, state State) ([]assignmentRecoveryFailure, error) {

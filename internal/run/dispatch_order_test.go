@@ -717,7 +717,7 @@ func TestDownstreamRecoveryContinuationKeepsOriginalBatchesAndCapturedLimit(t *t
 	}
 }
 
-func assertRecoveryContinuation(t *testing.T, reversed bool) {
+func assertRecoveryContinuation(t *testing.T, reversed bool, observed ...*reviewProgressCapture) {
 	journey := beginHeldFraming(t, 6, 3, "all", true)
 	waitHeldStarts(t, journey, 3)
 	if err := os.WriteFile(filepath.Join(journey.dir, "release-all"), nil, 0600); err != nil {
@@ -761,9 +761,15 @@ func assertRecoveryContinuation(t *testing.T, reversed bool) {
 		t.Fatal(err)
 	}
 	startHeldCommand(journey, func(ctx context.Context) (SingResult, error) {
+		if len(observed) != 0 {
+			ctx = attachReviewProgressCapture(ctx, observed[0])
+		}
 		return (Service{}).Cue(ctx, CueInput{RunPath: journey.run, AnswerPath: answerPath})
 	})
 	starts := waitHeldStarts(t, journey, 9)
+	if len(observed) != 0 {
+		awaitReviewProgress(t, observed[0], "Framing · Raw ballots · Retry authorized · 6 calls planned\n")
+	}
 	wanted := map[string]bool{tasks[0]: true, tasks[1]: true, tasks[2]: true}
 	for _, event := range starts[6:] {
 		if !wanted[event.task] {

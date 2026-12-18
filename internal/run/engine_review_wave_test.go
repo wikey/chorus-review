@@ -290,7 +290,11 @@ func TestReviewWaveActualHeldFallbackKeepsOriginalBarriers(t *testing.T) {
 	}
 	done := make(chan result, 1)
 	returned := false
-	go func() { out, err := executeReviewComponent(t, ctx, path); done <- result{out, err} }()
+	sink := newReviewProgressCapture()
+	go func() {
+		out, err := executeReviewComponent(t, attachReviewProgressCapture(ctx, sink), path)
+		done <- result{out, err}
+	}()
 	t.Cleanup(func() {
 		cancel()
 		if !returned {
@@ -302,6 +306,7 @@ func TestReviewWaveActualHeldFallbackKeepsOriginalBarriers(t *testing.T) {
 		}
 	})
 	waitReviewHeldStarts(t, journey, 2)
+	awaitReviewProgress(t, sink, "Review · Configured fallback · 1 call planned\n")
 	for _, role := range roles[:2] {
 		if len(heldStarts(t, filepath.Join(dir, role))) != 1 {
 			t.Fatal("fallback did not immediately use failed member's physically closed slot while peer stayed held")
@@ -312,6 +317,7 @@ func TestReviewWaveActualHeldFallbackKeepsOriginalBarriers(t *testing.T) {
 		t.Fatal("later original batch escaped active fallback/healthy peer")
 	}
 	releaseReviewHeld(t, journey, roles[0])
+	awaitReviewProgress(t, sink, "1/1 settled · "+expectedReviewTestLabel(roles[0])+" — response accepted\n")
 	time.Sleep(40 * time.Millisecond)
 	if len(reviewHeldStarts(t, journey)) != 2 {
 		t.Fatal("next batch escaped still-held healthy original peer")

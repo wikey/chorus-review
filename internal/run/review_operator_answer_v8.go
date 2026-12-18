@@ -118,6 +118,7 @@ func prepareReviewControlAnswerV8(reader *store.Store, state State, log ReducedR
 		omitted[id] = true
 	}
 	dispatched := false
+	var newlyOmitted []string
 	for _, action := range answer.Response.RoleActions {
 		fact, ok := facts[action.RoleID]
 		if !ok || seen[action.RoleID] || !containsString(fact.AvailableActions, action.Action) {
@@ -133,6 +134,9 @@ func prepareReviewControlAnswerV8(reader *store.Store, state State, log ReducedR
 		case "omit_role":
 			if !canOmitReviewRoleV8(prepared.Profile, candidate, action.RoleID) || action.TargetRef != "" || action.ResponsePath != "" || action.ResponseSHA256 != "" || action.Preparation != "" || action.DownstreamTargetRef != "" {
 				return fail("role omission is not composition-safe")
+			}
+			if !omitted[action.RoleID] {
+				newlyOmitted = append(newlyOmitted, action.RoleID)
 			}
 			omitted[action.RoleID] = true
 		default:
@@ -264,5 +268,5 @@ func prepareReviewControlAnswerV8(reader *store.Store, state State, log ReducedR
 	for i, blob := range private {
 		bodies[i] = blob.Wire
 	}
-	return preparedOperatorAnswer{RecordRevision: true, Canonical: canonical, PrivateBlobs: bodies, Action: "adjust_roles"}, nil
+	return preparedOperatorAnswer{RecordRevision: true, Canonical: canonical, PrivateBlobs: bodies, Action: "adjust_roles", progressOmitted: newlyOmitted}, nil
 }

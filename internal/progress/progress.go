@@ -107,7 +107,10 @@ func (o Outcome) label(f Family) string {
 
 type Orientation struct{ Focus, Profile string }
 
-type Member struct{ Role, Target string }
+type Member struct {
+	Role, Target string
+	Mode         Mode // used on the roster only when the admitted batch mixes modes
+}
 
 // PlannedWave contains only the first min(RosterSize, MaxRoster) members of
 // the admitted roster in configured order. It is not the execution plan.
@@ -274,7 +277,11 @@ func (s *Session) Plan(p PlannedWave) {
 		if role == "" {
 			role = fmt.Sprintf("Member %d", i+1)
 		}
-		s.line("  " + joinLabel(role, safeLabel(m.Target), " — "))
+		mode := ""
+		if m.Mode != p.Mode {
+			mode = m.Mode.label()
+		}
+		s.line("  " + joinLabel(role, safeLabel(m.Target), " — ") + mode)
 	}
 	if omitted := p.RosterSize - MaxRoster; omitted > 0 {
 		s.line(fmt.Sprintf("  +%d roster %s not shown", omitted, noun(omitted, "entry", "entries")))
