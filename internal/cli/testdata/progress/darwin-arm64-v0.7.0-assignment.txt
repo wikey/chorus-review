@@ -1,0 +1,3 @@
+native uncertainty: stage=review step=review wave={wave} assignment={assignment} attempt=attempt-generalist-0001 target=generalist-primary outcome=schema_invalid support=unassessed: bounded supervision joined, scope outside the observed group remains unknown
+native choice: interaction-000001 assignment_recovery revision=4 brief={brief}
+New work may overlap earlier local or provider activity and may incur additional provider cost. See the captured brief for the exact offered effects.

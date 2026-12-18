@@ -1,0 +1,22 @@
+{
+  "storage_warning": {
+    "stdout": "{\"schema_version\":\"chorus-review.command-result.v2\",\"command\":\"sing\",\"outcome\":\"succeeded\",\"run\":\"/fixture/run\",\"status\":\"failed\",\"log\":\"/fixture/run/run-log.jsonl\",\"report\":\"/fixture/run/report.md\",\"pending_interaction\":null,\"failure_code\":null}\n",
+    "stderr": "warning: existing managed path /fixture/storage has broader mode 0755; unchanged\n",
+    "exit": 0
+  },
+  "unavailable_source": {
+    "stdout": "{\"schema_version\":\"chorus-review.command-result.v2\",\"command\":\"sing\",\"outcome\":\"succeeded\",\"run\":\"/fixture/run\",\"status\":\"failed\",\"log\":\"/fixture/run/run-log.jsonl\",\"report\":\"/fixture/run/report.md\",\"pending_interaction\":null,\"failure_code\":null}\n",
+    "stderr": "",
+    "exit": 0
+  },
+  "interrupted_before_dispatch": {
+    "stdout": "",
+    "stderr": "interrupted after bounded cleanup\n",
+    "exit": 130
+  },
+  "pending_report_failure": {
+    "stdout": "{\"schema_version\":\"chorus-review.command-result.v2\",\"command\":\"sing\",\"outcome\":\"failed\",\"run\":\"/fixture/run\",\"status\":\"awaiting_input\",\"log\":\"/fixture/run/run-log.jsonl\",\"report\":null,\"pending_interaction\":\"/fixture/run/blobs/sha256/aa/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"failure_code\":\"report_publish_failed\"}\n",
+    "stderr": "sing: report publication failed: is a directory\n",
+    "exit": 1
+  }
+}
