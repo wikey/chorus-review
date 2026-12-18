@@ -13,6 +13,10 @@ export GOMODCACHE GOCACHE
 
 OFFLINE_HOME=$(mktemp -d)
 trap 'rm -rf "$OFFLINE_HOME"' EXIT HUP INT TERM
+# The scratch root remains private; mode-sensitive fixtures expect 0755
+# directories, 0640 incumbent files and other requested modes within it.
+chmod 0700 "$OFFLINE_HOME"
+umask 022
 export HOME="$OFFLINE_HOME"
 export XDG_CONFIG_HOME="$OFFLINE_HOME/xdg-config"
 export XDG_CACHE_HOME="$OFFLINE_HOME/xdg-cache"
@@ -20,10 +24,15 @@ export CHORUS_MCP_SERVER_ARGV='retired-sentinel-must-not-be-read'
 export CHORUS_ATTEMPT_EVIDENCE_DIR='/retired/sentinel/must-not-be-read'
 unset ANTHROPIC_API_KEY OPENAI_API_KEY OPENROUTER_API_KEY GOOGLE_API_KEY GEMINI_API_KEY CLAUDE_CODE_OAUTH_TOKEN AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN AWS_CONTAINER_CREDENTIALS_RELATIVE_URI AWS_CONTAINER_CREDENTIALS_FULL_URI AZURE_CLIENT_SECRET AZURE_CLIENT_CERTIFICATE_PASSWORD HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy || true
 
-if ! command -v strace >/dev/null 2>&1; then
+CHORUS_OFFLINE_REAL_STRACE=$(command -v strace) || {
   echo "offline gate requires strace for SC-006 and side-effect evidence" >&2
   exit 1
-fi
+}
+case "$CHORUS_OFFLINE_REAL_STRACE" in
+  /*) ;;
+  *) echo "offline gate requires an absolute strace executable path" >&2; exit 1 ;;
+esac
+unset CHORUS_SC006_OUTER_TRACE CHORUS_REQUIRE_SOURCE_INTAKE_EFFECT_TRACE
 
 PROVIDER_TRAPS="$OFFLINE_HOME/provider-traps"
 PROVIDER_TRAP_MARKER="$OFFLINE_HOME/provider-invoked"
@@ -93,41 +102,83 @@ ROUTE_CATALOG_BEFORE="$OFFLINE_HOME/route-catalog-before.sha256"
 ROUTE_CATALOG_AFTER="$OFFLINE_HOME/route-catalog-after.sha256"
 repository_inventory > "$ROUTE_CATALOG_BEFORE"
 
+CHORUS_OFFLINE_AUDIT_CALLS=open,openat,openat2,execve,socket,connect,sendto,sendmsg,sendmmsg,io_uring_setup,io_uring_enter,io_uring_register
 TRACE_PATH="$OFFLINE_HOME/suite.trace"
-# Keep permission-fault witnesses unprivileged inside the network namespace.
-# testdata is omitted by ./...; keep its package before the test flags.
-CHORUS_SC006_OUTER_TRACE=1 strace -f -qq -s 4096 -e trace=open,openat,openat2,execve,socket,connect,sendto,sendmsg,sendmmsg,io_uring_setup,io_uring_enter,io_uring_register -e inject=io_uring_setup:error=EPERM -o "$TRACE_PATH" \
-  unshare --net --map-current-user go test ./... ./internal/inference/testdata/fakeclient -count=1 "$@"
-
 CREDENTIAL_OPEN_COUNT=0
-for canary in $(printf '%s' "$CHORUS_CREDENTIAL_CANARIES" | tr ':' ' '); do
-  if grep -E 'open(at|at2)?\(' "$TRACE_PATH" | grep -F -q -- "\"$canary\""; then
-    CREDENTIAL_OPEN_COUNT=$((CREDENTIAL_OPEN_COUNT + 1))
-    printf '%s\n' "offline gate observed credential open: $canary" >&2
+PROVIDER_CALL_COUNT=0
+audit_trace() {
+  trace=$1
+  test -s "$trace"
+  for canary in $(printf '%s' "$CHORUS_CREDENTIAL_CANARIES" | tr ':' ' '); do
+    if grep -E 'open(at|at2)?\(' "$trace" | grep -F -q -- "\"$canary\""; then
+      CREDENTIAL_OPEN_COUNT=$((CREDENTIAL_OPEN_COUNT + 1))
+      printf '%s\n' "offline gate observed credential open: $canary" >&2
+    fi
+  done
+  if test "$CREDENTIAL_OPEN_COUNT" -ne 0; then
+    exit 1
+  fi
+  if grep 'io_uring_setup' "$trace" | grep -F -v '<unfinished ...>' | grep -F -v '(INJECTED)' >/dev/null; then
+    echo "offline gate observed an io_uring setup that was not blocked" >&2
+    exit 1
+  fi
+  if grep -q 'io_uring_enter(' "$trace"; then
+    echo "offline gate observed io_uring submission despite setup denial" >&2
+    exit 1
+  fi
+  PROVIDER_CALL_COUNT=$(grep -E -c 'connect\(.*sa_family=AF_(INET(6)?|UNIX)|send(to|msg|mmsg)\(.*sa_family=AF_(INET(6)?|UNIX)|socket\(AF_(PACKET|VSOCK)' "$trace" || true)
+  if test "$PROVIDER_CALL_COUNT" -ne 0; then
+    echo "offline gate observed $PROVIDER_CALL_COUNT possible live provider calls through direct or io_uring transport attempts" >&2
+    exit 1
+  fi
+  if grep -E -q 'execve\("([^"]*/)?(claude|claude-code|codex|aider|pi|ollama|openai|anthropic|gemini|opencode)"' "$trace"; then
+    echo "offline gate launched a provider-capable executable" >&2
+    exit 1
+  fi
+}
+
+# Trace inside the caller-preserving network namespace. Filter syscall stops
+# without reducing the audited syscall set. Keep the testdata package before
+# test flags because ./... does not discover it.
+echo 'offline gate: suite-wide trace'
+CHORUS_SC006_OUTER_TRACE=1 unshare --net --map-current-user \
+  "$CHORUS_OFFLINE_REAL_STRACE" --seccomp-bpf -f -qq -s 4096 \
+  -e "trace=$CHORUS_OFFLINE_AUDIT_CALLS" -e inject=io_uring_setup:error=EPERM -o "$TRACE_PATH" \
+  go test ./... ./internal/inference/testdata/fakeclient -count=1 "$@"
+audit_trace "$TRACE_PATH"
+
+# Ptrace allows one tracer per tracee. Keep Go's witness harness outside the
+# outer tracer, still inside the offline namespace and provider traps. Each
+# witness traces its own product invocation with the same global audit set
+# in addition to its specific syscall checks, and retains the full receipt.
+echo 'offline gate: independently traced witnesses'
+CHORUS_OFFLINE_TRACE_DIR="$OFFLINE_HOME/witness-traces"
+WITNESS_BIN="$OFFLINE_HOME/witness-bin"
+WITNESS_RESULTS="$OFFLINE_HOME/witness-tests.log"
+mkdir -m 0700 "$CHORUS_OFFLINE_TRACE_DIR" "$WITNESS_BIN"
+ln -s "$PWD/scripts/offline-witness-strace.sh" "$WITNESS_BIN/strace"
+export CHORUS_OFFLINE_REAL_STRACE CHORUS_OFFLINE_TRACE_DIR CHORUS_OFFLINE_AUDIT_CALLS
+WITNESS_TESTS='^(TestSC006DerivedOperationsMakeNoPostCaptureInputOpens|TestSC006FallbackAndRecoveryMakeNoPostCaptureInputOpens|Test056LimitRefusalBeforeEffects|TestSourceIntakeInitialOpenTrace|TestSourcePolicyRefusalBeforeEffects)$'
+status=0
+PATH="$WITNESS_BIN:$PATH" CHORUS_REQUIRE_OPEN_TRACE=1 CHORUS_REQUIRE_SOURCE_INTAKE_EFFECT_TRACE=1 \
+  unshare --net --map-current-user go test ./internal/cli ./internal/run -run "$WITNESS_TESTS" -v -count=1 -timeout=5m >"$WITNESS_RESULTS" 2>&1 || status=$?
+if test "$status" -ne 0; then
+  head -c 131072 "$WITNESS_RESULTS" >&2
+  exit "$status"
+fi
+for name in $(printf '%s' "$WITNESS_TESTS" | tr -d '^()$' | tr '|' ' '); do
+  if ! grep -F -- "--- PASS: $name (" "$WITNESS_RESULTS"; then
+    echo "offline gate missing pass for required trace witness: $name" >&2
+    exit 1
   fi
 done
-if test "$CREDENTIAL_OPEN_COUNT" -ne 0; then
+if grep -q -- '--- SKIP:' "$WITNESS_RESULTS"; then
+  echo 'offline gate skipped a required trace witness case' >&2
   exit 1
 fi
-if grep 'io_uring_setup' "$TRACE_PATH" | grep -F -v '<unfinished ...>' | grep -F -v '(INJECTED)' >/dev/null; then
-  echo "offline gate observed an io_uring setup that was not blocked" >&2
-  exit 1
-fi
-if grep -q 'io_uring_enter(' "$TRACE_PATH"; then
-  echo "offline gate observed io_uring submission despite setup denial" >&2
-  exit 1
-fi
-PROVIDER_CALL_COUNT=$(grep -E -c 'connect\(.*sa_family=AF_(INET(6)?|UNIX)|send(to|msg|mmsg)\(.*sa_family=AF_(INET(6)?|UNIX)|socket\(AF_(PACKET|VSOCK)' "$TRACE_PATH" || true)
-if test "$PROVIDER_CALL_COUNT" -ne 0; then
-  echo "offline gate observed $PROVIDER_CALL_COUNT possible live provider calls through direct or io_uring transport attempts" >&2
-  exit 1
-fi
-if grep -E -q 'execve\("([^"]*/)?(claude|claude-code|codex|aider|pi|ollama|openai|anthropic|gemini|opencode)"' "$TRACE_PATH"; then
-  echo "offline gate launched a provider-capable executable" >&2
-  exit 1
-fi
-
-CHORUS_REQUIRE_OPEN_TRACE=1 unshare --net --map-current-user go test ./internal/cli ./internal/run -run '^TestSC006' -count=1 -timeout=5m
+for receipt in "$CHORUS_OFFLINE_TRACE_DIR"/witness.*; do
+  audit_trace "$receipt"
+done
 
 if test -e "$PROVIDER_TRAP_MARKER"; then
   echo "offline gate launched a provider executable trap" >&2

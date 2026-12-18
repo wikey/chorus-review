@@ -235,6 +235,9 @@ func Test056LimitRefusalBeforeEffects(t *testing.T) {
 		}
 		return
 	}
+	if os.Getenv("CHORUS_SC006_OUTER_TRACE") == "1" {
+		t.Skip("the offline gate runs the limit refusal witness in its independently traced phase")
+	}
 	strace, err := exec.LookPath("strace")
 	if err != nil {
 		t.Fatal("strace required for attempted-effect witness:", err)
