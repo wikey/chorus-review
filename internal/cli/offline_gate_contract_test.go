@@ -31,8 +31,10 @@ func TestOfflineGatePreservesCallerIdentity(t *testing.T) {
 	for _, command := range []string{
 		`CHORUS_SC006_OUTER_TRACE=1 "$CHORUS_OFFLINE_REAL_STRACE" -f`,
 		"unshare --net --map-current-user go test ./...",
-		"CHORUS_SC006_OUTER_TRACE=1 unshare --net --map-current-user",
-		`go test ./internal/run -run "$HELD_TESTS"`,
+		`unshare --net --map-current-user go test ./internal/run -run "$HELD_TESTS"`,
+		"CHORUS_SC006_OUTER_TRACE=1 CHORUS_OFFLINE_HELD_CHECKPOINT=1 unshare --net --map-current-user",
+		`require_held_passes "$HELD_TIMING" 'held fixture: original publication deadline'`,
+		`require_held_passes "$HELD_RESULTS" 'held fixture: audited causal checkpoints'`,
 		`audit_trace "$HELD_TRACE"`,
 		"CHORUS_REQUIRE_OPEN_TRACE=1 CHORUS_REQUIRE_SOURCE_INTAKE_EFFECT_TRACE=1",
 		`unshare --net --map-current-user go test ./internal/cli ./internal/run -run "$WITNESS_TESTS"`,
@@ -40,6 +42,51 @@ func TestOfflineGatePreservesCallerIdentity(t *testing.T) {
 		if !strings.Contains(script, command) {
 			t.Fatalf("offline gate lost caller-preserving suite or required witness command: %s", command)
 		}
+	}
+}
+
+func TestOfflineGateAuditsActualUringRecords(t *testing.T) {
+	if runtime.GOOS != "linux" {
+		t.Skip("offline gate uses Linux strace")
+	}
+	data, err := os.ReadFile(filepath.Join("..", "..", "scripts", "offline-gate.sh"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	const declaration = "audit_trace() {\n"
+	_, rest, found := strings.Cut(string(data), declaration)
+	body, _, closed := strings.Cut(rest, "\n}\n")
+	if !found || !closed {
+		t.Fatal("cannot locate offline gate audit function")
+	}
+	for _, tc := range []struct {
+		name, trace string
+		wantExit    int
+	}{
+		{"argv", `42 execve("/tmp/test-tracer", ["test-tracer", "io_uring_setup", "io_uring_enter("], 0x123) = 0`, 0},
+		{"injected", "42 io_uring_setup(0, NULL) = -1 EPERM (Operation not permitted) (INJECTED)", 0},
+		{"resumed_injected", "42 io_uring_setup(0, NULL <unfinished ...>\n42 <... io_uring_setup resumed>) = -1 EPERM (Operation not permitted) (INJECTED)", 0},
+		{"not_injected", "42 <... io_uring_setup resumed>) = -1 ENOSYS (Function not implemented)", 1},
+		{"enter", "42 io_uring_enter(-1, 0, 0, 0, NULL, 0) = -1 EBADF (Bad file descriptor)", 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			trace := filepath.Join(t.TempDir(), "receipt.trace")
+			if err := os.WriteFile(trace, []byte(tc.trace+"\n"), 0600); err != nil {
+				t.Fatal(err)
+			}
+			command := declaration + body + "\n}\nCHORUS_CREDENTIAL_CANARIES= CREDENTIAL_OPEN_COUNT=0 PROVIDER_CALL_COUNT=0\naudit_trace \"$1\""
+			cmd := exec.Command("/bin/sh", "-ec", command, "offline-audit-test", trace)
+			out, err := cmd.CombinedOutput()
+			code := 0
+			if exit, ok := err.(*exec.ExitError); ok {
+				code = exit.ExitCode()
+			} else if err != nil {
+				t.Fatal(err)
+			}
+			if code != tc.wantExit {
+				t.Fatalf("audit exit=%d want=%d: %s", code, tc.wantExit, out)
+			}
+		})
 	}
 }
 

@@ -32,7 +32,7 @@ case "$CHORUS_OFFLINE_REAL_STRACE" in
   /*) ;;
   *) echo "offline gate requires an absolute strace executable path" >&2; exit 1 ;;
 esac
-unset CHORUS_SC006_OUTER_TRACE CHORUS_REQUIRE_SOURCE_INTAKE_EFFECT_TRACE
+unset CHORUS_SC006_OUTER_TRACE CHORUS_REQUIRE_SOURCE_INTAKE_EFFECT_TRACE CHORUS_OFFLINE_HELD_CHECKPOINT
 
 PROVIDER_TRAPS="$OFFLINE_HOME/provider-traps"
 PROVIDER_TRAP_MARKER="$OFFLINE_HOME/provider-invoked"
@@ -118,11 +118,13 @@ audit_trace() {
   if test "$CREDENTIAL_OPEN_COUNT" -ne 0; then
     exit 1
   fi
-  if grep 'io_uring_setup' "$trace" | grep -F -v '<unfinished ...>' | grep -F -v '(INJECTED)' >/dev/null; then
+  # Match syscall records, not an execve argument naming a traced syscall.
+  # In a threaded trace the completed result can be on a resumed record.
+  if grep -E '^([0-9]+[[:space:]]+)?(io_uring_setup\(|<\.\.\. io_uring_setup resumed>)' "$trace" | grep -F -v '<unfinished ...>' | grep -F -v '(INJECTED)' >/dev/null; then
     echo "offline gate observed an io_uring setup that was not blocked" >&2
     exit 1
   fi
-  if grep -q 'io_uring_enter(' "$trace"; then
+  if grep -Eq '^([0-9]+[[:space:]]+)?(io_uring_enter\(|<\.\.\. io_uring_enter resumed>)' "$trace"; then
     echo "offline gate observed io_uring submission despite setup denial" >&2
     exit 1
   fi
@@ -152,24 +154,44 @@ require_passes() {
   fi
 }
 
-# Ordinary ptrace slows the 32-member publication fixtures beyond their
-# observation windows. Trace these two groups alone with syscall-stop
-# filtering, which does not change the audit events or the fixture timers.
-echo 'offline gate: traced held-capacity fixtures'
 HELD_TESTS='^Test(FramingAdditionalCapacities|ParallelCallsUnlimited32Held)$'
-HELD_TRACE="$OFFLINE_HOME/held-capacity.trace"
-HELD_RESULTS="$OFFLINE_HOME/held-capacity-tests.log"
+require_held_passes() {
+  require_passes "$1" TestFramingAdditionalCapacities/6-at-9 \
+    TestFramingAdditionalCapacities/32-at-32 TestParallelCallsUnlimited32Held
+  if test "$(grep -F -c -- "$2" "$1" || true)" -ne 3; then
+    echo "offline gate missing held-capacity witness mode: $2" >&2
+    exit 1
+  fi
+}
+
+# The original timed publication assertions run without a tracer but still
+# offline, in the same private environment and provider traps.
+echo 'offline gate: original held-capacity timing fixtures'
+HELD_TIMING="$OFFLINE_HOME/held-timing-tests.log"
 status=0
-CHORUS_SC006_OUTER_TRACE=1 unshare --net --map-current-user \
+unshare --net --map-current-user go test ./internal/run -run "$HELD_TESTS" -v -count=1 -timeout=5m >"$HELD_TIMING" 2>&1 || status=$?
+if test "$status" -ne 0; then
+  head -c 131072 "$HELD_TIMING" >&2
+  exit "$status"
+fi
+require_held_passes "$HELD_TIMING" 'held fixture: original publication deadline'
+
+# Independently prove the release/admission order under audit. A causal
+# checkpoint is required for each settlement instead of measuring ptrace
+# overhead against the original publication deadline.
+echo 'offline gate: audited held-capacity causal fixtures'
+HELD_TRACE="$OFFLINE_HOME/held-capacity.trace"
+HELD_RESULTS="$OFFLINE_HOME/held-causal-tests.log"
+status=0
+CHORUS_SC006_OUTER_TRACE=1 CHORUS_OFFLINE_HELD_CHECKPOINT=1 unshare --net --map-current-user \
   "$CHORUS_OFFLINE_REAL_STRACE" --seccomp-bpf -f -qq -s 4096 \
   -e "trace=$CHORUS_OFFLINE_AUDIT_CALLS" -e inject=io_uring_setup:error=EPERM -o "$HELD_TRACE" \
-  go test ./internal/run -run "$HELD_TESTS" -v -count=1 -timeout=5m >"$HELD_RESULTS" 2>&1 || status=$?
+  go test ./internal/run -run "$HELD_TESTS" -v -count=1 -timeout=10m >"$HELD_RESULTS" 2>&1 || status=$?
 if test "$status" -ne 0; then
   head -c 131072 "$HELD_RESULTS" >&2
   exit "$status"
 fi
-require_passes "$HELD_RESULTS" TestFramingAdditionalCapacities/6-at-9 \
-  TestFramingAdditionalCapacities/32-at-32 TestParallelCallsUnlimited32Held
+require_held_passes "$HELD_RESULTS" 'held fixture: audited causal checkpoints'
 audit_trace "$HELD_TRACE"
 
 # Keep permission-fault witnesses unprivileged inside the network namespace.

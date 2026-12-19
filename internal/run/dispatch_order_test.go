@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/wikey/chorus-review/internal/catalog"
+	"github.com/wikey/chorus-review/internal/progress"
 	"github.com/wikey/chorus-review/internal/store"
 )
 
@@ -194,6 +195,11 @@ func beginHeldFraming(t *testing.T, count, limit int, malformRole string, cooper
 
 func beginHeldFramingObserved(t *testing.T, count, limit int, malformRole string, wrap func(context.Context) context.Context, cooperative ...bool) *heldFramingJourney {
 	t.Helper()
+	return beginHeldFramingWithLifetime(t, count, limit, malformRole, wrap, 60000, cooperative...)
+}
+
+func beginHeldFramingWithLifetime(t *testing.T, count, limit int, malformRole string, wrap func(context.Context) context.Context, clientLifetimeMS int, cooperative ...bool) *heldFramingJourney {
+	t.Helper()
 	root := t.TempDir()
 	helper := buildFixture(t)
 	dir := filepath.Join(root, "held-clients")
@@ -225,7 +231,7 @@ func beginHeldFramingObserved(t *testing.T, count, limit int, malformRole string
 	if len(malformed) != 0 {
 		env = append(env, "CHORUS_FIXTURE_MALFORM_TASKS="+strings.Join(malformed, ","))
 	}
-	guard := fixtureTargetV3(t, "held-primary", "fixture-v2", helper, env, 60000)
+	guard := fixtureTargetV3(t, "held-primary", "fixture-v2", helper, env, clientLifetimeMS)
 	guard.SupportedProjectionRefs = append(guard.SupportedProjectionRefs, "raw-finding-ballot-response-v2-shared", "problem-counsel-v2-shared", "semantic-framing-questions-v1-shared")
 	for index := range selection.Roles {
 		selection.Roles[index].Targets = []catalog.ResolvedTarget{guard}
@@ -320,9 +326,11 @@ func heldStarts(t *testing.T, dir string) []heldFixtureEvent {
 }
 func waitHeldStarts(t *testing.T, journey *heldFramingJourney, count int) []heldFixtureEvent {
 	t.Helper()
-	// Deep captured-state validation under the race detector can delay the next
-	// authorized batch; keep the exact start count and order assertion bounded.
-	deadline := time.Now().Add(15 * time.Second)
+	return waitHeldStartsBefore(t, journey, count, time.Now().Add(15*time.Second))
+}
+
+func waitHeldStartsBefore(t *testing.T, journey *heldFramingJourney, count int, deadline time.Time) []heldFixtureEvent {
+	t.Helper()
 	for {
 		starts := heldStarts(t, journey.dir)
 		if len(starts) >= count {
@@ -398,6 +406,13 @@ func waitHeldAttempt(t *testing.T, journey *heldFramingJourney, task string) {
 }
 func finishHeld(t *testing.T, journey *heldFramingJourney) heldFramingOutcome {
 	t.Helper()
+	return finishHeldBefore(t, journey, time.Now().Add(10*time.Second))
+}
+
+func finishHeldBefore(t *testing.T, journey *heldFramingJourney, deadline time.Time) heldFramingOutcome {
+	t.Helper()
+	timer := time.NewTimer(time.Until(deadline))
+	defer timer.Stop()
 	select {
 	case outcome := <-journey.done:
 		journey.consumed = true
@@ -405,7 +420,7 @@ func finishHeld(t *testing.T, journey *heldFramingJourney) heldFramingOutcome {
 			assertCapturedParallelAuthority(t, journey.run)
 		}
 		return outcome
-	case <-time.After(10 * time.Second):
+	case <-timer.C:
 		t.Fatal("held family did not return after releases")
 	}
 	return heldFramingOutcome{}
@@ -421,34 +436,117 @@ func TestDownstreamOrdinaryFailurePreservesPeersAndLaterBatches(t *testing.T) {
 	assertHeldFramingFamily(t, 6, 3, "systems_architect")
 }
 
+// heldFramingSettlement wakes the audited fixture after rendering an admitted
+// ballot. It does not block production or substitute for the exact task's log
+// assertion. The fixture releases calls one at a time, so one slot suffices.
+type heldFramingSettlement chan string
+
+func (s heldFramingSettlement) TryFrame(line string) bool {
+	if strings.HasSuffix(line, " — ballot accepted\n") {
+		select {
+		case s <- line:
+		default:
+			return false
+		}
+	}
+	return true
+}
+func (s heldFramingSettlement) Close() { close(s) }
+
 func assertHeldFramingFamily(t *testing.T, count, limit int, malformRole string, captures ...*reviewProgressCapture) {
 	t.Helper()
 	var wrap func(context.Context) context.Context
 	if len(captures) != 0 {
 		wrap = func(ctx context.Context) context.Context { return attachReviewProgressCapture(ctx, captures[0]) }
 	}
-	journey := beginHeldFramingObserved(t, count, limit, malformRole, wrap)
+	var checkpoints heldFramingSettlement
+	clientLifetimeMS := 60000
+	if os.Getenv("CHORUS_OFFLINE_HELD_CHECKPOINT") == "1" {
+		if os.Getenv("CHORUS_SC006_OUTER_TRACE") != "1" || wrap != nil || malformRole != "" {
+			t.Fatal("causal held-capacity witness requires the audited valid fixture")
+		}
+		t.Log("held fixture: audited causal checkpoints")
+		checkpoints = make(heldFramingSettlement, 1)
+		wrap = func(ctx context.Context) context.Context { return WithAttachedProgress(ctx, progress.New(checkpoints)) }
+		clientLifetimeMS = 240000
+	} else {
+		t.Log("held fixture: original publication deadline")
+	}
+	journey := beginHeldFramingWithLifetime(t, count, limit, malformRole, wrap, clientLifetimeMS)
+	var causalDeadline time.Time
+	if checkpoints != nil {
+		causalDeadline = time.Now().Add(3 * time.Minute)
+	}
+	settled := 0
+	settle := func(i int) {
+		t.Helper()
+		task := journey.tasks[i]
+		releaseHeld(t, journey, task)
+		if checkpoints == nil {
+			waitHeldAttempt(t, journey, task)
+			return
+		}
+		settled++
+		role := strings.ReplaceAll(expectedReviewTestLabel(journey.roles[i]), "_", "＿")
+		want := fmt.Sprintf("%d/%d settled · %s — ballot accepted\n", settled, count, role)
+		timer := time.NewTimer(time.Until(causalDeadline))
+		defer timer.Stop()
+		select {
+		case got := <-checkpoints:
+			if got != want {
+				t.Fatalf("unexpected admitted ballot checkpoint for %s: got %q, want %q", task, got, want)
+			}
+		case <-timer.C:
+			t.Fatalf("missing audited ballot checkpoint for %s", task)
+		}
+		state := readRunState(t, journey.run)
+		step := stepByRef(&state, "framing_ballots")
+		if step == nil {
+			t.Fatalf("checkpoint for %s preceded ballot admission", task)
+		}
+		if _, ok := attemptsByTask(mustReader(t, journey.run), *step)[task]; !ok {
+			t.Fatalf("checkpoint for %s has no admitted attempt", task)
+		}
+	}
 	batchSize := limit
 	if batchSize == 0 || batchSize > count {
 		batchSize = count
 	}
 	for start := 0; start < count; start += batchSize {
 		end := min(start+batchSize, count)
-		starts := waitHeldStarts(t, journey, end)
+		startDeadline := time.Now().Add(15 * time.Second)
+		if checkpoints != nil {
+			startDeadline = causalDeadline
+		}
+		starts := waitHeldStartsBefore(t, journey, end, startDeadline)
 		if len(starts) != end {
 			t.Fatalf("later batch launched early: %d starts want %d", len(starts), end)
 		}
+		leader := journey.tasks[start]
+		leaderPID := 0
 		for _, event := range starts[start:end] {
 			if err := syscall.Kill(event.pid, 0); err != nil {
 				t.Fatalf("client %s was not active while held: %v", event.task, err)
 			}
+			if event.task == leader {
+				leaderPID = event.pid
+			}
 		}
 		// Close followers in reverse order, retaining the first member as a held
-		// peer. Publication must be prompt; freeing a slot must not refill the batch.
+		// peer. Require publication before another release and prohibit refill.
 		for i := end - 1; i > start; i-- {
-			task := journey.tasks[i]
-			releaseHeld(t, journey, task)
-			waitHeldAttempt(t, journey, task)
+			settle(i)
+			if checkpoints != nil {
+				_, markerErr := os.Stat(filepath.Join(journey.dir, "release-"+leader))
+				if !errors.Is(markerErr, os.ErrNotExist) || leaderPID == 0 || syscall.Kill(leaderPID, 0) != nil {
+					t.Fatalf("audited follower checkpoint did not retain live unreleased peer %s", leader)
+				}
+				for _, event := range heldEvents(t, journey.dir) {
+					if event.task == leader && event.kind == "finish" {
+						t.Fatalf("held peer %s had already finished at the follower checkpoint", leader)
+					}
+				}
+			}
 			if len(heldStarts(t, journey.dir)) != end {
 				t.Fatal("later batch refilled a released slot")
 			}
@@ -459,13 +557,16 @@ func assertHeldFramingFamily(t *testing.T, count, limit int, malformRole string,
 				t.Fatal("next batch escaped the quiescence barrier")
 			}
 		}
-		releaseHeld(t, journey, journey.tasks[start])
-		waitHeldAttempt(t, journey, journey.tasks[start])
+		settle(start)
 		if len(captures) != 0 && batchSize == 1 {
 			awaitReviewProgress(t, captures[0], fmt.Sprintf("%d/%d settled · %s — ballot accepted\n", start+1, count, expectedReviewTestLabel(journey.roles[start])))
 		}
 	}
-	outcome := finishHeld(t, journey)
+	returnDeadline := time.Now().Add(10 * time.Second)
+	if checkpoints != nil {
+		returnDeadline = causalDeadline
+	}
+	outcome := finishHeldBefore(t, journey, returnDeadline)
 	if outcome.err != nil || outcome.result.Status == nil || *outcome.result.Status != "awaiting_input" {
 		t.Fatalf("held outcome=%#v err=%v", outcome.result, outcome.err)
 	}
