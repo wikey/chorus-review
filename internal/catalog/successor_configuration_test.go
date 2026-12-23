@@ -86,7 +86,7 @@ func TestEditableSourceProfilesRetainAccepted040Identity(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if hash := fmt.Sprintf("%x", sha256.Sum256(raw)); hash != "75290cdb3925fd3dc7cf300c09bcebda179489f5cb091760068b245a8b5b2dc8" {
+	if hash := fmt.Sprintf("%x", sha256.Sum256(raw)); hash != "211e357090395651d8498e3cc39bb1b15f30e6206625b727ddf20ebec6a798b0" {
 		t.Fatalf("independently frozen v4 canonical profiles changed: %s", hash)
 	}
 	canonical, err := DecodeProfileCatalogV4(raw, SemanticSourceUser)

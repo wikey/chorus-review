@@ -36,7 +36,7 @@ func TestGenerateCanonicalSemanticTreesDeterministically(t *testing.T) {
 		t.Fatal("identical source did not generate byte-identical trees")
 	}
 	for name, files := range map[string][]File{"editable": first.Editable, "managed": first.Managed} {
-		wantCount := map[string]int{"editable": 33, "managed": 31}[name]
+		wantCount := map[string]int{"editable": 34, "managed": 32}[name]
 		if len(files) != wantCount {
 			t.Fatalf("%s file count = %d, want %d", name, len(files), wantCount)
 		}
@@ -101,8 +101,8 @@ func TestGenerateCanonicalSemanticTreesDeterministically(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	if len(editablePrompts.Prompts) != 28 || len(managedPrompts.Prompts) != 28 {
-		t.Fatal("expected exactly 28 prompt identities in both outputs")
+	if len(editablePrompts.Prompts) != 29 || len(managedPrompts.Prompts) != 29 {
+		t.Fatal("expected exactly 29 prompt identities in both outputs")
 	}
 	for i, prompt := range editablePrompts.Prompts {
 		managed := managedPrompts.Prompts[i]
@@ -125,7 +125,7 @@ func TestCheckProductTreeRequiresExactCheckedInGeneratedTrees(t *testing.T) {
 	if err != nil || !reflect.DeepEqual(first, second) {
 		t.Fatalf("second=%#v err=%v", second, err)
 	}
-	if len(first.Editable) != 33 || len(first.Managed) != 31 {
+	if len(first.Editable) != 34 || len(first.Managed) != 32 {
 		t.Fatalf("generated counts=%d/%d", len(first.Editable), len(first.Managed))
 	}
 }
@@ -303,7 +303,7 @@ func TestCompositionMapsUnreferencedIdentitySharingPromptBytes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(mapped.Prompts) != 29 {
+	if len(mapped.Prompts) != 30 {
 		t.Fatalf("mapped count %d", len(mapped.Prompts))
 	}
 	seen := false

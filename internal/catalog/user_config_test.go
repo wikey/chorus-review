@@ -454,7 +454,7 @@ func TestCaptureAllEnabledPromptV3KindsAndConditionalExclusions(t *testing.T) {
 			profile.PromptRefs.OptionsInputDisplay = ref(PromptKindOptionsInputDisplay)
 			profile.PromptRefs.OptionGeneration = ref(PromptKindOptionGeneration)
 			profile.PromptRefs.OptionChoiceDisplay = ref(PromptKindOptionChoiceDisplay)
-			profile.PromptRefs.ImplementationDispositionDisplay = ref(PromptKindImplementationDispositionDisplay)
+			profile.PromptRefs.ImplementationDispositionDisplay = &reportDisplayPromptV3{PromptID: ref(PromptKindImplementationDispositionDisplay).PromptID}
 			if variant.mode == "cross_scored" {
 				profile.OptionsChorus.Roles = []string{"reviewer", "compiler"}
 				profile.ReviewChorus.RequiredRoles = []string{"reviewer", "compiler"}

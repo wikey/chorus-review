@@ -15,6 +15,13 @@
       "type": "object", "additionalProperties": false, "required": ["prompt_id"],
       "properties": {"prompt_id": {"$ref": "#/$defs/id"}}
     },
+    "report_display_prompt_ref": {
+      "type": "object", "additionalProperties": false, "required": ["prompt_id"],
+      "properties": {
+        "prompt_id": {"$ref": "#/$defs/id"},
+        "by_focus": {"type": "object", "minProperties": 1, "propertyNames": {"$ref": "#/$defs/id"}, "additionalProperties": {"$ref": "#/$defs/prompt_ref"}}
+      }
+    },
     "plan_support": {
       "type": "object", "additionalProperties": false,
       "required": ["goal_contract", "project_guidance"],
@@ -101,7 +108,7 @@
         "option_generation": {"$ref": "#/$defs/prompt_ref"},
         "option_evaluation": {"$ref": "#/$defs/prompt_ref"},
         "option_choice_display": {"$ref": "#/$defs/prompt_ref"},
-        "implementation_disposition_display": {"$ref": "#/$defs/prompt_ref"},
+        "implementation_disposition_display": {"$ref": "#/$defs/report_display_prompt_ref"},
         "grouping": {"$ref": "#/$defs/prompt_ref"},
         "decision_frame_display": {"$ref": "#/$defs/prompt_ref"}
       }

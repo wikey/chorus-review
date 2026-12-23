@@ -2,6 +2,8 @@ prompt_catalog_version: 2
 prompts:
 - prompt_id: decision-frame-display
   file: prompts/decision-frame-display-v1.1.2.md
+- prompt_id: design-revision-report-display-v1
+  file: prompts/design-revision-report-display-v1.md
 - prompt_id: focus-design-review
   file: prompts/focus-design-review-v1.1.0.md
 - prompt_id: focus-implementation-readiness

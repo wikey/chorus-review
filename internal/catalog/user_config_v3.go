@@ -128,21 +128,26 @@ type framingChorusV3 struct {
 	MemberBallotLimits    BallotLimits   `yaml:"member_ballot_limits" json:"member_ballot_limits"`
 	CounselPriorityLimits map[string]int `yaml:"counsel_priority_limits" json:"counsel_priority_limits"`
 }
+type reportDisplayPromptV3 struct {
+	PromptID string                `yaml:"prompt_id" json:"prompt_id"`
+	ByFocus  map[string]promptIDV2 `yaml:"by_focus,omitempty" json:"by_focus,omitempty"`
+}
+
 type profilePromptRefsV3 struct {
-	Persona                          promptIDV2  `yaml:"persona" json:"persona"`
-	Review                           promptIDV2  `yaml:"review" json:"review"`
-	ReviewControlDisplay             promptIDV2  `yaml:"review_control_display" json:"review_control_display"`
-	FramingInputDisplay              *promptIDV2 `yaml:"framing_input_display,omitempty" json:"framing_input_display,omitempty"`
-	FramingBallot                    *promptIDV2 `yaml:"framing_ballot,omitempty" json:"framing_ballot,omitempty"`
-	FramingQuestionsDisplay          *promptIDV2 `yaml:"framing_questions_display,omitempty" json:"framing_questions_display,omitempty"`
-	FramingQuestionGeneration        *promptIDV2 `yaml:"framing_question_generation,omitempty" json:"framing_question_generation,omitempty"`
-	FramingCounsel                   *promptIDV2 `yaml:"framing_counsel,omitempty" json:"framing_counsel,omitempty"`
-	RemediationPortfolioDisplay      *promptIDV2 `yaml:"remediation_portfolio_display,omitempty" json:"remediation_portfolio_display,omitempty"`
-	OptionsInputDisplay              *promptIDV2 `yaml:"options_input_display,omitempty" json:"options_input_display,omitempty"`
-	OptionGeneration                 *promptIDV2 `yaml:"option_generation,omitempty" json:"option_generation,omitempty"`
-	OptionEvaluation                 *promptIDV2 `yaml:"option_evaluation,omitempty" json:"option_evaluation,omitempty"`
-	OptionChoiceDisplay              *promptIDV2 `yaml:"option_choice_display,omitempty" json:"option_choice_display,omitempty"`
-	ImplementationDispositionDisplay *promptIDV2 `yaml:"implementation_disposition_display,omitempty" json:"implementation_disposition_display,omitempty"`
+	Persona                          promptIDV2             `yaml:"persona" json:"persona"`
+	Review                           promptIDV2             `yaml:"review" json:"review"`
+	ReviewControlDisplay             promptIDV2             `yaml:"review_control_display" json:"review_control_display"`
+	FramingInputDisplay              *promptIDV2            `yaml:"framing_input_display,omitempty" json:"framing_input_display,omitempty"`
+	FramingBallot                    *promptIDV2            `yaml:"framing_ballot,omitempty" json:"framing_ballot,omitempty"`
+	FramingQuestionsDisplay          *promptIDV2            `yaml:"framing_questions_display,omitempty" json:"framing_questions_display,omitempty"`
+	FramingQuestionGeneration        *promptIDV2            `yaml:"framing_question_generation,omitempty" json:"framing_question_generation,omitempty"`
+	FramingCounsel                   *promptIDV2            `yaml:"framing_counsel,omitempty" json:"framing_counsel,omitempty"`
+	RemediationPortfolioDisplay      *promptIDV2            `yaml:"remediation_portfolio_display,omitempty" json:"remediation_portfolio_display,omitempty"`
+	OptionsInputDisplay              *promptIDV2            `yaml:"options_input_display,omitempty" json:"options_input_display,omitempty"`
+	OptionGeneration                 *promptIDV2            `yaml:"option_generation,omitempty" json:"option_generation,omitempty"`
+	OptionEvaluation                 *promptIDV2            `yaml:"option_evaluation,omitempty" json:"option_evaluation,omitempty"`
+	OptionChoiceDisplay              *promptIDV2            `yaml:"option_choice_display,omitempty" json:"option_choice_display,omitempty"`
+	ImplementationDispositionDisplay *reportDisplayPromptV3 `yaml:"implementation_disposition_display,omitempty" json:"implementation_disposition_display,omitempty"`
 	// The three legacy keys have no new-run consumer, but their eventual
 	// removal is separately owned. They are never required or compiled.
 	Grouping                *promptIDV2 `yaml:"grouping,omitempty" json:"grouping,omitempty"`
@@ -322,7 +327,20 @@ func validateProfileCatalogTokensV4(data []byte) error {
 				return fmt.Errorf("prompt_refs.%s has no enabled new-run consumer", kind)
 			}
 			if field.Kind != yaml.MappingNode {
-				return fmt.Errorf("prompt_refs.%s must be a non-null ID-only mapping", kind)
+				return fmt.Errorf("prompt_refs.%s must be a non-null mapping", kind)
+			}
+			if kind == "implementation_disposition_display" {
+				if overrides := mappingValue(field.Content, "by_focus"); overrides != nil {
+					if overrides.Kind != yaml.MappingNode || len(overrides.Content) == 0 {
+						return errors.New("implementation_disposition_display.by_focus must be a nonempty mapping")
+					}
+					for i := 0; i < len(overrides.Content); i += 2 {
+						key, value := overrides.Content[i], overrides.Content[i+1]
+						if key.Kind != yaml.ScalarNode || key.ShortTag() != "!!str" || value.Kind != yaml.MappingNode {
+							return errors.New("implementation_disposition_display.by_focus requires string focus IDs and prompt mappings")
+						}
+					}
+				}
 			}
 		}
 	}
@@ -519,7 +537,19 @@ func validateProfileV3(p ProfileV3, source SemanticSourceClass) error {
 			refs["options_input_display"] = p.PromptRefs.OptionsInputDisplay
 			refs["option_generation"] = p.PromptRefs.OptionGeneration
 			refs["option_choice_display"] = p.PromptRefs.OptionChoiceDisplay
-			refs["implementation_disposition_display"] = p.PromptRefs.ImplementationDispositionDisplay
+			report := p.PromptRefs.ImplementationDispositionDisplay
+			if report == nil {
+				return errors.New("implementation_disposition_display is required by its enabled stage")
+			}
+			refs["implementation_disposition_display"] = &promptIDV2{PromptID: report.PromptID}
+			for focusID, override := range report.ByFocus {
+				if err := source.validateIdentity("focus", focusID); err != nil {
+					return fmt.Errorf("implementation_disposition_display.by_focus: %w", err)
+				}
+				if err := source.validateIdentity("prompt", override.PromptID); err != nil {
+					return fmt.Errorf("implementation_disposition_display.by_focus[%q]: %w", focusID, err)
+				}
+			}
 			if p.Posture.OptionMode == "cross_scored" {
 				refs["option_evaluation"] = p.PromptRefs.OptionEvaluation
 			} else if p.Posture.OptionMode != "generated_only" {

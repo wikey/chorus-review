@@ -29,10 +29,10 @@ import (
 // Later log cuts are replay controls, not naturally interrupted CLI executions.
 func start051ReportJourney(t *testing.T) (string, string) {
 	t.Helper()
-	return start051ReportJourneyWithFocusAndDisplay(t, "controlled-v2", "Captured distinct Options prompt for impl-display-v3.\n")
+	return start051ReportJourneyWithFocusAndDisplays(t, "controlled-v2", "Captured distinct Options prompt for impl-display-v3.\n", "")
 }
 
-func start051ReportJourneyWithFocusAndDisplay(t *testing.T, focus, display string) (string, string) {
+func start051ReportJourneyWithFocusAndDisplays(t *testing.T, focus, display, designDisplay string) (string, string) {
 	t.Helper()
 	root := t.TempDir()
 	source := productTestPath(t, ".")
@@ -57,7 +57,11 @@ func start051ReportJourneyWithFocusAndDisplay(t *testing.T, focus, display strin
 	if err != nil {
 		t.Fatal(err)
 	}
-	focusBytes = bytes.ReplaceAll(focusBytes, []byte("controlled-v2"), []byte(focus))
+	if designDisplay != "" {
+		entry := focusBytes[bytes.Index(focusBytes, []byte("  - focus_id:")):]
+		focusBytes = append(focusBytes, bytes.ReplaceAll(entry, []byte("controlled-v2"), []byte("design-review"))...)
+		focusBytes = append(focusBytes, bytes.ReplaceAll(entry, []byte("controlled-v2"), []byte("implementation-readiness"))...)
+	}
 	if err := os.WriteFile(focusFile, focusBytes, 0600); err != nil {
 		t.Fatal(err)
 	}
@@ -83,6 +87,13 @@ func start051ReportJourneyWithFocusAndDisplay(t *testing.T, focus, display strin
       remediation_portfolio_display: {prompt_id: portfolio-v3}
 `), 1)
 	profile = bytes.Replace(profile, []byte("    prompt_refs:\n"), []byte("    options_chorus:\n      roles: [systems_architect]\n      generation_context: framed_general\n      max_candidates_per_member: 2\n      max_parallel_calls: 0\n    posture: {option_mode: generated_only}\n    prompt_refs:\n      options_input_display: {prompt_id: options-input-v3}\n      option_generation: {prompt_id: option-gen-v3}\n      option_choice_display: {prompt_id: option-choice-v3}\n      implementation_disposition_display: {prompt_id: impl-display-v3}\n"), 1)
+	if designDisplay != "" {
+		profile = bytes.Replace(profile, []byte("      implementation_disposition_display: {prompt_id: impl-display-v3}\n"), []byte(`      implementation_disposition_display:
+        prompt_id: impl-display-v3
+        by_focus:
+          design-review: {prompt_id: design-display}
+`), 1)
+	}
 	if err := os.WriteFile(profiles, profile, 0600); err != nil {
 		t.Fatal(err)
 	}
@@ -93,6 +104,9 @@ func start051ReportJourneyWithFocusAndDisplay(t *testing.T, focus, display strin
 	}
 	for _, id := range []string{"framing-display-v3", "ballot-v3", "question-generation-v1", "counsel-v3", "questions-v3", "portfolio-v3", "options-input-v3", "option-gen-v3", "option-choice-v3", "impl-display-v3"} {
 		prompts = append(prompts, []byte("  - {prompt_id: "+id+", file: prompts/"+id+".md}\n")...)
+	}
+	if designDisplay != "" {
+		prompts = append(prompts, []byte("  - {prompt_id: design-display, file: prompts/design-display.md}\n")...)
 	}
 	if err := os.WriteFile(promptCatalog, prompts, 0600); err != nil {
 		t.Fatal(err)
@@ -110,6 +124,9 @@ func start051ReportJourneyWithFocusAndDisplay(t *testing.T, focus, display strin
 		"option-gen-v3":      string(optionGenPrompt),
 		"option-choice-v3":   "Captured distinct Options prompt for option-choice-v3.\n",
 		"impl-display-v3":    display,
+	}
+	if designDisplay != "" {
+		promptTexts["design-display"] = designDisplay
 	}
 	for id, name := range map[string]string{"question-generation-v1": "framing-question-generation-v1.md", "counsel-v3": "framing-problem-counsel-v1.md"} {
 		content, err := os.ReadFile(filepath.Join(source, "config/review-semantics-source/prompts", name))
@@ -143,6 +160,15 @@ func start051ReportJourneyWithFocusAndDisplay(t *testing.T, focus, display strin
 		t.Fatalf("genuine v3 Review refused: %s %v", data, err)
 	}
 	path := *initial.Run
+	if designDisplay != "" {
+		// Pending or future report presentation must use the captured prompt,
+		// even after the profile is broken and both live prompt files change.
+		for _, file := range []string{profiles, filepath.Join(filepath.Dir(profiles), "prompts", "impl-display-v3.md"), filepath.Join(filepath.Dir(profiles), "prompts", "design-display.md")} {
+			if err := os.WriteFile(file, []byte("edited after capture\n"), 0600); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
 	reader := mustReader(t, path)
 	state := readRunState(t, path)
 	// The Review completes factually during sing and hands off to the

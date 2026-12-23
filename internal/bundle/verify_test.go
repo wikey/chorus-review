@@ -34,7 +34,7 @@ func TestVerifyRootDifferenceMatrixAndReadOnlyResult(t *testing.T) {
 	if fmt.Sprint(before) != fmt.Sprint(after) {
 		t.Fatal("verification mutated tree")
 	}
-	if result.SchemaVersion != VerificationSchemaV1 || result.Outcome != "verified" || result.MemberCount != 234 || result.BundleRoot != root {
+	if result.SchemaVersion != VerificationSchemaV1 || result.Outcome != "verified" || result.MemberCount != 236 || result.BundleRoot != root {
 		t.Fatalf("unexpected result: %#v", result)
 	}
 	cases := map[string]struct {

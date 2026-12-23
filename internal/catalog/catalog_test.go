@@ -144,6 +144,7 @@ func TestActiveInteractionDisplayPromptsRequireOperatorEngagement(t *testing.T) 
 		"problem-options-input-display-v1":      {"once the operator supplies the final inputs", "do not select guidance, fill references or complete the answer on the operator's behalf"},
 		"option-choice-display-v3":              {"After substantive choices cover every required unit", "Do not select or combine work on the operator's behalf"},
 		"implementation-report-display-v3":      {"Wait for substantive operator facts", "Do not turn a score"},
+		"design-revision-report-display-v1":     {"Wait for substantive operator facts", "Do not turn a score"},
 	}
 	if len(active) != len(expected) {
 		t.Fatalf("active display count=%d, want %d: %#v", len(active), len(expected), active)

@@ -2,6 +2,8 @@ prompt_catalog_version: 2
 prompts:
     - prompt_id: decision-frame-display-fixture
       file: prompts/managed-fixture/decision-frame-display-v1.1.2.md
+    - prompt_id: design-revision-report-display-v1-fixture
+      file: prompts/managed-fixture/design-revision-report-display-v1.md
     - prompt_id: focus-design-review-fixture
       file: prompts/managed-fixture/focus-design-review-v1.1.0.md
     - prompt_id: focus-implementation-readiness-fixture

@@ -28,6 +28,7 @@ var expectedDestinations = []string{
 	"profiles.yaml",
 	"prompts.yaml",
 	"prompts/decision-frame-display-v1.1.2.md",
+	"prompts/design-revision-report-display-v1.md",
 	"prompts/focus-design-review-v1.1.0.md",
 	"prompts/focus-implementation-readiness-v1.2.0.md",
 	"prompts/framing-ballot-v1.0.0.md",

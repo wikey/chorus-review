@@ -24,15 +24,15 @@ func TestCompositionPhysicalCandidateRelocatesWithSelectedContracts(t *testing.T
 	if e != nil {
 		t.Fatal(e)
 	}
-	if result.MemberCount != 234 {
-		t.Fatalf("physical member count %d, want 234", result.MemberCount)
+	if result.MemberCount != 236 {
+		t.Fatalf("physical member count %d, want 236", result.MemberCount)
 	}
 	relocated := filepath.Join(t.TempDir(), "relocated")
 	if e = os.Rename(initial, relocated); e != nil {
 		t.Fatal(e)
 	}
 	verified, e := VerifyRoot(relocated)
-	if e != nil || verified.MemberCount != 234 {
+	if e != nil || verified.MemberCount != 236 {
 		t.Fatalf("relocated physical verification: %+v %v", verified, e)
 	}
 	for _, name := range []string{"LICENSE", "COPYRIGHTS", "docs/agent-operating-instructions.md"} {
@@ -71,7 +71,7 @@ func TestCompositionPhysicalCandidateRelocatesWithSelectedContracts(t *testing.T
 			t.Fatal(e)
 		}
 		prompts, e := catalog.DecodePromptCatalogV2(raw, entry.source)
-		if e != nil || len(prompts.Prompts) != 28 {
+		if e != nil || len(prompts.Prompts) != 29 {
 			t.Fatalf("staged registry: %v", e)
 		}
 		for _, p := range profiles.Profiles {

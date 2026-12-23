@@ -68,6 +68,9 @@ profiles:
             prompt_id: option-choice-display-v3
         implementation_disposition_display:
             prompt_id: implementation-report-display-v3
+            by_focus:
+                design-review:
+                    prompt_id: design-revision-report-display-v1
     - profile_id: contrasto
       plan_support:
         goal_contract: required
@@ -168,6 +171,9 @@ profiles:
             prompt_id: option-choice-display-v3
         implementation_disposition_display:
             prompt_id: implementation-report-display-v3
+            by_focus:
+                design-review:
+                    prompt_id: design-revision-report-display-v1
     - profile_id: ode
       plan_support:
         goal_contract: required
@@ -313,3 +319,6 @@ profiles:
             prompt_id: option-choice-display-v3
         implementation_disposition_display:
             prompt_id: implementation-report-display-v3
+            by_focus:
+                design-review:
+                    prompt_id: design-revision-report-display-v1

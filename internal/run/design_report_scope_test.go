@@ -8,29 +8,41 @@ import (
 	"testing"
 )
 
-// Exercise actual offline interaction construction for both focus values. The
-// presenting agent interprets the conditional; this test does not simulate it.
+// Exercise offline interaction construction for both focus values. The fixture
+// changes live config after capture to prove the original binding still wins.
 func TestDesignReportScopeCapturedWithFocus(t *testing.T) {
-	display, err := os.ReadFile(filepath.Join(productTestPath(t, "."), "config/review-semantics-source/prompts/implementation-report-display-v3.md"))
-	if err != nil {
-		t.Fatal(err)
+	read := func(name string) []byte {
+		t.Helper()
+		data, err := os.ReadFile(filepath.Join(productTestPath(t, "."), "config/review-semantics-source/prompts", name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return data
 	}
-	for _, focus := range []string{"design-review", "implementation-readiness"} {
-		t.Run(focus, func(t *testing.T) {
-			_, path := start051ReportJourneyWithFocusAndDisplay(t, focus, string(display))
+	defaultDisplay := read("implementation-report-display-v3.md")
+	designDisplay := read("design-revision-report-display-v1.md")
+	for _, cell := range []struct {
+		focus string
+		want  []byte
+	}{
+		{"design-review", designDisplay},
+		{"implementation-readiness", defaultDisplay},
+	} {
+		t.Run(cell.focus, func(t *testing.T) {
+			_, path := start051ReportJourneyWithFocusAndDisplays(t, cell.focus, string(defaultDisplay), string(designDisplay))
 			state := readRunState(t, path)
 			brief, err := readJSON[implementationReportBriefWireV2](mustReader(t, path), state.PendingInteraction.Brief)
 			if err != nil {
 				t.Fatal(err)
 			}
 			captured, err := mustReader(t, path).ReadBlob(brief.DisplayPrompt)
-			if err != nil || !bytes.Equal(captured, display) {
+			if err != nil || !bytes.Equal(captured, cell.want) {
 				t.Fatalf("captured display differs: %v", err)
 			}
 			viewBytes, _, err := Listen(path, "json")
 			var view ListenView
-			if err != nil || json.Unmarshal(viewBytes, &view) != nil || view.SelectedFocus != focus {
-				t.Fatalf("listen lost selected focus %q: %s %v", focus, viewBytes, err)
+			if err != nil || json.Unmarshal(viewBytes, &view) != nil || view.SelectedFocus != cell.focus {
+				t.Fatalf("listen lost selected focus %q: %s %v", cell.focus, viewBytes, err)
 			}
 		})
 	}

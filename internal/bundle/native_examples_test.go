@@ -26,7 +26,7 @@ func TestNativeExamplesDecodeFromSourceAndRelocatedBundle(t *testing.T) {
 	checkNativeExamples(t, filepath.Join(repo, "packaging/assets/review-bundle-v1.example.yaml"), filepath.Join(repo, "config/examples/project-guidance-v1.yaml"), filepath.Join(repo, "config/examples/project-guidance-authoring-prompt.md"))
 	layoutBytes, _ := os.ReadFile(filepath.Join(repo, "config/bundle-layout-v1.json"))
 	layout, err := bundle.DecodeLayout(layoutBytes)
-	if err != nil || len(layout.Members) != 233 {
+	if err != nil || len(layout.Members) != 235 {
 		t.Fatalf("layout members=%d err=%v", len(layout.Members), err)
 	}
 	if bytes.Contains(layoutBytes, []byte("source-map")) || bytes.Contains(layoutBytes, []byte("source_map")) {
@@ -43,7 +43,7 @@ func TestNativeExamplesDecodeFromSourceAndRelocatedBundle(t *testing.T) {
 	}
 	root := filepath.Join(t.TempDir(), "bundle")
 	result, err := bundle.Stage(bundle.StageRequest{SourceRoot: repo, LayoutPath: filepath.Join(repo, "config/bundle-layout-v1.json"), BinaryPath: binary, OutputRoot: root, Release: release})
-	if err != nil || result.MemberCount != 234 {
+	if err != nil || result.MemberCount != 236 {
 		t.Fatalf("staged members=%d err=%v", result.MemberCount, err)
 	}
 	relocated := filepath.Join(t.TempDir(), "relocated")
@@ -51,7 +51,7 @@ func TestNativeExamplesDecodeFromSourceAndRelocatedBundle(t *testing.T) {
 		t.Fatal(err)
 	}
 	verified, err := bundle.VerifyRoot(relocated)
-	if err != nil || verified.MemberCount != 234 {
+	if err != nil || verified.MemberCount != 236 {
 		t.Fatalf("verified=%#v err=%v", verified, err)
 	}
 	examples := filepath.Join(relocated, "share/chorus-review/examples")

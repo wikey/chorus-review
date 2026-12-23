@@ -2,6 +2,9 @@ package catalog
 
 import (
 	"errors"
+	"fmt"
+	"maps"
+	"slices"
 	"sort"
 
 	"github.com/wikey/chorus-review/internal/store"
@@ -76,10 +79,17 @@ func EnabledPromptBindingsV3(profile ProfileV3, focus FocusV2) ([]PromptBindingV
 		}
 	}
 	if profile.OptionsChorus != nil {
+		var report *promptIDV2
+		if display := refs.ImplementationDispositionDisplay; display != nil {
+			report = &promptIDV2{PromptID: display.PromptID}
+			if override, ok := display.ByFocus[focus.FocusID]; ok {
+				report = &override
+			}
+		}
 		for _, entry := range []struct {
 			kind PromptKind
 			ref  *promptIDV2
-		}{{PromptKindOptionsInputDisplay, refs.OptionsInputDisplay}, {PromptKindOptionGeneration, refs.OptionGeneration}, {PromptKindOptionChoiceDisplay, refs.OptionChoiceDisplay}, {PromptKindImplementationDispositionDisplay, refs.ImplementationDispositionDisplay}} {
+		}{{PromptKindOptionsInputDisplay, refs.OptionsInputDisplay}, {PromptKindOptionGeneration, refs.OptionGeneration}, {PromptKindOptionChoiceDisplay, refs.OptionChoiceDisplay}, {PromptKindImplementationDispositionDisplay, report}} {
 			if err := appendRequired(entry.kind, entry.ref); err != nil {
 				return nil, err
 			}
@@ -97,4 +107,32 @@ func EnabledPromptBindingsV3(profile ProfileV3, focus FocusV2) ([]PromptBindingV
 	}
 	sort.Slice(bindings, func(i, j int) bool { return bindings[i].Kind < bindings[j].Kind })
 	return bindings, nil
+}
+
+// ValidateReportDisplayReferences checks names across the selected profile and
+// the admitted catalogs. Only the selected prompt file is read and captured.
+func ValidateReportDisplayReferences(profile ProfileV3, focuses FocusCatalogV2, prompts PromptCatalogV2) error {
+	display := profile.PromptRefs.ImplementationDispositionDisplay
+	if display == nil || len(display.ByFocus) == 0 {
+		return nil
+	}
+	focusIDs, promptIDs := map[string]bool{}, map[string]bool{}
+	for _, focus := range focuses.Focuses {
+		focusIDs[focus.FocusID] = true
+	}
+	for _, entry := range prompts.Prompts {
+		promptIDs[entry.PromptID] = true
+	}
+	if !promptIDs[display.PromptID] {
+		return fmt.Errorf("implementation_disposition_display default prompt %q is not registered", display.PromptID)
+	}
+	for _, focusID := range slices.Sorted(maps.Keys(display.ByFocus)) {
+		if !focusIDs[focusID] {
+			return fmt.Errorf("implementation_disposition_display.by_focus: focus %q is not registered", focusID)
+		}
+		if id := display.ByFocus[focusID].PromptID; !promptIDs[id] {
+			return fmt.Errorf("implementation_disposition_display.by_focus[%q]: prompt %q is not registered", focusID, id)
+		}
+	}
+	return nil
 }

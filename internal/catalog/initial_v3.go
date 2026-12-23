@@ -151,6 +151,9 @@ func prepareInitialV3WithDependencies(selection InitialSelection, openSession fu
 	if err != nil {
 		return out, preparationDecodeError(ConfigurationInputPromptCatalog, promptInput.class, "", promptInput.absolutePath, promptInput.memberPath, err)
 	}
+	if err := ValidateReportDisplayReferences(profile, focuses, catalog); err != nil {
+		return out, &PreparationError{Class: PreparationPromptFailed, InputKind: ConfigurationInputPrompt, Reference: string(PromptKindImplementationDispositionDisplay), SafeDetail: err.Error(), Cause: err}
+	}
 	if err = requireConfiguredRoles(focus.RequiredArtifactRoles, bundle.Sources); err != nil {
 		return out, &PreparationError{Class: PreparationSelectionFailed, InputKind: ConfigurationInputReviewBundle, OriginClass: OriginClassPresented, AbsolutePath: selection.ReviewBundlePath, SafeDetail: "required artifact role is not selected", Cause: err}
 	}

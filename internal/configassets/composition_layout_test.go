@@ -61,7 +61,7 @@ func TestCompositionPhysicalSchemaInventory(t *testing.T) {
 	expected["schemas/generation/semantic-framing-questions-v1.shared.schema.json"] = "b5c1360b1ceb2517260d3062b42c0a5d7bf9d8c9a06359b460ed3e501f76ee3a"
 	expected["schemas/framing-text-answers-v1.schema.json"] = "d10b184cc825e554aa654b61a9b3d0d663d9c48e155a58dd74b5fdc1229c7366"
 	// Spec049: captured zero omits both Questions prompt consumers; positive policy requires both.
-	expected["schemas/profile-catalog-v4.schema.json"] = "fc96f8950ce08bd912a7762e646f417ebd145f5edf9ed961271f3edb10492b04"
+	expected["schemas/profile-catalog-v4.schema.json"] = "1e66eb60e247fa7dfe13238c589a95a615d3fab7979f7decc72c1f6c83116b98"
 	expected["schemas/problem-counsel-v1.schema.json"] = "9a4b7393360c35867b2f0d55bf57996f06108e8e76457ef3b329351da04fcbba"
 	expected["schemas/generation/problem-counsel-v1.shared.schema.json"] = "bc12cda131367d00cf81471245601c2e4b07454876067204a1754996857808b4"
 	// Spec055: the replacement Counsel contract ships beside the retired v1
@@ -103,8 +103,8 @@ func TestCompositionPhysicalSchemaInventory(t *testing.T) {
 	if err = json.Unmarshal(data, &layout); err != nil {
 		t.Fatal(err)
 	}
-	if len(layout.Members) != 233 {
-		t.Fatalf("physical member count %d, want 233", len(layout.Members))
+	if len(layout.Members) != 235 {
+		t.Fatalf("physical member count %d, want 235", len(layout.Members))
 	}
 	seen := map[string]bool{}
 	paths := map[string]bool{}

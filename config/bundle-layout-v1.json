@@ -44,16 +44,16 @@
     },
     {
       "source_path": "packaging/assets/managed-fixture/profiles.yaml",
-      "source_byte_length": 17925,
-      "source_sha256": "4bdf173c2fd4dbc88a037669545c8f8df8daae984b8c5590127befe56f67e063",
+      "source_byte_length": 18327,
+      "source_sha256": "fffb29bee6e0201688c24cd2cd3a6368d6feb61e932921ed43f68284bfad6de7",
       "bundle_path": "share/chorus-review/config/managed-fixture/profiles.yaml",
       "kind": "catalog",
       "mode": "0644"
     },
     {
       "source_path": "packaging/assets/managed-fixture/prompts.yaml",
-      "source_byte_length": 3363,
-      "source_sha256": "c540038c3ad091231434d53e41b7b737c68a96622b55238532f571427060beab",
+      "source_byte_length": 3495,
+      "source_sha256": "c7a74de35fbc4eba2fba3f0c7c325c0264158cba28cf870b7abac73d3cc9001c",
       "bundle_path": "share/chorus-review/config/managed-fixture/prompts.yaml",
       "kind": "catalog",
       "mode": "0644"
@@ -100,16 +100,16 @@
     },
     {
       "source_path": "packaging/assets/user-config-seed/profiles.yaml",
-      "source_byte_length": 17573,
-      "source_sha256": "3ef6733d2f106b58db2f9f5a2da3553b01ab7debcf3c78e6fc21d3de2376f41b",
+      "source_byte_length": 17927,
+      "source_sha256": "e03bb5529a18863068197364003704ad799c725943c52c8c1aa5688eddacc90d",
       "bundle_path": "share/chorus-review/config/user-config-seed/profiles.yaml",
       "kind": "catalog",
       "mode": "0644"
     },
     {
       "source_path": "packaging/assets/user-config-seed/prompts.yaml",
-      "source_byte_length": 2691,
-      "source_sha256": "6b4b1881f2d9d93d567abb5258ef18498bac1d5cda140460d38ca744e482c202",
+      "source_byte_length": 2799,
+      "source_sha256": "a15155bfd3b6a7d39b73afdec7973ec955823a500beab6cb47a930452e8306b3",
       "bundle_path": "share/chorus-review/config/user-config-seed/prompts.yaml",
       "kind": "catalog",
       "mode": "0644"
@@ -331,6 +331,14 @@
       "mode": "0644"
     },
     {
+      "source_path": "packaging/assets/managed-fixture/prompts/design-revision-report-display-v1.md",
+      "source_byte_length": 1132,
+      "source_sha256": "1f9a7e7359f09d4591c36d94367bafa04150da0ed7a295fb417f6b3c88fec7f9",
+      "bundle_path": "share/chorus-review/prompts/managed-fixture/design-revision-report-display-v1.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
       "source_path": "packaging/assets/managed-fixture/prompts/focus-design-review-v1.1.0.md",
       "source_byte_length": 1551,
       "source_sha256": "2887886449fb0aead8686cc92610d590547ea9e455b368d2ab77d0589f92ef3b",
@@ -380,8 +388,8 @@
     },
     {
       "source_path": "packaging/assets/managed-fixture/prompts/implementation-report-display-v3.md",
-      "source_byte_length": 1210,
-      "source_sha256": "1d03fd4463998e26ccbb92a09dbc05af6f3b3ba73e68b36db97dc423d4d09ebb",
+      "source_byte_length": 786,
+      "source_sha256": "f1309d683dcf3a664e07b93a2337126d257a7e4316f3013beb43fa8a5f2610ed",
       "bundle_path": "share/chorus-review/prompts/managed-fixture/implementation-report-display-v3.md",
       "kind": "prompt",
       "mode": "0644"
@@ -531,6 +539,14 @@
       "mode": "0644"
     },
     {
+      "source_path": "packaging/assets/user-config-seed/prompts/design-revision-report-display-v1.md",
+      "source_byte_length": 1132,
+      "source_sha256": "1f9a7e7359f09d4591c36d94367bafa04150da0ed7a295fb417f6b3c88fec7f9",
+      "bundle_path": "share/chorus-review/prompts/user-config-seed/design-revision-report-display-v1.md",
+      "kind": "prompt",
+      "mode": "0644"
+    },
+    {
       "source_path": "packaging/assets/user-config-seed/prompts/focus-design-review-v1.1.0.md",
       "source_byte_length": 1551,
       "source_sha256": "2887886449fb0aead8686cc92610d590547ea9e455b368d2ab77d0589f92ef3b",
@@ -580,8 +596,8 @@
     },
     {
       "source_path": "packaging/assets/user-config-seed/prompts/implementation-report-display-v3.md",
-      "source_byte_length": 1210,
-      "source_sha256": "1d03fd4463998e26ccbb92a09dbc05af6f3b3ba73e68b36db97dc423d4d09ebb",
+      "source_byte_length": 786,
+      "source_sha256": "f1309d683dcf3a664e07b93a2337126d257a7e4316f3013beb43fa8a5f2610ed",
       "bundle_path": "share/chorus-review/prompts/user-config-seed/implementation-report-display-v3.md",
       "kind": "prompt",
       "mode": "0644"
@@ -1428,8 +1444,8 @@
     },
     {
       "source_path": "schemas/profile-catalog-v4.schema.json",
-      "source_byte_length": 9195,
-      "source_sha256": "fc96f8950ce08bd912a7762e646f417ebd145f5edf9ed961271f3edb10492b04",
+      "source_byte_length": 9565,
+      "source_sha256": "1e66eb60e247fa7dfe13238c589a95a615d3fab7979f7decc72c1f6c83116b98",
       "bundle_path": "share/chorus-review/schemas/profile-catalog-v4.schema.json",
       "kind": "schema",
       "mode": "0644"

@@ -62,10 +62,10 @@ func TestStageDeterministicClosedBundle(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if got := len(manifest.InstalledAssets.UserConfigurationSeed.Members); got != 33 {
+		if got := len(manifest.InstalledAssets.UserConfigurationSeed.Members); got != 34 {
 			t.Fatalf("seed group count=%d", got)
 		}
-		if got := len(manifest.InstalledAssets.ManagedFixture.Members); got != 50 {
+		if got := len(manifest.InstalledAssets.ManagedFixture.Members); got != 51 {
 			t.Fatalf("managed group count=%d", got)
 		}
 		if got := len(manifest.InstalledAssets.RunnerContracts.Members); got != 146 {

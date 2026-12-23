@@ -32,9 +32,9 @@ func TestCompositionCanonicalSourceAndExpectedInventory(t *testing.T) {
 	root := filepath.Join(productRoot(t), "config", "review-semantics-source")
 	// Independently frozen proposed bytes, captured before output generation.
 	catalogs := map[string]string{
-		"profiles.yaml": "75290cdb3925fd3dc7cf300c09bcebda179489f5cb091760068b245a8b5b2dc8",
+		"profiles.yaml": "211e357090395651d8498e3cc39bb1b15f30e6206625b727ddf20ebec6a798b0",
 		"focuses.yaml":  "147ec48057da6da2b92200e1a20793a8b2e332102489b80bb1293aca581310ee",
-		"prompts.yaml":  "8bb2be96ec296f921ba70fc62a2682cc4738f6e566c095a683ec407b9f19b7bb",
+		"prompts.yaml":  "75b8914f3a471c016f371f9f43959da1c08bc75a28858a76491b027ea2d0ea9c",
 	}
 	for name, want := range catalogs {
 		actual := shaSource(t, filepath.Join(root, name))
@@ -48,7 +48,8 @@ func TestCompositionCanonicalSourceAndExpectedInventory(t *testing.T) {
 		"framing-problem-counsel-v1":            "d3ff5cccbb834f98213791884a550c700377f632f9258d0745b9349cd2e6cf10",
 		"framing-input-display-v3":              "e6ecea8c56ba8b3a281c08989fb9044486f69fd930e8efc93d4d1b42c2d42769",
 		"option-choice-display-v3":              "ff848193a3f48eff1aa23819af8172dbd0f98753045f946af66fce73f5e9cb5b",
-		"implementation-report-display-v3":      "1d03fd4463998e26ccbb92a09dbc05af6f3b3ba73e68b36db97dc423d4d09ebb",
+		"implementation-report-display-v3":      "f1309d683dcf3a664e07b93a2337126d257a7e4316f3013beb43fa8a5f2610ed",
+		"design-revision-report-display-v1":     "1f9a7e7359f09d4591c36d94367bafa04150da0ed7a295fb417f6b3c88fec7f9",
 		"raw-finding-ballot-v3":                 "9a39cb72c03bf40967eecfaaae24e3766e38708e96af1e02f4e2d9809747c7fa",
 		"options-generation-general-v3":         "45e6ec580626ab728e496f0aa273461189309c45e31a2962d475ff78d3bc3722",
 		"options-generation-assigned-v3":        "97865c2fb8c3accfe4213d3e5a08033cbc6df98c1f01f3df20dfeeaa08a71561",
@@ -57,7 +58,7 @@ func TestCompositionCanonicalSourceAndExpectedInventory(t *testing.T) {
 		"problem-portfolio-display-v1":          "2a009ad2e1664243ac770ad75f4a2bc62b5349061fadc8e2e9d451be3d49ea0d",
 		"review-control-display-v2.0.0":         "d5b92709fb7b668fe9138ff011793f637fc853743ea4dd841345f9c4c7954683",
 	}
-	if len(newHashes) != 13 {
+	if len(newHashes) != 14 {
 		t.Fatal("new prompt oracle count changed")
 	}
 	for stem, want := range newHashes {
@@ -66,7 +67,7 @@ func TestCompositionCanonicalSourceAndExpectedInventory(t *testing.T) {
 			t.Fatalf("canonical prompt %s changed: %s, want %s", stem, actual, want)
 		}
 	}
-	expectedNew := []string{"framing-input-display-v3", "option-choice-display-v3", "implementation-report-display-v3", "raw-finding-ballot-v3", "options-generation-general-v3", "options-generation-assigned-v3", "options-evaluation-v3", "problem-options-input-display-v1", "problem-portfolio-display-v1", "framing-problem-counsel-v1", "framing-question-generation-v1", "framing-semantic-questions-display-v1", "review-control-display-v2.0.0"}
+	expectedNew := []string{"framing-input-display-v3", "option-choice-display-v3", "implementation-report-display-v3", "design-revision-report-display-v1", "raw-finding-ballot-v3", "options-generation-general-v3", "options-generation-assigned-v3", "options-evaluation-v3", "problem-options-input-display-v1", "problem-portfolio-display-v1", "framing-problem-counsel-v1", "framing-question-generation-v1", "framing-semantic-questions-display-v1", "review-control-display-v2.0.0"}
 	existing := []string{"decision-frame-display-v1.1.2", "focus-design-review-v1.1.0", "focus-implementation-readiness-v1.2.0", "framing-ballot-v1.0.0", "implementation-disposition-display-v1.0.2", "option-choice-display-v1.0.2", "option-generation-aria-v1.0.0", "option-generation-assigned-v1.0.0", "option-generation-v1.0.0", "option-peer-evaluation-v1.0.0", "persona-instruction-v1.1.0", "plan-review-aria-v1.1.0", "plan-review-contrasto-v1.1.0", "remediation-grouping-v1.0.0", "terminal-response-display-v1.0.1"}
 	expect := map[string]bool{}
 	for _, stem := range append(existing, expectedNew...) {
@@ -192,7 +193,7 @@ func TestCompositionCheckedInAssetsMatchFrozenSource(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	if len(registry.Prompts) != 28 {
+	if len(registry.Prompts) != 29 {
 		t.Fatalf("source registry identity count %d", len(registry.Prompts))
 	}
 	sourceProfilesData, e := os.ReadFile(filepath.Join(source, "profiles.yaml"))
@@ -213,11 +214,11 @@ func TestCompositionCheckedInAssetsMatchFrozenSource(t *testing.T) {
 	}
 	for _, fixture := range []bool{false, true} {
 		name := "user-config-seed"
-		wanted := 33
+		wanted := 34
 		sourceClass := catalog.SemanticSourceUser
 		if fixture {
 			name = "managed-fixture"
-			wanted = 31
+			wanted = 32
 			sourceClass = catalog.SemanticSourceManagedFixture
 		}
 		base := filepath.Join(root, "packaging/assets", name)
@@ -261,7 +262,7 @@ func TestCompositionCheckedInAssetsMatchFrozenSource(t *testing.T) {
 		if e != nil {
 			t.Fatal(e)
 		}
-		if len(profiles.Profiles) != 3 || len(focuses.Focuses) != 2 || len(prompts.Prompts) != 28 {
+		if len(profiles.Profiles) != 3 || len(focuses.Focuses) != 2 || len(prompts.Prompts) != 29 {
 			t.Fatalf("%s output catalogs incomplete", name)
 		}
 		if !fixture && (!reflect.DeepEqual(sourceProfiles, profiles) || !reflect.DeepEqual(sourceFocuses, focuses) || !reflect.DeepEqual(registry, prompts)) {

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"path"
 	"reflect"
 	"strings"
@@ -90,13 +91,14 @@ var compositionDeltaSHA256 = map[string]string{
 	"prompts/framing-question-generation-v1.md":        "9749839b6982e50fb60428aa222fc7dff90be0332dbfaa54ac9a907f7e6afa18",
 	"prompts/framing-semantic-questions-display-v1.md": "75c3fac41225661f0b48205fca6c78945cbe8df3f35d9640252eae15e415a96a",
 	"prompts/framing-problem-counsel-v1.md":            "d3ff5cccbb834f98213791884a550c700377f632f9258d0745b9349cd2e6cf10",
-	"profiles.yaml":                                    "75290cdb3925fd3dc7cf300c09bcebda179489f5cb091760068b245a8b5b2dc8",
+	"profiles.yaml":                                    "211e357090395651d8498e3cc39bb1b15f30e6206625b727ddf20ebec6a798b0",
 	"focuses.yaml":                                     "147ec48057da6da2b92200e1a20793a8b2e332102489b80bb1293aca581310ee",
-	"prompts.yaml":                                     "8bb2be96ec296f921ba70fc62a2682cc4738f6e566c095a683ec407b9f19b7bb",
+	"prompts.yaml":                                     "75b8914f3a471c016f371f9f43959da1c08bc75a28858a76491b027ea2d0ea9c",
 	"prompts/review-control-display-v2.0.0.md":         "d5b92709fb7b668fe9138ff011793f637fc853743ea4dd841345f9c4c7954683",
 	"prompts/framing-input-display-v3.md":              "e6ecea8c56ba8b3a281c08989fb9044486f69fd930e8efc93d4d1b42c2d42769",
 	"prompts/option-choice-display-v3.md":              "ff848193a3f48eff1aa23819af8172dbd0f98753045f946af66fce73f5e9cb5b",
-	"prompts/implementation-report-display-v3.md":      "1d03fd4463998e26ccbb92a09dbc05af6f3b3ba73e68b36db97dc423d4d09ebb",
+	"prompts/implementation-report-display-v3.md":      "f1309d683dcf3a664e07b93a2337126d257a7e4316f3013beb43fa8a5f2610ed",
+	"prompts/design-revision-report-display-v1.md":     "1f9a7e7359f09d4591c36d94367bafa04150da0ed7a295fb417f6b3c88fec7f9",
 	"prompts/raw-finding-ballot-v3.md":                 "9a39cb72c03bf40967eecfaaae24e3766e38708e96af1e02f4e2d9809747c7fa",
 	"prompts/options-generation-general-v3.md":         "45e6ec580626ab728e496f0aa273461189309c45e31a2962d475ff78d3bc3722",
 	"prompts/options-generation-assigned-v3.md":        "97865c2fb8c3accfe4213d3e5a08033cbc6df98c1f01f3df20dfeeaa08a71561",
@@ -159,6 +161,9 @@ func compositionPromptClosure(profiles catalog.ProfileCatalogV4, focuses catalog
 		}
 	}
 	for _, profile := range profiles.Profiles {
+		if err := catalog.ValidateReportDisplayReferences(profile, focuses, prompts); err != nil {
+			return fmt.Errorf("profile %s: %w", profile.ProfileID, err)
+		}
 		for _, focus := range focuses.Focuses {
 			bindings, err := catalog.EnabledPromptBindingsV3(profile, focus)
 			if err != nil {
@@ -209,6 +214,8 @@ func compositionManagedProfiles(profiles catalog.ProfileCatalogV4, prompts catal
 		}
 		profile.ProfileID += "-fixture"
 		refs := &profile.PromptRefs
+		report := refs.ImplementationDispositionDisplay
+		refs.ImplementationDispositionDisplay = nil
 		// Re-encode only present ID-only prompt refs. This covers optional and
 		// inactive identities without naming private catalog field types here.
 		raw, e := json.Marshal(refs)
@@ -236,6 +243,24 @@ func compositionManagedProfiles(profiles catalog.ProfileCatalogV4, prompts catal
 		}
 		if e = json.Unmarshal(translated, refs); e != nil {
 			return catalog.ProfileCatalogV4{}, e
+		}
+		if report != nil {
+			if next := mapping[report.PromptID]; next == "" {
+				return catalog.ProfileCatalogV4{}, fmt.Errorf("profile %s unmapped default report prompt %s", profile.ProfileID, report.PromptID)
+			} else {
+				report.PromptID = next
+			}
+			overrides := maps.Clone(report.ByFocus)
+			clear(report.ByFocus)
+			for focusID, override := range overrides {
+				next := mapping[override.PromptID]
+				if next == "" {
+					return catalog.ProfileCatalogV4{}, fmt.Errorf("profile %s unmapped report prompt %s", profile.ProfileID, override.PromptID)
+				}
+				override.PromptID = next
+				report.ByFocus[focusID+"-fixture"] = override
+			}
+			refs.ImplementationDispositionDisplay = report
 		}
 	}
 	return out, nil
