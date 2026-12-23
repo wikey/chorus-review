@@ -29,6 +29,11 @@ import (
 // Later log cuts are replay controls, not naturally interrupted CLI executions.
 func start051ReportJourney(t *testing.T) (string, string) {
 	t.Helper()
+	return start051ReportJourneyWithFocusAndDisplay(t, "controlled-v2", "Captured distinct Options prompt for impl-display-v3.\n")
+}
+
+func start051ReportJourneyWithFocusAndDisplay(t *testing.T, focus, display string) (string, string) {
+	t.Helper()
 	root := t.TempDir()
 	source := productTestPath(t, ".")
 	head := exec.Command("git", "rev-parse", "HEAD")
@@ -47,6 +52,15 @@ func start051ReportJourney(t *testing.T) (string, string) {
 	fixture := buildFixture(t)
 	installed := stageParallelProcessBundle(t, root, source, binary, release)
 	bundle, profiles, catalogFile, dir := parallelV3ProcessInputs(t, root, fixture, 1)
+	focusFile := filepath.Join(filepath.Dir(profiles), "focuses.yaml")
+	focusBytes, err := os.ReadFile(focusFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	focusBytes = bytes.ReplaceAll(focusBytes, []byte("controlled-v2"), []byte(focus))
+	if err := os.WriteFile(focusFile, focusBytes, 0600); err != nil {
+		t.Fatal(err)
+	}
 	profile, err := os.ReadFile(profiles)
 	if err != nil {
 		t.Fatal(err)
@@ -95,7 +109,7 @@ func start051ReportJourney(t *testing.T) (string, string) {
 		"options-input-v3":   "Captured distinct Options prompt for options-input-v3.\n",
 		"option-gen-v3":      string(optionGenPrompt),
 		"option-choice-v3":   "Captured distinct Options prompt for option-choice-v3.\n",
-		"impl-display-v3":    "Captured distinct Options prompt for impl-display-v3.\n",
+		"impl-display-v3":    display,
 	}
 	for id, name := range map[string]string{"question-generation-v1": "framing-question-generation-v1.md", "counsel-v3": "framing-problem-counsel-v1.md"} {
 		content, err := os.ReadFile(filepath.Join(source, "config/review-semantics-source/prompts", name))
@@ -123,7 +137,7 @@ func start051ReportJourney(t *testing.T) (string, string) {
 	if err := os.WriteFile(filepath.Join(dir, "release-all"), nil, 0600); err != nil {
 		t.Fatal(err)
 	}
-	data, err := parallelFixtureCLI(context.Background(), installed, "sing", "--profile", "controlled-v3", "--focus", "controlled-v2", "--review-bundle", bundle)
+	data, err := parallelFixtureCLI(context.Background(), installed, "sing", "--profile", "controlled-v3", "--focus", focus, "--review-bundle", bundle)
 	var initial SingResult
 	if err != nil || json.Unmarshal(data, &initial) != nil || initial.Run == nil {
 		t.Fatalf("genuine v3 Review refused: %s %v", data, err)
@@ -484,6 +498,17 @@ func Test051ExistingReportConsumer(t *testing.T) {
 	reportBrief, err := readJSON[implementationReportBriefWireV2](mustReader(t, path), state.PendingInteraction.Brief)
 	if err != nil || reportBrief.Schema != implementationReportBriefV2 || len(reportBrief.Obligations) == 0 || len(reportBrief.Actions) != 2 {
 		t.Fatalf("presented report brief changed selected work: %+v %v", reportBrief, err)
+	}
+	// A run captured with the earlier display keeps that exact display even
+	// when the packaged default changes; its non-design focus stays visible.
+	display, err := mustReader(t, path).ReadBlob(reportBrief.DisplayPrompt)
+	if err != nil || string(display) != "Captured distinct Options prompt for impl-display-v3.\n" {
+		t.Fatalf("captured report display changed: %q %v", display, err)
+	}
+	listen, _, err := Listen(path, "json")
+	var pendingView ListenView
+	if err != nil || json.Unmarshal(listen, &pendingView) != nil || pendingView.SelectedFocus != "controlled-v2" {
+		t.Fatalf("report's captured focus unavailable in listen: %s %v", listen, err)
 	}
 	evidenceRef, err := mustReader(t, path).PutBlob([]byte("Spec051 run-local report evidence.\n"))
 	if err != nil {

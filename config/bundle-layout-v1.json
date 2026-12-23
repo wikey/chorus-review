@@ -380,8 +380,8 @@
     },
     {
       "source_path": "packaging/assets/managed-fixture/prompts/implementation-report-display-v3.md",
-      "source_byte_length": 786,
-      "source_sha256": "f1309d683dcf3a664e07b93a2337126d257a7e4316f3013beb43fa8a5f2610ed",
+      "source_byte_length": 1210,
+      "source_sha256": "1d03fd4463998e26ccbb92a09dbc05af6f3b3ba73e68b36db97dc423d4d09ebb",
       "bundle_path": "share/chorus-review/prompts/managed-fixture/implementation-report-display-v3.md",
       "kind": "prompt",
       "mode": "0644"
@@ -580,8 +580,8 @@
     },
     {
       "source_path": "packaging/assets/user-config-seed/prompts/implementation-report-display-v3.md",
-      "source_byte_length": 786,
-      "source_sha256": "f1309d683dcf3a664e07b93a2337126d257a7e4316f3013beb43fa8a5f2610ed",
+      "source_byte_length": 1210,
+      "source_sha256": "1d03fd4463998e26ccbb92a09dbc05af6f3b3ba73e68b36db97dc423d4d09ebb",
       "bundle_path": "share/chorus-review/prompts/user-config-seed/implementation-report-display-v3.md",
       "kind": "prompt",
       "mode": "0644"

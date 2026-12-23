@@ -48,7 +48,7 @@ func TestCompositionCanonicalSourceAndExpectedInventory(t *testing.T) {
 		"framing-problem-counsel-v1":            "d3ff5cccbb834f98213791884a550c700377f632f9258d0745b9349cd2e6cf10",
 		"framing-input-display-v3":              "e6ecea8c56ba8b3a281c08989fb9044486f69fd930e8efc93d4d1b42c2d42769",
 		"option-choice-display-v3":              "ff848193a3f48eff1aa23819af8172dbd0f98753045f946af66fce73f5e9cb5b",
-		"implementation-report-display-v3":      "f1309d683dcf3a664e07b93a2337126d257a7e4316f3013beb43fa8a5f2610ed",
+		"implementation-report-display-v3":      "1d03fd4463998e26ccbb92a09dbc05af6f3b3ba73e68b36db97dc423d4d09ebb",
 		"raw-finding-ballot-v3":                 "9a39cb72c03bf40967eecfaaae24e3766e38708e96af1e02f4e2d9809747c7fa",
 		"options-generation-general-v3":         "45e6ec580626ab728e496f0aa273461189309c45e31a2962d475ff78d3bc3722",
 		"options-generation-assigned-v3":        "97865c2fb8c3accfe4213d3e5a08033cbc6df98c1f01f3df20dfeeaa08a71561",
